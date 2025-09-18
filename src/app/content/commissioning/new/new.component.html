@@ -1,0 +1,12 @@
+
+
+<!-- <ng-container *ngIf="!userId && !termsOpen" >
+  <app-list-table [tableHeaders]="tableHeaders" [tableData]="listData" [filterData]="filterData"
+    [tableProperties]="tableProperties" [loadingState]="loadingState" [defaultSort]="defaultSort"
+    [rowActions]="rowActions" (queryParamsChange)="onTableQueryParamsChange($event)"
+    (searchChange)="onTableSearchChange($event)"></app-list-table>
+</ng-container> -->
+
+
+<commissioning-verification-form *ngIf="userId && !termsOpen && commissioningData.process === 1"></commissioning-verification-form>
+<commissioning-bank-guarantee *ngIf="userId && !termsOpen && commissioningData.process === 2"></commissioning-bank-guarantee>

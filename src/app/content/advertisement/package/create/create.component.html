@@ -1,0 +1,74 @@
+<form *ngIf="roleId === '1' || roleId === '3'" [formGroup]="packageForm" nz-form nzLayout="horizontal">
+  <legend>Maklumat Pelanggan</legend>
+  <div nz-row nzGap="small" style="margin-bottom: 24px">
+    <div nz-form-item nz-col nzSpan="12">
+      <div nz-form-label>Kategori Klien</div>
+      <div nz-form-control>
+        <nz-select formControlName="clientCategory" nzPlaceHolder="Sila Pilih Kategori Iklan" [ngStyle]="{ width: '95%' }">
+          <nz-option nzValue="1" nzLabel="Baharu"></nz-option>
+          <nz-option nzValue="2" nzLabel="Sedia Ada"></nz-option>
+        </nz-select>
+      </div>
+    </div>
+
+    <div nz-form-item nz-col nzSpan="12" *ngIf="packageForm.get('clientCategory')?.value">
+      <div nz-form-label>No. ID Klien</div>
+      <div nz-form-control>
+        <input
+          nz-input
+          formControlName="clientId"
+          placeholder="Sila masukkan No. ID Klien"
+          style="width: 95%"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div nz-row nzGap="small" style="margin-bottom: 24px">
+    <div nz-form-item nz-col nzSpan="12" *ngIf="packageForm.get('clientCategory')?.value">
+      <div nz-form-label>Nama Klien</div>
+      <div nz-form-control>
+        <input
+          nz-input
+          formControlName="company_name"
+          style="width: 95%"
+        />
+      </div>
+    </div>
+
+    <div nz-form-item nz-col nzSpan="12" *ngIf="packageForm.get('clientCategory')?.value">
+      <div nz-form-label>Jenis Klien</div>
+      <div nz-form-control>
+        <input
+          nz-input
+          formControlName="user_type_name"
+          style="width: 95%"
+        />
+      </div>
+    </div>
+  </div>
+
+  <legend>Muat Naik Dokumen Pakej Iklan</legend>
+  <div nz-row nzGap="small" style="margin-bottom: 12px">
+    <div nz-form-item nz-col nzSpan="12">
+      <div nz-form-label>Pakej Iklan</div>
+      <div nz-form-control>
+        <nz-upload
+          nzAction="https://httpbin.org/post" [nzHeaders]="{ authorization: 'authorization-text' }"
+          nzListType="picture"
+          nzAccept=".pdf"
+          [nzPreviewFile]="previewFile"
+        >
+          <button nz-button>
+            <span nz-icon nzType="upload"></span>
+            Upload
+          </button>
+        </nz-upload>
+      </div>
+    </div>
+  </div>
+
+  <div style=" margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
+    <button [disabled]="!packageForm.valid" nz-button nzType="primary" (click)="onSubmit(roleId)">Hantar</button>
+  </div>
+</form>

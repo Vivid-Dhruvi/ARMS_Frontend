@@ -1,0 +1,27 @@
+<ng-container *ngIf="!packageId">
+
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+    <h2>Senarai Pakej Iklan</h2>
+    <button nz-button nzType="primary" (click)="goToCreatePackage()">
+      Cipta Pakej Iklan
+    </button>
+  </div>
+
+  <nz-radio-group *ngIf="listGroup" [(ngModel)]="selectedGroup" (ngModelChange)="onGroupChange($event)" nzSize="large" nzButtonStyle="solid">
+    <label nz-radio-button *ngFor="let status of listGroup" [nzValue]="status.value">{{ status.label }}</label>
+  </nz-radio-group>
+
+  <div [ngStyle]="{'margin-top': '-40px'}">
+    <app-list-table
+        [tableHeaders]="tableHeaders"
+        [tableData]="listData"
+        [filterData]="filterData"
+        [tableProperties]="tableProperties"
+        [loadingState]="loadingState"
+        [defaultSort]="defaultSort"
+        [rowActions]="rowActions"
+        (queryParamsChange)="onTableQueryParamsChange($event)"
+        (searchChange)="onTableSearchChange($event)">
+    </app-list-table>
+  </div>
+</ng-container>

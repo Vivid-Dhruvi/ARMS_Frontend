@@ -1,0 +1,404 @@
+
+
+<h2 *ngIf="step === 1 && roleId === '2'" style="margin-top: 24px; margin-bottom: 24px;">Kunci Masuk Maklumat Jaminan Bank</h2>
+<p *ngIf="step === 1 && roleId === '2'" style="margin-top: 0; margin-bottom: 24px; font-weight: 500; font-size: 16px; color: #333;">Sila isi maklumat permohonan di bawah</p>
+
+<h2 *ngIf="step === 1 && (roleId === '1' || roleId === '3')" style="margin-top: 24px; margin-bottom: 24px;">Semak Maklumat Jaminan Bank</h2>
+
+<h2 *ngIf="step === 2 && roleId === '2'" style="margin-top: 24px; margin-bottom: 24px;">Muat Naik Dokumen Sokongan</h2>
+<p *ngIf="step === 2 && roleId === '2'" style="margin-top: 0; margin-bottom: 24px; font-weight: 500; font-size: 16px; color: #333;">Sila muat naik dokumen yang diperlukan di bawah</p>
+
+<h2 *ngIf="step === 2 && (roleId === '1' || roleId === '3')" style="margin-top: 24px; margin-bottom: 24px;">Semak Dokumen Sokongan</h2>
+
+<h2 *ngIf="step === 3 && roleId === '2'" style="margin-bottom: 16px; margin-top: 16px;">Kunci Masuk Maklumat Jaminan Bank</h2>
+<p  *ngIf="step === 3 && roleId === '2'" style="margin-top: 0; margin-bottom: 24px; font-weight: 500; font-size: 16px; color: #333;">Sila isi maklumat permohonan di bawah</p>
+
+<h2 *ngIf="step === 3 && (roleId === '1' || roleId === '3')" style="margin-bottom: 16px; margin-top: 16px;">Semak Maklumat Jaminan Bank</h2>
+
+<app-steps *ngIf="step !== 5" [config]="stepsConfig" [currentStep]="step" (stepChange)="onStepChange($event)"></app-steps>
+
+<div class="form-container" *ngIf="step === 1">
+  <form *ngIf="roleId === '2'" [formGroup]="verificationForm" nz-form nzLayout="horizontal">
+    <fieldset formGroupName="companyProfile">
+      <div style="margin-bottom: 24px;">
+        <div style="display: flex; gap: 24px;">
+          <div style="flex: 1;">
+            <div nz-form-label>Nama Bank</div>
+            <div nz-form-control>
+              <input nz-input [value]="formData.bankGuarantee.bankName" [disabled]="true" style="width: 90%;" />
+            </div>
+          </div>
+          <div style="flex: 1;">
+            <div nz-form-label>No. Jaminan Bank</div>
+            <div nz-form-control>
+              <input nz-input [value]="formData.bankGuarantee.bankGuaranteeNumber" [disabled]="true" style="width: 90%;" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom: 24px;">
+        <div style="display: flex; gap: 24px;">
+          <div style="flex: 1;">
+            <div nz-form-label>Amaun Jaminan Bank</div>
+            <div nz-form-control>
+              <input nz-input [value]="formData.bankGuarantee.bankGuaranteeAmount" [disabled]="true" style="width: 90%;" />
+            </div>
+          </div>
+          <div style="flex: 1;">
+            <div nz-form-label>Tarikh Jaminan Bank Dikeluarkan</div>
+            <div nz-form-control>
+              <input nz-input [value]="formData.bankGuarantee.bankGuaranteeDate" [disabled]="true" style="width: 90%;" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom: 24px;">
+        <div style="display: flex; gap: 24px;">
+          <div style="flex: 1;">
+            <div nz-form-label>Tempoh Jaminan Bank</div>
+            <div nz-form-control>
+              <ng-container *ngIf="roleId === '1' || roleId === '3'">
+                <nz-date-picker
+                  [(ngModel)]="formData.bankGuarantee.bankGuaranteeStartDate"
+                  [ngModelOptions]="{standalone: true}"
+                  nzPlaceHolder="Tarikh awal jaminan bank"
+                  style="width: calc(45% - 6px); margin-right: 12px;"
+                  id="bankGuaranteeStartDate"
+                  [nzDisabled]="roleId === '1' || roleId === '3'">
+                </nz-date-picker>
+                <nz-date-picker
+                  [(ngModel)]="formData.bankGuarantee.bankGuaranteeEndDate"
+                  [ngModelOptions]="{standalone: true}"
+                  nzPlaceHolder="Tarikh akhir jaminan bank"
+                  style="width: calc(45% - 6px);"
+                  id="bankGuaranteeEndDate"
+                  [nzDisabled]="roleId === '1' || roleId === '3'">
+                </nz-date-picker>
+              </ng-container>
+            </div>
+          </div>
+          <div style="flex: 1;">
+            <div nz-form-label>Tempoh Tuntutan Selepas Tamat</div>
+            <div nz-form-control>
+              <ng-container *ngIf="roleId === '1' || roleId === '3'">
+                <nz-date-picker
+                  [(ngModel)]="formData.bankGuarantee.claimPeriodDuration"
+                  [ngModelOptions]="{standalone: true}"
+                  nzPlaceHolder="Sila Isikan Tarikh Tamat Tuntutan"
+                  style="width: 90%;"
+                  id="claimPeriodDuration"
+                  [nzDisabled]="roleId === '1' || roleId === '3'">
+                </nz-date-picker>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+  </form>
+
+	<nz-descriptions *ngIf="roleId === '1' || roleId === '3'" nzBordered [nzLayout]="'horizontal'" nzBordered [nzColumn]="1">
+    <nz-descriptions-item nzTitle="Nama Bank">
+      {{ formData.bankGuarantee.bankName || "-" }}
+    </nz-descriptions-item>
+    <nz-descriptions-item nzTitle="No. Jaminan Bank ">
+      {{ formData.bankGuarantee.bankGuaranteeNumber || "-" }}
+    </nz-descriptions-item>
+    <nz-descriptions-item nzTitle="Amaun Jaminan Bank ">
+      {{ formData.bankGuarantee.bankGuaranteeAmount || "-" }}
+    </nz-descriptions-item>
+    <nz-descriptions-item nzTitle="Tarikh Jaminan Bank dikeluarkan">
+      {{ formData.bankGuarantee.bankGuaranteeDate || "-" }}
+    </nz-descriptions-item>
+    <nz-descriptions-item nzTitle="Tempoh Jaminan Bank ">
+      {{ formData.bankGuarantee.bankGuaranteeStartDate || "-" }} - {{ formData.bankGuarantee.bankGuaranteeEndDate || "-" }}
+    </nz-descriptions-item>
+    <nz-descriptions-item nzTitle="Tempoh Tuntutan Selepas Tamat">
+    {{ formData.bankGuarantee.claimPeriodDuration || "-" }}
+    </nz-descriptions-item>
+	</nz-descriptions>
+
+
+  <div style="margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
+    <button nz-button nzType="default" (click)="prevStep()">Kembali</button>
+    <button nz-button nzType="primary" (click)="nextStep()">Seterusnya</button>
+  </div>
+</div>
+
+<div class="form-container" *ngIf="step === 2">
+  <form *ngIf="roleId === '2'" [formGroup]="verificationForm" nz-form nzLayout="horizontal">
+    <fieldset formGroupName="documents">
+      <div style="margin-bottom: 12px;">
+        <div style="display: flex; gap: 24px;">
+          <div style="flex: 1;">
+            <div nz-form-item>
+              <div nz-form-label>Jaminan Bank</div>
+              <div nz-form-control>
+                <input nz-input [value]="formData.documents.ssm" [disabled]="roleId === '1' || roleId === '3'" style="width: 60%;" />
+                <ng-container *ngIf="roleId === '1' || roleId === '3'">
+                  <nz-divider nzType="vertical"></nz-divider>
+                  <button nz-button nzType="link" (click)="handleAttachment('preview', 'ssm')">Preview</button>
+                  <button nz-button nzType="link" (click)="handleAttachment('download', 'ssm')">Download</button>
+                  <nz-divider nzType="vertical"></nz-divider>
+                  <label nz-checkbox formControlName="ssm"></label>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+          <div style="flex: 1;">
+            <div nz-form-item>
+              <div nz-form-label>Sijil Setem (LHDN)</div>
+              <div nz-form-control>
+                <input nz-input [value]="formData.documents.registeredAccountCert" [disabled]="roleId === '1' || roleId === '3'" style="width: 60%;" />
+                <ng-container *ngIf="roleId === '1' || roleId === '3'">
+                  <nz-divider nzType="vertical"></nz-divider>
+                  <button nz-button nzType="link" (click)="handleAttachment('preview', 'registeredAccountCert')">Preview</button>
+                  <button nz-button nzType="link" (click)="handleAttachment('download', 'registeredAccountCert')">Download</button>
+                  <nz-divider nzType="vertical"></nz-divider>
+                  <label nz-checkbox formControlName="registeredAccountCertCheck"></label>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+  </form>
+
+	<nz-descriptions *ngIf="roleId === '1' || roleId === '3'" nzBordered [nzLayout]="'horizontal'" nzBordered [nzColumn]="1">
+    <nz-descriptions-item nzTitle="Jaminan Bank">
+      {{ formData.bankGuarantee.registeredAccountCertCheck || "-" }}
+    </nz-descriptions-item>
+    <nz-descriptions-item nzTitle="Sijil Setem (LHDN) ">
+      {{ formData.bankGuarantee.ssm || "-" }}
+    </nz-descriptions-item>
+	</nz-descriptions>
+
+  <div style="margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
+    <button nz-button nzType="default" (click)="prevStep()">Kembali</button>
+    <button nz-button nzType="primary" (click)="nextStep()">Seterusnya</button>
+  </div>
+</div>
+
+<div class="form-container" *ngIf="step === 3">
+  <form *ngIf="roleId === '2'" [formGroup]="verificationForm" nz-form nzLayout="horizontal">
+    <fieldset formGroupName="companyProfile">
+      <div style="margin-bottom: 24px;">
+        <div style="display: flex; gap: 24px;">
+          <div style="flex: 1;">
+            <div nz-form-label>Nama Bank</div>
+            <div nz-form-control>
+              <input nz-input [value]="formData.bankGuarantee.bankName" [disabled]="true" style="width: 90%;" />
+            </div>
+          </div>
+          <div style="flex: 1;">
+            <div nz-form-label>No. Jaminan Bank</div>
+            <div nz-form-control>
+              <input nz-input [value]="formData.bankGuarantee.bankGuaranteeNumber" [disabled]="true" style="width: 90%;" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom: 24px;">
+        <div style="display: flex; gap: 24px;">
+          <div style="flex: 1;">
+            <div nz-form-label>Amaun Jaminan Bank</div>
+            <div nz-form-control>
+              <input nz-input [value]="formData.bankGuarantee.bankGuaranteeAmount" [disabled]="true" style="width: 90%;" />
+            </div>
+          </div>
+          <div style="flex: 1;">
+            <div nz-form-label>Tarikh Jaminan Bank Dikeluarkan</div>
+            <div nz-form-control>
+              <input nz-input [value]="formData.bankGuarantee.bankGuaranteeDate" [disabled]="true" style="width: 90%;" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-bottom: 24px;">
+        <div style="display: flex; gap: 24px;">
+          <div style="flex: 1;">
+            <div nz-form-label>Tempoh Jaminan Bank</div>
+            <div nz-form-control>
+              <nz-date-picker
+                [(ngModel)]="formData.bankGuarantee.bankGuaranteeStartDate"
+                [ngModelOptions]="{standalone: true}"
+                nzPlaceHolder="Tarikh awal jaminan bank"
+                style="width: 350px; margin-right: 12px;"
+                [attr.data-user-id]="userId"
+                id="bankGuaranteeStartDate"
+                [nzDisabled]="roleId === '1' || roleId === '3'">
+              </nz-date-picker>
+              <nz-date-picker
+                [(ngModel)]="formData.bankGuarantee.bankGuaranteeEndDate"
+                [ngModelOptions]="{standalone: true}"
+                nzPlaceHolder="Tarikh akhir jaminan bank"
+                style="width: 350px;"
+                [attr.data-user-id]="userId"
+                id="bankGuaranteeEndDate"
+                [nzDisabled]="roleId === '1' || roleId === '3'">
+              </nz-date-picker>
+            </div>
+          </div>
+          <div style="flex: 1;">
+            <div nz-form-label>Tempoh Tuntutan Selepas Tamat</div>
+            <div nz-form-control>
+              <nz-date-picker
+                [(ngModel)]="formData.bankGuarantee.claimPeriodDuration"
+                [ngModelOptions]="{standalone: true}"
+                nzPlaceHolder="Sila Isikan Tarikh Tamat Tuntutan"
+                style="width: 90%;"
+                [attr.data-user-id]="userId"
+                id="claimPeriodDuration"
+                [nzDisabled]="roleId === '1' || roleId === '3'">
+              </nz-date-picker>
+            </div>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <form [formGroup]="verificationForm" nz-form nzLayout="horizontal">
+      <fieldset formGroupName="documents">
+        <h2 style="margin-bottom: 16px;">Muat Naik Dokumen Sokongan</h2>
+        <p  style="margin-top: 0; margin-bottom: 24px; font-weight: 500; font-size: 16px; color: #333;">Sila muat naik dokumen yang diperlukan di bawah</p>
+        <div style="margin-bottom: 12px;">
+          <div style="display: flex; gap: 24px;">
+            <div style="flex: 1;">
+              <div nz-form-item>
+                <div nz-form-label>Jaminan Bank</div>
+                <div nz-form-control>
+                  <input nz-input [value]="formData.documents.ssm" [disabled]="roleId === '1' || roleId === '3'" style="width: 60%;" />
+                  <ng-container *ngIf="roleId === '1' || roleId === '3'">
+                    <nz-divider nzType="vertical"></nz-divider>
+                    <button nz-button nzType="link" (click)="handleAttachment('preview', 'ssm')">Preview</button>
+                    <button nz-button nzType="link" (click)="handleAttachment('download', 'ssm')">Download</button>
+                    <nz-divider nzType="vertical"></nz-divider>
+                    <label nz-checkbox formControlName="ssm"></label>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+            <div style="flex: 1;">
+              <div nz-form-item>
+                <div nz-form-label>Sijil Setem (LHDN)</div>
+                <div nz-form-control>
+                  <input nz-input [value]="formData.documents.registeredAccountCert" [disabled]="roleId === '1' || roleId === '3'" style="width: 60%;" />
+                  <ng-container *ngIf="roleId === '1' || roleId === '3'">
+                    <nz-divider nzType="vertical"></nz-divider>
+                    <button nz-button nzType="link" (click)="handleAttachment('preview', 'registeredAccountCert')">Preview</button>
+                    <button nz-button nzType="link" (click)="handleAttachment('download', 'registeredAccountCert')">Download</button>
+                    <nz-divider nzType="vertical"></nz-divider>
+                    <label nz-checkbox formControlName="registeredAccountCertCheck"></label>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+  </form>
+
+	<nz-descriptions *ngIf="roleId === '1' || roleId === '3'" nzBordered [nzLayout]="'horizontal'" nzBordered [nzColumn]="1">
+    <nz-descriptions-item nzTitle="Nama Bank">
+      {{ formData.bankGuarantee.bankName || "-" }}
+    </nz-descriptions-item>
+    <nz-descriptions-item nzTitle="No. Jaminan Bank ">
+      {{ formData.bankGuarantee.bankGuaranteeNumber || "-" }}
+    </nz-descriptions-item>
+    <nz-descriptions-item nzTitle="Amaun Jaminan Bank ">
+      {{ formData.bankGuarantee.bankGuaranteeAmount || "-" }}
+    </nz-descriptions-item>
+    <nz-descriptions-item nzTitle="Tarikh Jaminan Bank dikeluarkan">
+      {{ formData.bankGuarantee.bankGuaranteeDate || "-" }}
+    </nz-descriptions-item>
+    <nz-descriptions-item nzTitle="Tempoh Jaminan Bank ">
+      {{ formData.bankGuarantee.bankGuaranteeStartDate || "-" }} - {{ formData.bankGuarantee.bankGuaranteeEndDate || "-" }}
+    </nz-descriptions-item>
+    <nz-descriptions-item nzTitle="Tempoh Tuntutan Selepas Tamat">
+      {{ formData.bankGuarantee.claimPeriodDuration || "-" }}
+    </nz-descriptions-item>
+    <nz-descriptions-item nzTitle="Jaminan Bank">
+      {{ formData.bankGuarantee.registeredAccountCertCheck || "-" }}
+    </nz-descriptions-item>
+    <nz-descriptions-item nzTitle="Sijil Setem (LHDN) ">
+      {{ formData.bankGuarantee.ssm || "-" }}
+    </nz-descriptions-item>
+	</nz-descriptions>
+
+  <div style="margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
+		<button *ngIf="roleId === '2'" nz-button nzType="default" (click)="prevStep()">Kembali</button>
+		<button *ngIf="roleId === '2'" nz-button nzType="primary" (click)="nextStep()">Seterusnya</button>
+		<button *ngIf="roleId === '1' || roleId === '3'" nz-button nzType="default" (click)="reject()">Tidak Disahkan (Kuiri/Pindaan)</button>
+		<button *ngIf="roleId === '1' || roleId === '3'" nz-button nzType="primary" (click)="confirm()">Disahkan</button>
+  </div>
+</div>
+
+<div class="form-container" *ngIf="step === 4">
+
+  <ng-container *ngIf="roleId === '1' || roleId === '3'">
+    <form [formGroup]="verificationForm" nz-form nzLayout="horizontal">
+      <fieldset formGroupName="confirmation">
+        <div nz-row nzGap="small" style="margin-bottom: 12px">
+          <div nz-form-item nz-col nzSpan="24">
+            <div nz-form-label>Sila Pilih</div>
+            <div nz-form-control>
+              <nz-radio-group formControlName="type">
+                <label *ngFor="let type of confirmationType" nz-radio [nzValue]="type.value">
+                  {{ type.label }}
+                </label>
+              </nz-radio-group>
+            </div>
+          </div>
+
+          <!-- Maklumat Data -->
+          <legend *ngIf="selectedType === '1' || selectedType === '3'" [ngStyle]="{ marginTop: '24px' }">Maklumat Data</legend>
+          <div *ngIf="selectedType === '1' || selectedType === '3'" [ngStyle]="{ width: '100%' }">
+            <div nz-form-label>Data yang perlu dipinda</div>
+            <div formArrayName="dataInfo" *ngFor="let group of confirmationDataArray.controls; let i = index" nz-form-item nz-col nzSpan="24" [ngStyle]="{ marginBottom: '8px' }">
+              <div [formGroupName]="i" nz-form-control>
+                <nz-select formControlName="field" nzPlaceHolder="Sila Pilih Soalan" [ngStyle]="{ width: '100%' }">
+                  <nz-option nzValue="Q1" nzLabel="Soalan 1"></nz-option>
+                  <nz-option nzValue="Q2" nzLabel="Soalan 2"></nz-option>
+                </nz-select>
+              </div>
+            </div>
+            <button nz-button nzType="primary" (click)="addConfirmationData()">
+              <span nz-icon nzType="plus"></span> Tambah
+            </button>
+          </div>
+
+          <!-- Dokumen Sokongan -->
+          <legend *ngIf="selectedType === '2' || selectedType === '3'" [ngStyle]="{ marginTop: '24px' }">Dokumen Sokongan</legend>
+          <div *ngIf="selectedType === '2' || selectedType === '3'" [ngStyle]="{ width: '100%' }">
+            <div nz-form-label>Dokumen yang perlu dipinda</div>
+            <div formArrayName="documentInfo" *ngFor="let group of confirmationDocumentArray.controls; let j = index" nz-form-item nz-col nzSpan="24" [ngStyle]="{ marginBottom: '8px' }">
+              <div [formGroupName]="j" nz-form-control>
+                <nz-select formControlName="field" nzPlaceHolder="Sila Pilih Dokumen" [ngStyle]="{ width: '100%' }">
+                  <nz-option nzValue="D1" nzLabel="Dokumen 1"></nz-option>
+                  <nz-option nzValue="D2" nzLabel="Dokumen 2"></nz-option>
+                </nz-select>
+              </div>
+            </div>
+            <button nz-button nzType="primary" (click)="addConfirmationDocument()">
+              <span nz-icon nzType="plus"></span> Tambah
+            </button>
+          </div>
+
+          <!-- Ulasan -->
+          <div nz-form-item nz-col nzSpan="24" [ngStyle]="{ marginTop: '24px' }">
+            <div nz-form-label>Ulasan</div>
+            <div nz-form-control>
+              <textarea nz-input formControlName="comment" placeholder="Sila Masukkan Ulasan Anda" style="width: 100%"></textarea>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+    </form>
+
+    <div style=" margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
+      <button nz-button nzType="primary" (click)="onSubmit(roleId)">Hantar</button>
+    </div>
+  </ng-container>
+</div>

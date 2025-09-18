@@ -1,0 +1,228 @@
+import { UsersApiService } from './../../services/usersApi/users-api.service';
+import { Component, EventEmitter, Output } from '@angular/core';
+import {
+  FormBuilder,
+  FormGroup,
+  Validators,
+  ReactiveFormsModule,
+} from '@angular/forms';
+import { Router } from '@angular/router';
+import { NzModalService } from 'ng-zorro-antd/modal';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzFormModule } from 'ng-zorro-antd/form';
+import { NzInputModule } from 'ng-zorro-antd/input';
+import { NzSelectModule } from 'ng-zorro-antd/select';
+import { NzButtonModule } from 'ng-zorro-antd/button';
+import { NzUploadModule, NzUploadFile } from 'ng-zorro-antd/upload';
+import { NzIconModule } from 'ng-zorro-antd/icon';
+import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
+
+import { TermsAndConditionsComponent } from '../terms-and-conditions/terms-and-conditions.component';
+import { NzUploadXHRArgs } from 'ng-zorro-antd/upload';
+import { Subscription, of } from 'rxjs';
+
+@Component({
+  selector: 'app-individual',
+  standalone: true,
+  imports: [
+    ReactiveFormsModule,
+    NzFormModule,
+    NzInputModule,
+    NzSelectModule,
+    NzButtonModule,
+    NzUploadModule,
+    NzIconModule,
+    NzCheckboxModule,
+  ],
+  providers: [NzModalService, NzMessageService],
+  templateUrl: './individual.component.html',
+  styleUrl: './individual.component.scss'
+})
+export class IndividualComponent {
+  agencyForm: FormGroup;
+  @Output() submitted = new EventEmitter<boolean>();
+
+  constructor(
+    private fb: FormBuilder,
+    private modal: NzModalService,
+    private message: NzMessageService,
+    private router: Router,
+    private usersService: UsersApiService
+  ) {
+    this.agencyForm = this.fb.group({
+      user_type_id: [4, Validators.required],
+      email: [null, [Validators.required, Validators.email]],
+      phone_no: [null, Validators.required],
+      client_individual_name: [null, Validators.required],
+      client_individual_ic_number: [null, Validators.required],
+      client_individual_ic_file: [[], Validators.required],
+      termsChecked: [false, Validators.requiredTrue] // Use requiredTrue for checkboxes
+    });
+  }
+
+  // Dummy upload handler: always succeeds, stores file list
+  dummyRequest = (item: NzUploadXHRArgs): Subscription => {
+    // Simulate a successful upload
+    setTimeout(() => {
+      item.onSuccess?.({}, item.file, undefined);
+    }, 0);
+    // Return a dummy subscription
+    return new Subscription();
+  };
+
+  handleChange(info: any, controlName: string): void {
+    const { fileList } = info;
+    this.agencyForm.get(controlName)?.setValue(fileList);
+    this.agencyForm.get(controlName)?.markAsDirty();
+    this.agencyForm.get(controlName)?.updateValueAndValidity();
+  }
+
+  showTerms(): void {
+    this.modal.create({
+      nzContent: TermsAndConditionsComponent,
+      nzOkText: "Saya Faham dan Bersetuju",
+      nzCancelText: "Batalkan",
+      nzWidth: 985,
+      nzOnCancel: () => {
+        this.agencyForm.get('termsChecked')?.setValue(false);
+      },
+      nzOnOk: () => {
+        this.agencyForm.get('termsChecked')?.setValue(true);
+      },
+    });
+  }
+
+  private prepareFormData(): FormData | any {
+    const formData = new FormData();
+    const formValue = { ...this.agencyForm.value };
+
+    // Handle file upload - get the actual file from the first item
+    const icFileArray = this.agencyForm.get('client_individual_ic_file')?.value as NzUploadFile[];
+    if (icFileArray && Array.isArray(icFileArray) && icFileArray.length > 0) {
+      const firstFile = icFileArray[0];
+      if (firstFile.originFileObj) {
+        // If using FormData (for multipart/form-data)
+        formData.append('client_individual_ic_file', firstFile.originFileObj);
+
+        // Remove file array from form value and add other fields to FormData
+        delete formValue.client_individual_ic_file;
+        Object.keys(formValue).forEach(key => {
+          if (formValue[key] !== null && formValue[key] !== undefined) {
+            formData.append(key, formValue[key].toString());
+          }
+        });
+
+        return formData;
+      } else {
+        // If your API expects just the file object reference
+        formValue.client_individual_ic_file = firstFile;
+      }
+    } else {
+      // No file uploaded
+      formValue.client_individual_ic_file = null;
+    }
+
+    // Return regular object if not using FormData
+    return formValue;
+  }
+
+  onSubmit(): void {
+    if (!this.agencyForm.get('termsChecked')?.value) {
+      this.message.warning(
+        'Sila baca dan setuju dengan Terma dan Syarat sebelum mendaftar.'
+      );
+      this.showTerms();
+      return;
+    }
+
+    if (this.agencyForm.invalid) {
+      this.agencyForm.markAllAsTouched();
+      this.message.error('Sila lengkapkan semua maklumat yang diperlukan.');
+      return;
+    }
+
+    // Check if file is uploaded
+    const icFileArray = this.agencyForm.get('client_individual_ic_file')?.value as NzUploadFile[];
+    if (!icFileArray || icFileArray.length === 0) {
+      this.message.error('Sila muat naik salinan kad pengenalan.');
+      return;
+    }
+
+    this.modal.confirm({
+      nzTitle: 'Adakah anda pasti?',
+      nzContent:
+        'Sila pastikan semua maklumat dan dokumen adalah lengkap dan betul sebelum meneruskan.',
+      nzOkText: 'Ya',
+      nzCancelText: 'Tidak',
+      nzIconType: 'warning',
+      nzOnOk: () => {
+        return new Promise<void>((resolve, reject) => {
+          const submitData = this.prepareFormData();
+          console.log('Submitting data:', submitData);
+
+          this.usersService.createUser(submitData).subscribe({
+            next: (res) => {
+              console.log('Response:', res);
+              if (res === true || res?.success) { // Adjust condition based on your API response
+                this.message.success('Pendaftaran berjaya! Sila semak emel untuk aktivasi akaun.');
+                this.submitted.emit(true);
+                this.router.navigate(['/login']);
+              } else {
+                this.message.error('Pendaftaran tidak berjaya. Sila cuba lagi.');
+              }
+              resolve();
+              this.submitted.emit(true);
+              setTimeout(() => {
+                this.router.navigate(['/dashboard']);
+              }, 3000);
+            },
+            error: (err) => {
+              console.error('Submission error:', err);
+              let errorMessage = 'Ralat berlaku semasa pendaftaran. Sila cuba lagi.';
+
+              // Handle specific error messages from API
+              if (err.error?.message) {
+                errorMessage = err.error.message;
+              } else if (err.status === 409) {
+                errorMessage = 'Emel atau nombor IC telah didaftarkan.';
+              } else if (err.status === 400) {
+                errorMessage = 'Maklumat yang dihantar tidak lengkap atau tidak sah.';
+              }
+
+              this.message.error(errorMessage);
+              reject(); // Keep modal open if needed
+            }
+          });
+        });
+      },
+      nzOnCancel: () => {},
+    });
+  }
+
+  // Helper method to check if form field has error and is touched
+  isFieldInvalid(fieldName: string): boolean {
+    const field = this.agencyForm.get(fieldName);
+    return !!(field && field.invalid && field.touched);
+  }
+
+  // Helper method to get specific error message for a field
+  getFieldError(fieldName: string): string {
+    const field = this.agencyForm.get(fieldName);
+    if (field?.errors && field.touched) {
+      if (field.errors['required']) {
+        const fieldLabels: { [key: string]: string } = {
+          'client_individual_name': 'Nama Penuh',
+          'client_individual_ic_number': 'No. Kad Pengenalan',
+          'email': 'Emel',
+          'phone_no': 'No. Telefon',
+          'client_individual_ic_file': 'Salinan Kad Pengenalan'
+        };
+        return `Sila isi ${fieldLabels[fieldName]}!`;
+      }
+      if (field.errors['email']) {
+        return 'Format emel tidak sah!';
+      }
+    }
+    return '';
+  }
+}

@@ -1,0 +1,30 @@
+:host{
+  width: 100%;
+
+  form{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 38px 40px;
+  }
+
+  button[type='submit']{
+    width: 400px;
+    margin: 0 auto;
+  }
+
+  h3{
+    color: #285689
+  }
+
+  @media (max-width: 900px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+}

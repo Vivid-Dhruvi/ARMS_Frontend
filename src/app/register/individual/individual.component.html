@@ -1,0 +1,119 @@
+<form nz-form nzLayout="vertical" [formGroup]="agencyForm" (ngSubmit)="onSubmit()" style="width: 100%;">
+  <p>Sila lengkapkan borang pendaftaran dibawah</p>
+  <h3>Maklumat Pendaftaran</h3>
+  <div class="form-grid">
+    <nz-form-item>
+      <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_individual_name">
+        Nama Penuh
+      </nz-form-label>
+      <nz-form-control
+        [nzErrorTip]="getFieldError('client_individual_name')"
+        [nzValidateStatus]="isFieldInvalid('client_individual_name') ? 'error' : ''">
+        <input
+          nz-input
+          id="client_individual_name"
+          placeholder="Contoh : Amir Bin Mail"
+          formControlName="client_individual_name"/>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_individual_ic_number">
+        No. Kad Pengenalan (IC)
+      </nz-form-label>
+      <nz-form-control
+        [nzErrorTip]="getFieldError('client_individual_ic_number')"
+        [nzValidateStatus]="isFieldInvalid('client_individual_ic_number') ? 'error' : ''">
+        <input
+          nz-input
+          id="client_individual_ic_number"
+          placeholder="Contoh : 900101-14-5678"
+          formControlName="client_individual_ic_number"/>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label nzRequired nzLabelAlign="left" nzFor="email">
+        Emel
+      </nz-form-label>
+      <nz-form-control
+        [nzErrorTip]="getFieldError('email')"
+        [nzValidateStatus]="isFieldInvalid('email') ? 'error' : ''">
+        <input
+          nz-input
+          id="email"
+          type="email"
+          placeholder="Contoh : amir@mail.com"
+          formControlName="email"/>
+      </nz-form-control>
+    </nz-form-item>
+
+    <nz-form-item>
+      <nz-form-label nzRequired nzLabelAlign="left" nzFor="phone_no">
+        No. Telefon
+      </nz-form-label>
+      <nz-form-control
+        [nzErrorTip]="getFieldError('phone_no')"
+        [nzValidateStatus]="isFieldInvalid('phone_no') ? 'error' : ''">
+        <input
+          nz-input
+          id="phone_no"
+          placeholder="Contoh : 0123456789"
+          formControlName="phone_no"/>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+
+  <h3>Dokumen Sokongan</h3>
+  <div class="form-grid">
+    <nz-form-item>
+      <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_individual_ic_file">
+        Salinan Kad Pengenalan
+      </nz-form-label>
+      <nz-form-control
+        [nzErrorTip]="getFieldError('client_individual_ic_file')"
+        [nzValidateStatus]="isFieldInvalid('client_individual_ic_file') ? 'error' : ''">
+        <nz-upload
+          [nzCustomRequest]="dummyRequest"
+          [nzFileList]="agencyForm.get('client_individual_ic_file')?.value"
+          (nzChange)="handleChange($event, 'client_individual_ic_file')"
+          [nzLimit]="1"
+          [nzAccept]="'.pdf,.docx,.doc,.jpg,.jpeg,.png'"
+          [nzSize]="5120"
+          nzListType="text">
+          <button nz-button type="button">
+            <span nz-icon nzType="upload"></span>
+            Muat Naik Fail
+          </button>
+        </nz-upload>
+        <div style="margin-top: 8px; color: #8c8c8c; font-size: 12px;">
+          Format yang diterima: PDF, DOC, DOCX, JPG, JPEG, PNG (Maksimum 5MB)
+        </div>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+
+  <div style="margin: 24px 0 0; display: flex; align-items: center; gap: 8px; justify-content: center;">
+    <label
+      nz-checkbox
+      formControlName="termsChecked"
+      style="margin-bottom: 0;"
+      [class.ant-checkbox-wrapper-checked]="agencyForm.get('termsChecked')?.value">
+      Saya telah membaca dan bersetuju dengan
+    </label>
+    <a href="#" (click)="showTerms(); $event.preventDefault()" style="color: #1890ff;">
+      Terma dan Syarat
+    </a>
+  </div>
+
+  <div style="margin-top: 24px; text-align: center;">
+    <button
+      nz-button
+      nzType="primary"
+      type="submit"
+      [disabled]="agencyForm.invalid"
+      [nzLoading]="false">
+      Daftar
+    </button>
+  </div>
+</form>

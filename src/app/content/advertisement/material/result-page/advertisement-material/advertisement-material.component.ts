@@ -1,0 +1,85 @@
+import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NzButtonComponent } from 'ng-zorro-antd/button';
+
+@Component({
+  selector: 'app-advertisement-material',
+  standalone: true,
+  imports: [
+    CommonModule,
+    NzButtonComponent
+  ],
+  templateUrl: './advertisement-material.component.html',
+  styleUrl: './advertisement-material.component.scss'
+})
+export class AdvertisementMaterialComponent implements OnInit {
+  resultData: string = ''; // Default value
+  resultText: { heading: string; text: string } = { heading: 'Keputusan', text: '' };
+  commissionId: any;
+  buttonText: string = 'Seterusnya'; // Default button text
+
+  constructor(
+    private router: Router,
+    private activatedRoute: ActivatedRoute
+  ) {}
+
+  ngOnInit(): void {
+    this.activatedRoute.queryParams.subscribe(queryParams => {
+      this.resultData = queryParams['resultType'] || 'success';
+      this.resultText = this.setResultText();
+      this.buttonText = this.setButtonText();
+      this.commissionId = queryParams['advertisementId'] || null;
+      console.log(queryParams);
+    });
+  }
+
+  // Function to get URL query parameters
+  getQueryParams(): { [key: string]: string } {
+    const params: { [key: string]: string } = {};
+    this.activatedRoute.queryParams.subscribe(queryParams => {
+      Object.keys(queryParams).forEach(key => {
+        params[key] = queryParams[key];
+      });
+    });
+    return params;
+  }
+
+  setResultText() {
+    switch (this.resultData) {
+      case '1': // Pelanggan - Lulus
+        return { heading: 'Permohonan anda telah dihantar untuk semakan !', text: 'Sila semak emel untuk maklumat lanjut' };
+      case '2': // Pelanggan - Ditolak
+        return { heading: 'Maaf, permohonan semakan skrip anda perlu dipinda', text: 'Sila semak emel untuk maklumat lanjut' };
+      case '3': // Pelanggan - Lulus
+        return { heading: 'Tahniah, Permohonan Semakan Skrip anda berjaya lulus untuk ke siaran', text: 'Sila cetak surat kelulusan anda untuk proses seterusnya' };
+      case '4': // CP Penyedia - Diluluskan
+        return { heading: 'Permohonan Semakan Skrip telah berjaya dihantar untuk semakan kelulusan !', text: 'Sila semak emel untuk maklumat lanjut' };
+      case '5': // CP Penyedia Semakan Bahan Iklan - Ditolak
+        return { heading: 'Permohononan Semakan Skrip telah hantar untuk dipinda oleh pelanggan !', text: 'Sila semak emel untuk maklumat lanjut' };
+      case '6': // CP Pelulus Semakan Bahan Iklan - Diluluskan
+        return { heading: 'Permohonan Semakan Skrip berjaya untuk semakan kelulusan !', text: 'Sila jana surat kelulusan untuk pelanggan' };
+      default:
+        return { heading: 'Keputusan', text: '' };
+    }
+  }
+
+  setButtonText(): string {
+    switch (this.resultData) {
+      case '3': // Pelanggan - Lulus
+        return 'Cetak Surat Kelulusan';
+      case '6': // CP Pelulus Semakan Bahan Iklan - Diluluskan
+        return 'Jana Surat Kelulusan';
+      default:
+        return 'Papan Pemuka';
+    }
+  }
+
+  onButtonClick() {
+    if (this.resultData === '3' || this.resultData === '6') {
+      this.router.navigate(['/download-pdf'], { queryParams: { advertisementId: this.commissionId } });
+    } else {
+      this.router.navigate(['/dashboard']);
+    }
+  }
+}
