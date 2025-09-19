@@ -40,7 +40,7 @@ import { CommissioningAgencyComponent } from './commissioning-agency/commissioni
   styleUrl: './register.component.scss',
 })
 export class RegisterComponent implements OnInit{
-  radioValue = '';
+  radioValue = 'commissioning';
   submitted: boolean = false
 
   ngOnInit(): void {
