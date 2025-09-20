@@ -9,12 +9,14 @@ import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { NzBreadCrumbModule } from 'ng-zorro-antd/breadcrumb';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 
 import { GovAgencyComponent } from './gov-agency/gov-agency.component';
 import { PrivateCompanyComponent } from './private-company/private-company.component';
 import { IndividualComponent } from './individual/individual.component';
 import { CommissioningAgencyComponent } from './commissioning-agency/commissioning-agency.component';
+import { UsersApiService } from '../services/usersApi/users-api.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
   selector: 'app-register',
@@ -39,15 +41,48 @@ import { CommissioningAgencyComponent } from './commissioning-agency/commissioni
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
 })
-export class RegisterComponent implements OnInit{
+export class RegisterComponent {
   radioValue = 'commissioning';
-  submitted: boolean = false
-
+  submitted: boolean = false;
+  constructor(private usersService: UsersApiService,private message: NzMessageService,private router: Router) {}
   ngOnInit(): void {
-      console.log("submitted", this.submitted)
+    console.log('submitted', this.submitted);
   }
 
-  handleSubmitted($event:boolean){
-    this.submitted = $event
+  handleSubmitted($event: any) {
+    
+    this.usersService.createUser($event).subscribe({
+      next: (res) => {
+        console.log('Response:', res);
+        if (res === true || res?.success) {
+          // Adjust condition based on your API response
+          this.submitted = true
+          this.message.success(
+            'Pendaftaran berjaya! Sila semak emel untuk aktivasi akaun.'
+          );          
+          this.router.navigate(['/login']);
+        } else {
+          this.message.error('Pendaftaran tidak berjaya. Sila cuba lagi.');
+        }                
+        // setTimeout(() => {
+        //   this.router.navigate(['/dashboard']);
+        // }, 3000);
+      },
+      error: (err) => {
+        console.error('Submission error:', err);
+        let errorMessage = 'Ralat berlaku semasa pendaftaran. Sila cuba lagi.';
+
+        // Handle specific error messages from API
+        if (err.error?.message) {
+          errorMessage = err.error.message;
+        } else if (err.status === 409) {
+          errorMessage = 'Emel atau nombor IC telah didaftarkan.';
+        } else if (err.status === 400) {
+          errorMessage = 'Maklumat yang dihantar tidak lengkap atau tidak sah.';
+        }
+
+        this.message.error(errorMessage);        
+      },
+    });
   }
 }

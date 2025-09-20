@@ -40,7 +40,7 @@ import { Subscription, of } from 'rxjs';
 })
 export class IndividualComponent {
   agencyForm: FormGroup;
-  @Output() submitted = new EventEmitter<boolean>();
+  @Output() submitted = new EventEmitter<any>();
 
   constructor(
     private fb: FormBuilder,
@@ -147,56 +147,105 @@ export class IndividualComponent {
       this.message.error('Sila muat naik salinan kad pengenalan.');
       return;
     }
+     const formData = new FormData();
 
-    this.modal.confirm({
-      nzTitle: 'Adakah anda pasti?',
-      nzContent:
-        'Sila pastikan semua maklumat dan dokumen adalah lengkap dan betul sebelum meneruskan.',
-      nzOkText: 'Ya',
-      nzCancelText: 'Tidak',
-      nzIconType: 'warning',
-      nzOnOk: () => {
-        return new Promise<void>((resolve, reject) => {
-          const submitData = this.prepareFormData();
-          console.log('Submitting data:', submitData);
+    const fields = [
+      'user_type_id',
+      'email',
+      'phone_no',
+      'client_individual_name',      
+      'client_individual_ic_number',
+    ];
 
-          this.usersService.createUser(submitData).subscribe({
-            next: (res) => {
-              console.log('Response:', res);
-              if (res === true || res?.success) { // Adjust condition based on your API response
-                this.message.success('Pendaftaran berjaya! Sila semak emel untuk aktivasi akaun.');
-                this.submitted.emit(true);
-                this.router.navigate(['/login']);
-              } else {
-                this.message.error('Pendaftaran tidak berjaya. Sila cuba lagi.');
-              }
-              resolve();
-              this.submitted.emit(true);
-              setTimeout(() => {
-                this.router.navigate(['/dashboard']);
-              }, 3000);
-            },
-            error: (err) => {
-              console.error('Submission error:', err);
-              let errorMessage = 'Ralat berlaku semasa pendaftaran. Sila cuba lagi.';
+    fields.forEach((key: string) => {
+      const value = this.agencyForm.value[key];
 
-              // Handle specific error messages from API
-              if (err.error?.message) {
-                errorMessage = err.error.message;
-              } else if (err.status === 409) {
-                errorMessage = 'Emel atau nombor IC telah didaftarkan.';
-              } else if (err.status === 400) {
-                errorMessage = 'Maklumat yang dihantar tidak lengkap atau tidak sah.';
-              }
+      if (value === null || value === undefined) return;
 
-              this.message.error(errorMessage);
-              reject(); // Keep modal open if needed
+      if (Array.isArray(value)) {
+        // Special handling for file arrays from nz-upload
+        if (key === 'client_individual_ic_file' || key === 'formD') {
+          value.forEach((fileItem, i) => {
+            const file = fileItem.originFileObj || fileItem;
+            if (file instanceof File) {
+              formData.append(key, file, fileItem.name || file.name);
             }
           });
-        });
-      },
-      nzOnCancel: () => {},
+        } else {
+          // Handle other arrays normally
+          value.forEach((item, i) => {
+            formData.append(`${key}[${i}]`, String(item));
+          });
+        }
+      } else {
+        formData.append(key, String(value));
+      }
     });
+     if (this.agencyForm.value['commissionType'] == 'sdnbhd') {
+      formData.append(
+        'client_private_ssm_no',
+        this.agencyForm.value['client_private_ssm_no']
+      );
+    }else{
+      if(this.agencyForm.value['client_private_ssm_no']){
+        formData.delete("client_private_ssm_no")
+      }
+      formData.append(
+        'endDate',
+        this.agencyForm.value['endDate']
+      );
+    }
+    this.submitted.emit(formData)
+
+    // this.modal.confirm({
+    //   nzTitle: 'Adakah anda pasti?',
+    //   nzContent:
+    //     'Sila pastikan semua maklumat dan dokumen adalah lengkap dan betul sebelum meneruskan.',
+    //   nzOkText: 'Ya',
+    //   nzCancelText: 'Tidak',
+    //   nzIconType: 'warning',
+    //   nzOnOk: () => {
+    //     return new Promise<void>((resolve, reject) => {
+    //       const submitData = this.prepareFormData();
+    //       console.log('Submitting data:', submitData);
+
+    //       this.usersService.createUser(submitData).subscribe({
+    //         next: (res) => {
+    //           console.log('Response:', res);
+    //           if (res === true || res?.success) { // Adjust condition based on your API response
+    //             this.message.success('Pendaftaran berjaya! Sila semak emel untuk aktivasi akaun.');
+    //             this.submitted.emit(true);
+    //             this.router.navigate(['/login']);
+    //           } else {
+    //             this.message.error('Pendaftaran tidak berjaya. Sila cuba lagi.');
+    //           }
+    //           resolve();
+    //           this.submitted.emit(true);
+    //           setTimeout(() => {
+    //             this.router.navigate(['/dashboard']);
+    //           }, 3000);
+    //         },
+    //         error: (err) => {
+    //           console.error('Submission error:', err);
+    //           let errorMessage = 'Ralat berlaku semasa pendaftaran. Sila cuba lagi.';
+
+    //           // Handle specific error messages from API
+    //           if (err.error?.message) {
+    //             errorMessage = err.error.message;
+    //           } else if (err.status === 409) {
+    //             errorMessage = 'Emel atau nombor IC telah didaftarkan.';
+    //           } else if (err.status === 400) {
+    //             errorMessage = 'Maklumat yang dihantar tidak lengkap atau tidak sah.';
+    //           }
+
+    //           this.message.error(errorMessage);
+    //           reject(); // Keep modal open if needed
+    //         }
+    //       });
+    //     });
+    //   },
+    //   nzOnCancel: () => {},
+    // });
   }
 
   // Helper method to check if form field has error and is touched

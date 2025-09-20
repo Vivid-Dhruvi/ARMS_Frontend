@@ -3,7 +3,7 @@
   <h3>Maklumat Pendaftaran</h3>
   <div class="form-grid">
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila pilih Kementerian / Jabatan!">
+      <nz-form-control nzErrorTip="Sila pilih Kementerian / Jabatan!" [nzErrorTip]="getFieldError('client_government_department_id')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_government_department_id">Kementerian / Jabatan</nz-form-label>
         <nz-select nzShowSearch nzAllowClear formControlName="client_government_department_id" nzPlaceHolder="Pilih Kementerian / Jabatan">
           <nz-option nzValue="kk" nzLabel="Kementerian Komunikasi"></nz-option>
@@ -13,25 +13,25 @@
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Kod PTJ!">
+      <nz-form-control nzErrorTip="Sila isi Kod PTJ!" [nzErrorTip]="getFieldError('client_government_ptj_no')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_government_ptj_no">No. Kod PTJ</nz-form-label>
         <input nz-input placeholder="Contoh : PTJ01234" formControlName="client_government_ptj_no"/>
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Nama Penuh Pegawai (PIC)!">
+      <nz-form-control nzErrorTip="Sila isi Nama Penuh Pegawai (PIC)!" [nzErrorTip]="getFieldError('client_government_department_name')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_government_department_name">Nama Penuh Pegawai (PIC)</nz-form-label>
         <input nz-input placeholder="Contoh : Mohammad Amir Bin Mail" formControlName="client_government_department_name"/>
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Emel Rasmi!">
+      <nz-form-control nzErrorTip="Sila isi Emel Rasmi!" [nzErrorTip]="getFieldError('email')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="email">Emel Rasmi</nz-form-label>
         <input nz-input placeholder="Contoh : amir@mail.com" formControlName="email"/>
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Nombor Telefon!">
+      <nz-form-control nzErrorTip="Sila isi Nombor Telefon!" [nzErrorTip]="getFieldError('phone_no')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="phone_no">Nombor Telefon</nz-form-label>
         <input nz-input placeholder="Contoh : 0123456789" formControlName="phone_no"/>
       </nz-form-control>
@@ -40,7 +40,7 @@
   <h3>Dokumen Sokongan</h3>
   <div class="form-grid">
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila muat naik Data Induk PTJ!">
+      <nz-form-control nzErrorTip="Sila muat naik Data Induk PTJ!" [nzErrorTip]="getFieldError('client_government_ptj_file')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_government_ptj_file">Data Induk PTJ</nz-form-label>
         <nz-upload
           [nzCustomRequest]="dummyRequest"

@@ -41,7 +41,7 @@ import { Subscription, of } from 'rxjs';
 })
 export class GovAgencyComponent {
   agencyForm: FormGroup;
-    @Output() submitted = new EventEmitter<boolean>();
+    @Output() submitted = new EventEmitter<any>();
 
   constructor(
     private fb: FormBuilder,
@@ -55,8 +55,7 @@ export class GovAgencyComponent {
       client_government_department_name: [null, Validators.required],
       client_government_ptj_no: [null, Validators.required],
       email: [null, [Validators.required, Validators.email]],
-      phone_no: [null, Validators.required],
-      suratPermohonan: [[], Validators.required],
+      phone_no: [null, Validators.required],      
       client_government_ptj_file: [[], Validators.required],
       termsChecked: [false, Validators.requiredTrue],
     });
@@ -105,24 +104,88 @@ export class GovAgencyComponent {
     if (this.agencyForm.invalid) {
       this.agencyForm.markAllAsTouched();
       return;
-    }
+    }    
+    
+    const formData = new FormData();
 
-    this.modal.confirm({
-      nzTitle: 'Adakah anda pasti?',
-      nzContent:
-        'Sila pastikan semua maklumat dan dokumen adalah lengkap dan betul sebelum meneruskan.',
-      nzOkText: 'Ya',
-      nzCancelText: 'Tidak',
-      nzIconType: 'warning',
-      nzOnOk: () =>
-        new Promise<void>((resolve) => {
-          this.submitted.emit(true);
-            resolve();
-          setTimeout(() => {
-            this.router.navigate(['/dashboard']);
-          }, 3000);
-        }),
-      nzOnCancel: () => {},
+    const fields = [
+      'user_type_id',
+      'email',
+      'phone_no',
+      'client_government_department_id',
+      'client_government_ptj_no',
+      'client_government_pic_id',
+    ];
+
+    fields.forEach((key: string) => {
+      const value = this.agencyForm.value[key];
+
+      if (value === null || value === undefined) return;
+
+      if (Array.isArray(value)) {
+        // Special handling for file arrays from nz-upload
+        if (key === 'client_government_ptj_file' ) {
+          value.forEach((fileItem, i) => {
+            const file = fileItem.originFileObj || fileItem;
+            if (file instanceof File) {
+              formData.append(key, file, fileItem.name || file.name);
+            }
+          });
+        } else {
+          // Handle other arrays normally
+          value.forEach((item, i) => {
+            formData.append(`${key}[${i}]`, String(item));
+          });
+        }
+      } else {
+        formData.append(key, String(value));
+      }
     });
+    this.submitted.emit(formData);
+    // this.modal.confirm({
+    //   nzTitle: 'Adakah anda pasti?',
+    //   nzContent:
+    //     'Sila pastikan semua maklumat dan dokumen adalah lengkap dan betul sebelum meneruskan.',
+    //   nzOkText: 'Ya',
+    //   nzCancelText: 'Tidak',
+    //   nzIconType: 'warning',
+    //   nzOnOk: () =>
+    //     new Promise<void>((resolve) => {
+    //       this.submitted.emit(true);
+    //         resolve();
+    //       setTimeout(() => {
+    //         this.router.navigate(['/dashboard']);
+    //       }, 3000);
+    //     }),
+    //   nzOnCancel: () => {},
+    // });
+  }
+   // Helper method to check if form field has error and is touched
+  isFieldInvalid(fieldName: string): boolean {
+    const field = this.agencyForm.get(fieldName);
+    return !!(field && field.invalid && field.touched);
+  }
+
+  // Helper method to get specific error message for a field
+  getFieldError(fieldName: string): string {
+    const field = this.agencyForm.get(fieldName);
+    if (field?.errors && field.touched) {
+      if (field.errors['required']) {
+        const fieldLabels: { [key: string]: string } = {
+          client_government_department_id :'Kementerian/Jabatan diperlukan',
+          client_government_ptj_no: 'Tidak. Kod PTJ diperlukan',
+          client_government_department_name: 'Nama Penuh Pegawai diperlukan',
+          client_agency_pic_id: 'Nama Penuh Pegawai',
+          email: 'Emel diperlukan',
+          phone_no: 'No. Telefon diperlukan',
+          client_individual_ic_file: 'Salinan Kad Pengenalan',
+        };
+        return `Sila isi ${fieldLabels[fieldName]}!`;
+      }
+      if (field.errors['email']) {
+        return 'Format emel tidak sah!';
+      }
+    }
+    return '';
   }
 }

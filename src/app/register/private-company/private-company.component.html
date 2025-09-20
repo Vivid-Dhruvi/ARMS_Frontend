@@ -17,37 +17,37 @@
   <h3>Maklumat Pendaftaran</h3>
   <div class="form-grid">
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Nama Syarikat!">
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="certified_private_company_name">Nama Syarikat</nz-form-label>
-        <input nz-input placeholder="Contoh : Mega Kreatif Sdn. Bhd." formControlName="certified_private_company_name"/>
+      <nz-form-control nzErrorTip="Sila isi Nama Syarikat!" [nzErrorTip]="getFieldError('client_private_company_name')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_private_company_name">Nama Syarikat</nz-form-label>
+        <input nz-input placeholder="Contoh : Mega Kreatif Sdn. Bhd." formControlName="client_private_company_name"/>
       </nz-form-control>
     </nz-form-item>
     <nz-form-item *ngIf="agencyForm.get('commissionType')?.value === 'sdnbhd'">
-      <nz-form-control nzErrorTip="Sila isi Kod SSM!">
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="certified_private_ssm_no">No. SSM</nz-form-label>
-        <input nz-input placeholder="Contoh : 202301045678" formControlName="certified_private_ssm_no"/>
+      <nz-form-control nzErrorTip="Sila isi Kod SSM!" [nzErrorTip]="getFieldError('client_private_ssm_no')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_private_ssm_no">No. SSM</nz-form-label>
+        <input nz-input placeholder="Contoh : 202301045678" formControlName="client_private_ssm_no"/>
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Nama Penuh Pegawai (PIC)!">
+      <nz-form-control nzErrorTip="Sila isi Nama Penuh Pegawai (PIC)!" [nzErrorTip]="getFieldError('client_private_pic_id')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_private_pic_id">Nama Penuh Pegawai (PIC)</nz-form-label>
         <input nz-input placeholder="Contoh : Mohammad Amir Bin Mail" formControlName="client_private_pic_id"/>
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Emel Rasmi!">
+      <nz-form-control nzErrorTip="Sila isi Emel Rasmi!" [nzErrorTip]="getFieldError('email')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="email">Emel Rasmi</nz-form-label>
         <input nz-input placeholder="Contoh : amir@mail.com" formControlName="email"/>
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Nombor Telefon!">
+      <nz-form-control nzErrorTip="Sila isi Nombor Telefon!" [nzErrorTip]="getFieldError('phone_no')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="phone_no">Nombor Telefon</nz-form-label>
         <input nz-input placeholder="Contoh : 012xxxxxxx" formControlName="phone_no"/>
       </nz-form-control>
     </nz-form-item>
     <nz-form-item *ngIf="agencyForm.get('commissionType')?.value === 'enterprise'">
-      <nz-form-control nzErrorTip="Sila isi Tarikh Tamat Perniagaan!">
+      <nz-form-control nzErrorTip="Sila isi Tarikh Tamat Perniagaan!" [nzErrorTip]="getFieldError('endDate')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="endDate">Tarikh Tamat Perniagaan</nz-form-label>
         <!-- <input nz-input placeholder="Contoh : 012xxxxxxx" formControlName="phone"/> -->
         <nz-date-picker formControlName="endDate" nzFormat="dd/MM/yyyy" nzPlaceholder="Masukkan tarikh siaran" style="width: 100%;"></nz-date-picker>
@@ -58,11 +58,11 @@
   <div class="form-grid">
     <nz-form-item *ngIf="agencyForm.get('commissionType')?.value === 'sdnbhd'">
       <nz-form-control nzErrorTip="Sila muat naik Sijil Pendaftaran SSM!">
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="certified_private_ssm_file">Sijil Pendaftaran SSM</nz-form-label>
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_private_ssm_file">Sijil Pendaftaran SSM</nz-form-label>
         <nz-upload
           [nzCustomRequest]="dummyRequest"
-          [nzFileList]="agencyForm.get('certified_private_ssm_file')?.value"
-          (nzChange)="handleChange($event, 'certified_private_ssm_file')"
+          [nzFileList]="agencyForm.get('client_private_ssm_file')?.value"
+          (nzChange)="handleChange($event, 'client_private_ssm_file')"
           [nzLimit]="1"
           [nzAccept]="['.pdf', '.docx', '.doc', '.jpg', '.jpeg', '.png']"
         >
