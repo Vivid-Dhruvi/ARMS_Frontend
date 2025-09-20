@@ -59,6 +59,8 @@ export class AdvertisementMaterialComponent implements OnInit {
         return { heading: 'Permohononan Semakan Skrip telah hantar untuk dipinda oleh pelanggan !', text: 'Sila semak emel untuk maklumat lanjut' };
       case '6': // CP Pelulus Semakan Bahan Iklan - Diluluskan
         return { heading: 'Permohonan Semakan Skrip berjaya untuk semakan kelulusan !', text: 'Sila jana surat kelulusan untuk pelanggan' };
+      case '7': // MODUL PELARASAN KREDIT -  PEMBATALAN (KLIEN)
+        return { heading: 'Permohonan pembatalan pakej iklan anda berjaya dihantar !', text: 'Sila semak emel anda untuk maklumat lanjut' };  
       default:
         return { heading: 'Keputusan', text: '' };
     }

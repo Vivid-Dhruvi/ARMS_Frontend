@@ -1,4 +1,36 @@
 .title-font {
-        font-weight: 500;
-    color: #285689;
+  font-weight: 500;
+  color: #285689;
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.custom-table th {
+  background-color: #1890ff;
+  color: white;
+  font-weight: 600;
+  padding: 16px;
+  text-align: left;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.custom-table td {
+  padding: 10px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+/* Alternating row colors */
+.custom-table tr:nth-child(even) {
+  background-color: #f0f8ff;
+}
+
+.custom-table tr:nth-child(odd) {
+  background-color: white;
+}
+
+.custom-table tr:hover {
+  background-color: #e6f7ff;
 }

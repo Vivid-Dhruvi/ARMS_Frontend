@@ -5,7 +5,13 @@ import {
   TableProperties,
 } from '../../../../components/list-table/list-table.component';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
@@ -54,12 +60,11 @@ import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
     NzCardModule,
     NzAlertModule,
     NzStepsModule,
-    NzDescriptionsModule // Added the missing module
-    ,
-    NzTableComponent
-],
+    NzDescriptionsModule, // Added the missing module
+    NzTableComponent,
+  ],
   templateUrl: './package-cancellation.component.html',
-  styleUrl: './package-cancellation.component.scss'
+  styleUrl: './package-cancellation.component.scss',
 })
 export class PackageCancellationComponent {
   filterForm!: FormGroup;
@@ -77,23 +82,23 @@ export class PackageCancellationComponent {
   contractNumber: string = '';
   packageData: any = null;
   cancellationReason: string = '';
-  
+
   // Steps configuration
   steps = [
     {
       title: 'Masukkan No. Kontrak',
-      description: 'Cari pakej iklan'
+      description: 'Cari pakej iklan',
     },
     {
       title: 'Maklumat Pakej',
-      description: 'Semak maklumat pakej'
+      description: 'Semak maklumat pakej',
     },
     {
       title: 'Sebab Pembatalan',
-      description: 'Nyatakan sebab pembatalan'
-    }
+      description: 'Nyatakan sebab pembatalan',
+    },
   ];
-  
+
   constructor(
     private route: ActivatedRoute,
     private fb: FormBuilder,
@@ -111,7 +116,7 @@ export class PackageCancellationComponent {
 
     this.cancellationForm = this.fb.group({
       contractNumber: ['', Validators.required],
-      cancellationReason: ['']
+      cancellationReason: [''],
     });
   }
 
@@ -121,7 +126,7 @@ export class PackageCancellationComponent {
   searchContract() {
     if (this.cancellationForm.get('contractNumber')?.valid) {
       this.contractNumber = this.cancellationForm.get('contractNumber')?.value;
-      
+
       // Simulate API call to get package data
       // In a real app, you would call your service here
       setTimeout(() => {
@@ -132,7 +137,7 @@ export class PackageCancellationComponent {
           mediaType: 'Radio',
           packageDocument: 'Pakejiklan.pdf',
           claimLetter: 'Surattuntutan.pdf',
-          paymentProof: 'Resit.pdf'
+          paymentProof: 'Resit.pdf',
         };
         this.currentStep = 2;
       }, 500);
@@ -144,22 +149,22 @@ export class PackageCancellationComponent {
   }
 
   goBack() {
-      this.router.navigate(['/dashboard/credit_adjustment/cancellation']);
+    this.router.navigate(['/dashboard/credit_adjustment/cancellation']);
   }
 
   submitCancellation() {
-    this.cancellationReason = this.cancellationForm.get('cancellationReason')?.value;
-    
+    this.cancellationReason =
+      this.cancellationForm.get('cancellationReason')?.value;
+
     // Show confirmation modal
     this.modal.confirm({
-      nzTitle: 'Adakah anda pasti ingin membatalkan pakej ini?',
-      nzContent: 'Tindakan ini tidak boleh dibuat ubah.',
+      nzTitle: 'Adakah anda pasti?',
+      nzContent: 'Adakah anda pasti ingin batal pakej iklan ini ?',
       nzOkText: 'Ya',
       nzOkType: 'primary',
-      nzOkDanger: true,
       nzOnOk: () => this.confirmCancellation(),
       nzCancelText: 'Tidak',
-      nzOnCancel: () => console.log('Cancellation cancelled')
+      nzOnCancel: () => console.log('Cancellation cancelled'),
     });
   }
 
@@ -167,18 +172,16 @@ export class PackageCancellationComponent {
     // In a real app, you would call your API service here
     console.log('Cancelling package:', {
       contractNumber: this.contractNumber,
-      reason: this.cancellationReason
+      reason: this.cancellationReason,
     });
-    
-    // Simulate API call
-    setTimeout(() => {
-      // Show success message and redirect
-      this.modal.success({
-        nzTitle: 'Permohonan pembatalan pakej telah dihantar',
-        nzContent: 'No. rujukan: REF/' + new Date().getTime(),
-        nzOnOk: () => this.router.navigate(['/dashboard/advertisement_package/listing'])
-      });
-    }, 1000);
+
+    const resultType = '7'; // e.g. Permohonan dihantar untuk semakan
+    this.router.navigate(['/result/advertisement_material'], {
+      queryParams: {
+        resultType,
+        advertisementId: this.contractNumber || null,
+      },
+    });
   }
 
   // ... (keep all existing methods from your original component)
