@@ -10,7 +10,7 @@ import { routes } from './app/app.routes';
 
 // NG-ZORRO i18n setup
 import { NZ_I18N, en_US } from 'ng-zorro-antd/i18n';
-import { registerLocaleData } from '@angular/common';
+import { DatePipe, registerLocaleData } from '@angular/common';
 import en from '@angular/common/locales/en';
 import { authInterceptor } from './app/core/interceptors/auth.interceptor';
 
@@ -21,6 +21,7 @@ bootstrapApplication(AppComponent, {
     provideHttpClient(withInterceptors([authInterceptor])), // ⬅️ Use functional interceptor
     provideRouter(routes),
     importProvidersFrom(BrowserAnimationsModule),
+    DatePipe,
     { provide: NZ_I18N, useValue: en_US }
   ]
 }).catch(err => console.error(err));

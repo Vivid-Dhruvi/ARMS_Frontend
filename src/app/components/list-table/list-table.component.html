@@ -34,7 +34,7 @@
             [style.text-align]="'center'">
           {{ group.title }}
         </th>
-        <th *ngIf="rowActions?.length" nzAlign="center" [attr.rowspan]="2">Actions</th>
+        <th *ngIf="rowActions?.length" nzAlign="center" [attr.rowspan]="2">Tindakan</th>
       </tr>
 
       <!-- Regular header row -->
@@ -49,7 +49,7 @@
             [nzAlign]="header.textAlign ?? null">
           {{ header.title }}
         </th>
-        <th *ngIf="rowActions?.length && !processedHeaders.hasGroups" nzAlign="center">Actions</th>
+        <th *ngIf="rowActions?.length && !processedHeaders.hasGroups" nzAlign="center">Tindakan</th>
       </tr>
     </thead>
 

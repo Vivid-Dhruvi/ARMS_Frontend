@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { RefundComponent } from './refund.component';
+import { RefundViewComponent } from './refund-view.component';
 
-describe('RefundComponent', () => {
-  let component: RefundComponent;
-  let fixture: ComponentFixture<RefundComponent>;
+describe('RefundViewComponent', () => {
+  let component: RefundViewComponent;
+  let fixture: ComponentFixture<RefundViewComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RefundComponent]
+      imports: [RefundViewComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(RefundComponent);
+    fixture = TestBed.createComponent(RefundViewComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

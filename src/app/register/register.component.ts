@@ -60,13 +60,10 @@ export class RegisterComponent {
           this.message.success(
             'Pendaftaran berjaya! Sila semak emel untuk aktivasi akaun.'
           );          
-          this.router.navigate(['/login']);
+          // this.router.navigate(['/login']);
         } else {
           this.message.error('Pendaftaran tidak berjaya. Sila cuba lagi.');
-        }                
-        // setTimeout(() => {
-        //   this.router.navigate(['/dashboard']);
-        // }, 3000);
+        }                        
       },
       error: (err) => {
         console.error('Submission error:', err);

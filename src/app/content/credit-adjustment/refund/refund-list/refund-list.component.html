@@ -1,0 +1,34 @@
+<ng-container *ngIf="!packageId">
+  <div
+    style="
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      position: relative;
+    "
+  >
+    <h2>Senarai Resit</h2>
+    <button nz-button nzType="primary" (click)="goToCreatePackage()">
+      <span nz-icon nzType="plus"></span>
+      Mohon Pembatalan Pakej
+    </button>
+  </div>
+
+  <!-- Trigger button with popover -->
+
+  <div >
+    <app-list-table
+      [tableHeaders]="tableHeaders"
+      [tableData]="listData"
+      [filterData]="filterData"
+      [tableProperties]="tableProperties"
+      [loadingState]="loadingState"
+      [defaultSort]="defaultSort"
+      [rowActions]="rowActions"
+      (queryParamsChange)="onTableQueryParamsChange($event)"
+      (searchChange)="onTableSearchChange($event)"
+    >
+    </app-list-table>
+  </div>
+</ng-container>

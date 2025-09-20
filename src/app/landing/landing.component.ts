@@ -8,6 +8,7 @@ import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { Router, RouterLink } from '@angular/router';
 import { AuthenticationService } from '../services/authentication/authentication.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
   selector: 'app-landing',
@@ -28,7 +29,7 @@ export class LandingComponent {
 private authenticationApi = inject(AuthenticationService);
 private router = inject(Router);
 private fb = inject(NonNullableFormBuilder);
-
+  constructor (private message: NzMessageService){}
   validateForm = this.fb.group({
     id: this.fb.control('', [Validators.required]),
     password: this.fb.control('', [Validators.required]),
@@ -46,11 +47,14 @@ private fb = inject(NonNullableFormBuilder);
       next: (res) => {
         // Token is already stored by the service
         // Redirect to dashboard or home
+         this.message.success(
+            'Log masuk berjaya'
+          );  
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {
         // Handle login error (show message, etc.)
-        console.error('Login failed', err);
+        this.message.error(err.error.message)
       }
     });
   }

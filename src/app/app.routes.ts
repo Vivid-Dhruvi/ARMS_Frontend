@@ -3,7 +3,7 @@ import { LandingComponent } from './landing/landing.component';
 import { RegisterComponent } from './register/register.component';
 import { LayoutComponent } from './layout/layout.component';
 import { DashboardComponent } from './content/dashboard/dashboard.component';
-import { RefundComponent } from './content/credit-adjustment/refund/refund.component';
+import { RefundComponent } from './content/credit-adjustment/refund/refund-list/refund-list.component';
 import { LoginComponent } from './login/login.component';
 import { ReceiptManualComponent } from './content/credit-adjustment/receipt-manual/receipt-manual.component';
 import { ReceiptOnlineComponent } from './content/credit-adjustment/receipt-online/receipt-online.component';
@@ -40,6 +40,7 @@ import { ReceiptComponent } from './content/advertisement/package/receipt/receip
 import { CreateComponent as CreateReceiptComponent } from './content/advertisement/package/receipt/create/create.component';
 import { PackageCancellationComponent } from './content/credit-adjustment/cancel-package/package-cancellation/package-cancellation.component';
 import { ListCancelpackageComponent } from './content/credit-adjustment/cancel-package/list-cancelpackage/list-cancelpackage.component';
+import { RefundViewComponent } from './content/credit-adjustment/refund/refund-view/refund-view.component';
 
 
 // Guard: Only allow access if logged in and has allowed role, else redirect
@@ -395,9 +396,20 @@ export const routes: Routes = [
             data: { breadcrumb: 'Senarai Pakej Iklan' },
           },
           {
-            path: 'refund',
-            component: RefundComponent,
+            path: 'refund',            
             data: { breadcrumb: 'Senarai Resit' },
+            children :[
+              {
+                path:'',
+                component : RefundComponent,
+                data :{breadcrumb: 'Senarai Resit'}
+              },
+              {              
+               path:'receipt_infromation/:userId',
+                component : RefundViewComponent,
+                data :{breadcrumb: 'Maklumat Resit'}
+              }            
+          ]
           },
           {
             path: 'new_cancellation',
