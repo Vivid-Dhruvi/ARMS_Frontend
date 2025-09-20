@@ -1,0 +1,126 @@
+Cancellation Flow
+<ng-container *ngIf="currentStep > 0">
+  <nz-breadcrumb>
+    <nz-breadcrumb-item>
+      <a (click)="goBack()">Kembali</a>
+    </nz-breadcrumb-item>
+  </nz-breadcrumb>
+
+  <h2>Pembatalan Pakej Iklan</h2>
+
+
+  <div style="margin-top: 24px;">
+    <!-- Step 1: Enter contract number -->
+    <div>
+      <p class="title-font"><strong>Sila masukkan nombor kontrak pakej iklan yang ingin dibatalkan</strong></p>
+      
+<form nz-form [formGroup]="cancellationForm" nzLayout="vertical">
+  <nz-form-item>
+    <!-- Label on top -->
+    <nz-form-label nzFor="contractNumber" nzRequired>
+      <strong>No. Kontrak</strong>
+    </nz-form-label>
+
+    <!-- Input + Button in same row -->
+    <nz-form-control>
+      <div style="display: flex; gap: 8px;">
+        <input 
+          nz-input 
+          formControlName="contractNumber" 
+          placeholder="Contoh : IKI./PKJ/2025/001"
+          id="contractNumber"
+        />
+        <button 
+          nz-button 
+          nzType="primary" 
+          (click)="searchContract()"
+          [disabled]="!cancellationForm.get('contractNumber')?.valid">
+          Cari
+        </button>
+      </div>
+    </nz-form-control>
+  </nz-form-item>
+  <div *ngIf="currentStep === 2 && packageData">
+    <nz-alert nzType="success" nzMessage="Maklumat Pakej Iklan ditemui" nzShowIcon></nz-alert>
+  </div>
+</form>
+
+    </div>
+
+    <!-- Step 2: Package information -->
+    
+      <div *ngIf="currentStep === 2 && packageData" style="margin-top: 16px;">
+        <nz-descriptions nzBordered [nzColumn]="1">
+          <nz-descriptions-item nzTitle="No. Kontrak">{{packageData.contractNo}}</nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Nama Klien / Agensi">{{packageData.clientName}}</nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Kod Klien / Agensi">{{packageData.clientCode}}</nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Jenis Media">{{packageData.mediaType}}</nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Dokumen Pakej Iklan">
+            <a href="#">{{packageData.packageDocument}}</a>
+          </nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Surat Tuntutan">
+            <a href="#">{{packageData.claimLetter}}</a>
+          </nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Bukti Bayaran">
+            <a href="#">{{packageData.paymentProof}}</a>
+          </nz-descriptions-item>
+        </nz-descriptions>
+      </div>
+      
+      <div style="margin-top: 24px; text-align: right;">
+        <button nz-button nzType="primary" (click)="proceedToReason()">
+          Batal Pakej Iklan
+        </button>
+      </div>
+    
+    <!-- Step 3: Cancellation reason -->
+    <nz-card *ngIf="currentStep === 3 && packageData" nzTitle="Pembatalan Pakej Iklan">
+      <p><strong>Sila masukkan nombor kontrak pakej iklan yang ingin dibatalkan</strong></p>
+      
+      <nz-form-item>
+        <nz-form-label><strong>No. Kontrak</strong></nz-form-label>
+        <nz-form-control>
+          <div nz-input>{{packageData.contractNo}}</div>
+          <nz-alert nzType="success" nzMessage="Maklumat Pakej Iklan ditemui" nzShowIcon></nz-alert>
+        </nz-form-control>
+      </nz-form-item>
+      
+      <nz-card nzTitle="Maklumat Pakej Iklan" nzType="inner" style="margin-top: 16px;">
+        <nz-descriptions nzBordered [nzColumn]="1">
+          <nz-descriptions-item nzTitle="No. Kontrak">{{packageData.contractNo}}</nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Nama Klien / Agensi">{{packageData.clientName}}</nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Kod Klien / Agensi">{{packageData.clientCode}}</nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Jenis Media">{{packageData.mediaType}}</nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Dokumen Pakej Iklan">
+            <a href="#">{{packageData.packageDocument}}</a>
+          </nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Surat Tuntutan">
+            <a href="#">{{packageData.claimLetter}}</a>
+          </nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Bukti Bayaran">
+            <a href="#">{{packageData.paymentProof}}</a>
+          </nz-descriptions-item>
+        </nz-descriptions>
+      </nz-card>
+      
+      <nz-form-item style="margin-top: 24px;">
+        <nz-form-label nzFor="cancellationReason"><strong>Ulasan Sebab Pembatalan</strong></nz-form-label>
+        <nz-form-control>
+          <textarea 
+            nz-input 
+            formControlName="cancellationReason" 
+            placeholder="Ulasan sebab pembatalan"
+            rows="4"
+            id="cancellationReason"
+          ></textarea>
+        </nz-form-control>
+      </nz-form-item>
+      
+      <div style="margin-top: 24px; text-align: right;">
+        <button nz-button nzType="primary" (click)="submitCancellation()">
+          Hantar
+        </button>
+      </div>
+    </nz-card>
+  </div>
+</ng-container>

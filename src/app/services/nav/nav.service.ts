@@ -141,12 +141,12 @@ export class NavService {
     {
       label: 'Pelarasan Kredit',
       icon: 'custom:refund',
-      route: 'refund',
+      route: 'credit_adjustment',
       roles: [1,2,3],
       children:[
         {
           label: 'Pembatalan Pakej ',
-          route: 'package_cancell',
+          route: 'cancellation',
           roles: [1,2,3],
         },
         {

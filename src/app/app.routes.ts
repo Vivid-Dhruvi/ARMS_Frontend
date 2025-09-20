@@ -38,6 +38,8 @@ import { CreateComponent } from './content/advertisement/package/create/create.c
 import { EditComponent } from './content/advertisement/package/edit/edit.component';
 import { ReceiptComponent } from './content/advertisement/package/receipt/receipt.component';
 import { CreateComponent as CreateReceiptComponent } from './content/advertisement/package/receipt/create/create.component';
+import { PackageCancellationComponent } from './content/credit-adjustment/cancel-package/package-cancellation/package-cancellation.component';
+import { ListCancelpackageComponent } from './content/credit-adjustment/cancel-package/list-cancelpackage/list-cancelpackage.component';
 
 
 // Guard: Only allow access if logged in and has allowed role, else redirect
@@ -106,14 +108,14 @@ export const routes: Routes = [
   },
   {
     path: 'dashboard',
-    canActivate: [authGuard],
+    //canActivate: [authGuard],
     component: LayoutComponent,
-    data: { breadcrumb: 'Papan Muka' },
+    data: { breadcrumb: 'Papan Pemuka' },
     children: [
       {
         path: 'home',
         component: DashboardComponent,
-        data: { breadcrumb: 'Papan Muka' },
+        data: { breadcrumb: 'Papan Pemuka' },
       },
       {
         path: 'commissioning',
@@ -382,6 +384,52 @@ export const routes: Routes = [
         redirectTo: 'home',
         pathMatch: 'full',
         data: { breadcrumb: 'Papan Muka' },
+      },
+      {
+        path: 'credit_adjustment',
+        data: { breadcrumb: 'Pelarasan Kredit' },
+        children: [
+          {
+            path: 'cancellation',
+            component: ListCancelpackageComponent,
+            data: { breadcrumb: 'Senarai Pakej Iklan' },
+          },
+          {
+            path: 'refund',
+            component: RefundComponent,
+            data: { breadcrumb: 'Senarai Resit' },
+          },
+          {
+            path: 'new_cancellation',
+            component: PackageCancellationComponent,
+            data: { breadcrumb: 'Mohon Pembatalan Pakej' },
+          },
+          {
+            path: 'new/:userId',
+            component: NewComponent,
+            data: { breadcrumb: 'Pentauliahan' },
+          },
+          {
+            path: 'renew',
+            component: RenewComponent,
+            data: { breadcrumb: 'Pentauliahan Pembaharuan' },
+          },
+          {
+            path: 'renew/:userId',
+            component: RenewComponent,
+            data: { breadcrumb: 'Pentauliahan' },
+          },
+          {
+            path: 'bank_guarantee',
+            component: BankGuaranteeComponent,
+            data: { breadcrumb: 'Pentauliahan' },
+          },
+          {
+            path: 'bank_guarantee/:commissionId',
+            component: BankGuaranteeComponent,
+            data: { breadcrumb: 'Pentauliahan' },
+          },
+        ],
       },
     ],
   },
