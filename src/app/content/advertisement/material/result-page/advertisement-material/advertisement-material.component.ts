@@ -61,6 +61,11 @@ export class AdvertisementMaterialComponent implements OnInit {
         return { heading: 'Permohonan Semakan Skrip berjaya untuk semakan kelulusan !', text: 'Sila jana surat kelulusan untuk pelanggan' };
       case '7': // MODUL PELARASAN KREDIT -  PEMBATALAN (KLIEN)
         return { heading: 'Permohonan pembatalan pakej iklan anda berjaya dihantar !', text: 'Sila semak emel anda untuk maklumat lanjut' };  
+      case '8': // MODUL PELARASAN KREDIT -  PEMBATALAN (KLIEN)
+        return { heading: 'Permohonan ini dalam proses pembayaran !', text: 'Permohonan ini dalam proses pembayaran dan telah hantar ke pelulus untuk semakan' };  
+      case '9': // MODUL PELARASAN KREDIT -  PEMBATALAN (KLIEN)
+        return { heading: 'Permohonan ini tidak diluluskan kerana tempahan ini telah disiarkan !', text: 'Permohonan ini telah disemak, tempahan ini disiarkan pada 30 mei 2025' };  
+
       default:
         return { heading: 'Keputusan', text: '' };
     }

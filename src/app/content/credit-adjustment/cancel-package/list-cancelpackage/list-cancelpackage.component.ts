@@ -151,7 +151,7 @@ export class ListCancelpackageComponent {
        key: 'statusDesc',
        sortable: false,
        filterable: true,
-       chips: true
+       chips: true,
      },
    ];
  
@@ -350,4 +350,11 @@ export class ListCancelpackageComponent {
   closeFilterDropdown() {
     this.isFilterVisible = false;
   }
+
+  onStatusClick(row: any) {
+  if (row?.statusDesc?.toUpperCase() === 'SEMAK') {
+  // if (row?.statusDesc?.toUpperCase() === 'SEMAK' && this.userTypeId === 2) {
+  this.router.navigate(['/dashboard/credit_adjustment/new_cancellation']);
+  }
+}
 }

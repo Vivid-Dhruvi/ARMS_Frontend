@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, TemplateRef } from '@angular/core';
 import { NzTableQueryParams } from 'ng-zorro-antd/table';
 import { NzAutocompleteModule } from 'ng-zorro-antd/auto-complete';
 import { NzInputModule } from 'ng-zorro-antd/input';
@@ -110,6 +110,8 @@ export class ListTableComponent implements OnInit, OnChanges {
 
   @Output() queryParamsChange = new EventEmitter<NzTableQueryParams>();
   @Output() searchChange = new EventEmitter<string>();
+
+  @Input() columnClickCallbacks?: { [columnKey: string]: (row: any) => void } = {};
 
   pageSizeOptions: number[] = [10, 20, 50, 100];
   currentFilter: { [key: string]: any[] } = {};
