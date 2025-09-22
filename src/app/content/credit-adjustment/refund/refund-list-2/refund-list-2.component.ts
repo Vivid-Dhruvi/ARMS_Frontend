@@ -20,6 +20,8 @@ import { VerificationFormComponent } from '../../../commissioning/verification-f
 import { NzTableQueryParams } from 'ng-zorro-antd/table';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UsersApiService } from '../../../../services/usersApi/users-api.service';
+import { NzTableModule } from 'ng-zorro-antd/table';
+
 
 @Component({
   selector: 'app-refund-list-2',
@@ -38,7 +40,8 @@ import { UsersApiService } from '../../../../services/usersApi/users-api.service
       NzGridModule,
       NzImageModule,
       VerificationFormComponent,
-      NzRadioModule
+      NzRadioModule,
+      NzTableModule
     ],
   templateUrl: './refund-list-2.component.html',
   styleUrl: './refund-list-2.component.scss'
@@ -60,7 +63,7 @@ export class RefundList2Component {
    formData: any = {};
    verificationForm!: FormGroup;
    showSebabModal: boolean = false;
-   listGroup: string[] = ['Maklumat Resit', 'Maklumat Dokumen', 'Credit adjustment'];
+   listGroup: string[] = ['Maklumat Resit', 'Maklumat Dokumen', 'Pelarasan Kredit'];
    selectedGroup: string = 'Maklumat Resit';
  
    userId: any = '';

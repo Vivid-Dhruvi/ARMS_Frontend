@@ -37,12 +37,12 @@
       Sila pilih salah satu tindakan berikut untuk pelarasan baki deposit anda
     </p>
     <div class="form-grid">
-    <nz-radio-group [(ngModel)]="selectedAction">
-          <label nz-radio nzValue="tuntutan">Tuntutan Deposit</label>
-          <label nz-radio nzValue="kredit">Kredit ke Hasil</label>
-          <label nz-radio nzValue="bawa">Bawa ke Bulan Hadapan</label>
-    </nz-radio-group>
-</div>
+      <nz-radio-group [(ngModel)]="selectedAction">
+        <label nz-radio nzValue="tuntutan">Tuntutan Deposit</label>
+        <label nz-radio nzValue="kredit">Kredit ke Hasil</label>
+        <label nz-radio nzValue="bawa">Bawa ke Bulan Hadapan</label>
+      </nz-radio-group>
+    </div>
 
   </div>
 
@@ -51,9 +51,7 @@
     <nz-row [nzGutter]="16">
       <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
         <label class="label">Resit ASAL Bayaran</label>
-        <nz-upload
-          [nzBeforeUpload]="beforeUpload"
-          (nzChange)="onFileSelected($event, 'receiptFile')">
+        <nz-upload [nzBeforeUpload]="beforeUpload" (nzChange)="onFileSelected($event, 'receiptFile')">
           <button nz-button>
             <span nz-icon nzType="upload"></span> Pilih Fail
           </button>
@@ -62,9 +60,7 @@
 
       <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
         <label class="label">Maklumat Akaun Bank</label>
-        <nz-upload
-          [nzBeforeUpload]="beforeUpload"
-          (nzChange)="onFileSelected($event, 'bankStatementFile')">
+        <nz-upload [nzBeforeUpload]="beforeUpload" (nzChange)="onFileSelected($event, 'bankStatementFile')">
           <button nz-button>
             <span nz-icon nzType="upload"></span> Pilih Fail
           </button>
@@ -73,9 +69,7 @@
 
       <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
         <label class="label">Maklumat Penerima</label>
-        <nz-upload
-          [nzBeforeUpload]="beforeUpload"
-          (nzChange)="onFileSelected($event, 'receiverFile')">
+        <nz-upload [nzBeforeUpload]="beforeUpload" (nzChange)="onFileSelected($event, 'receiverFile')">
           <button nz-button>
             <span nz-icon nzType="upload"></span> Pilih Fail
           </button>
@@ -84,9 +78,7 @@
 
       <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
         <label class="label">Surat Akuan Sumpah</label>
-        <nz-upload
-          [nzBeforeUpload]="beforeUpload"
-          (nzChange)="onFileSelected($event, 'swornStatementFile')">
+        <nz-upload [nzBeforeUpload]="beforeUpload" (nzChange)="onFileSelected($event, 'swornStatementFile')">
           <button nz-button>
             <span nz-icon nzType="upload"></span> Pilih Fail
           </button>

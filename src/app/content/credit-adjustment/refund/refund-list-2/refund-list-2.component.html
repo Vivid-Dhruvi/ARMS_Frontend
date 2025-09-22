@@ -6,32 +6,18 @@
     <label nz-radio-button *ngFor="let group of listGroup" [nzValue]="group">{{ group }}</label>
   </nz-radio-group>
 
-  <div [ngStyle]="{'margin-top': '-40px'}">
-    <app-list-table
-      *ngIf="selectedGroup === 'Status Permohonan'"
-      [tableHeaders]="statusHeaders"
-      [tableData]="statusList"
-      [filterData]="filterData"
-      [tableProperties]="statusTableProperties"
-      [loadingState]="loadingState"
-      [defaultSort]="defaultSort"
-      [rowActions]="rowActions"
+  <div>
+    <app-list-table *ngIf="selectedGroup === 'Status Permohonan'" [tableHeaders]="statusHeaders"
+      [tableData]="statusList" [filterData]="filterData" [tableProperties]="statusTableProperties"
+      [loadingState]="loadingState" [defaultSort]="defaultSort" [rowActions]="rowActions"
       (queryParamsChange)="onStatusQueryParamsChange($event)"
-      (searchChange)="onStatusSearchChange($event)"
-    ></app-list-table>
+      (searchChange)="onStatusSearchChange($event)"></app-list-table>
 
-    <app-list-table
-      *ngIf="selectedGroup === 'Status Dokumen Pentauliahan'"
-      [tableHeaders]="documentHeaders"
-      [tableData]="documentList"
-      [filterData]="filterData"
-      [tableProperties]="documentTableProperties"
-      [loadingState]="loadingState"
-      [defaultSort]="defaultSort"
-      [rowActions]="rowActions"
+    <app-list-table *ngIf="selectedGroup === 'Status Dokumen Pentauliahan'" [tableHeaders]="documentHeaders"
+      [tableData]="documentList" [filterData]="filterData" [tableProperties]="documentTableProperties"
+      [loadingState]="loadingState" [defaultSort]="defaultSort" [rowActions]="rowActions"
       (queryParamsChange)="onDocumentQueryParamsChange($event)"
-      (searchChange)="onDocumentSearchChange($event)"
-    ></app-list-table>
+      (searchChange)="onDocumentSearchChange($event)"></app-list-table>
   </div>
 </ng-container>
 
@@ -42,5 +28,13 @@
       Kembali
     </button>
   </div>
-  <commissioning-verification-form></commissioning-verification-form>
+  <commissioning-verification-form>
+  </commissioning-verification-form>
+  <nz-table>
+      <tbody>
+        <tr>
+          <td>Lorem ipsum dolor sit amet consectetur adipisicing elit. Sit, doloribus.</td>
+        </tr>
+      </tbody>
+    </nz-table>
 </ng-container>
