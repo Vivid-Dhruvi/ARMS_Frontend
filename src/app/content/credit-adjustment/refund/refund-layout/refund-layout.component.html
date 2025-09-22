@@ -1,0 +1,7 @@
+<!-- refund-layout.component.html -->
+<ng-container *ngIf="user_type === 'admin'">
+  <app-refund></app-refund>
+</ng-container>
+<ng-container *ngIf="user_type === 'client'">
+  <app-refund-list-2></app-refund-list-2>
+</ng-container>

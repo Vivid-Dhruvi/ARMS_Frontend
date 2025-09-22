@@ -1,50 +1,108 @@
 <div class="main">
   <h2 class="title-font">Maklumat Resit</h2>
-  <nz-table class="custom-table">
+
+  <!-- Receipt Info Table -->
+  <nz-table [nzBordered]="true" [nzShowPagination]="false" [nzData]="tableData" class="custom-table">
     <tbody>
-      <tr class="tablerow">
-        <td><strong class="label">No. Resit</strong></td>
-        <td class="value">REST-2025</td>
+      <tr>
+        <td><strong>No. Resit</strong></td>
+        <td>{{ receiptData.no }}</td>
       </tr>
-      <tr class="tablerow">
-        <td><strong class="label">Tarikh Resit</strong></td>
-        <td class="value">16 Jul 2025</td>
+      <tr>
+        <td><strong>Tarikh Resit</strong></td>
+        <td>{{ receiptData.date }}</td>
       </tr>
-      <tr class="tablerow">
-        <td><strong class="label">No. Klien / Agensi</strong></td>
-        <td class="value">A2345</td>
+      <tr>
+        <td><strong>No. Klien / Agensi</strong></td>
+        <td>{{ receiptData.clientNo }}</td>
       </tr>
-      <tr class="tablerow">
-        <td><strong class="label">Nama Klien / Agensi </strong></td>
-        <td class="value">Media Kreatif Sdn. Bhd</td>
+      <tr>
+        <td><strong>Nama Klien / Agensi</strong></td>
+        <td>{{ receiptData.clientName }}</td>
       </tr>
-      <tr class="tablerow">
-        <td><strong class="label">Jumlah Resit Asal </strong></td>
-        <td class="value">
-          <a href="#" class="document-link">
-            <i class="far fa-file-pdf"></i> RM 5,000.00
-          </a>
-        </td>
+      <tr>
+        <td><strong>Jumlah Resit Asal</strong></td>
+        <td>{{ receiptData.totalAmount }}</td>
       </tr>
-      <tr class="tablerow">
-        <td><strong class="label highlight">Baki Resit</strong></td>
-        <td class="value">
-          <a href="#" class="value highlight">
-            <i class="far fa-file-pdf"></i> RM 205.00
-          </a>
-        </td>
+      <tr>
+        <td><strong class="highlight">Baki Resit</strong></td>
+        <td class="Receipt-balance">{{ receiptData.remainingAmount }}</td>
       </tr>
     </tbody>
   </nz-table>
-  <div class="redisection">
+
+  <!-- Action Selection Using nz-row/nz-col -->
+  <div class="redisection" style="margin-top: 24px;">
     <p class="heading">
       Sila pilih salah satu tindakan berikut untuk pelarasan baki deposit anda
     </p>
-    <nz-radio-group>
-      <label nz-radio nzValue="new">Kunci Masuk Resit Baharu</label>
-      <label nz-radio nzValue="existing" style="margin-left: 16px"
-        >Kunci Masuk Resit Sedia Ada</label
-      >
+    <div class="form-grid">
+    <nz-radio-group [(ngModel)]="selectedAction">
+          <label nz-radio nzValue="tuntutan">Tuntutan Deposit</label>
+          <label nz-radio nzValue="kredit">Kredit ke Hasil</label>
+          <label nz-radio nzValue="bawa">Bawa ke Bulan Hadapan</label>
     </nz-radio-group>
+</div>
+
+  </div>
+
+  <!-- File Upload Section Using nz-row/nz-col -->
+  <div class="form-section" style="margin-top: 24px;">
+    <nz-row [nzGutter]="16">
+      <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
+        <label class="label">Resit ASAL Bayaran</label>
+        <nz-upload
+          [nzBeforeUpload]="beforeUpload"
+          (nzChange)="onFileSelected($event, 'receiptFile')">
+          <button nz-button>
+            <span nz-icon nzType="upload"></span> Pilih Fail
+          </button>
+        </nz-upload>
+      </nz-col>
+
+      <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
+        <label class="label">Maklumat Akaun Bank</label>
+        <nz-upload
+          [nzBeforeUpload]="beforeUpload"
+          (nzChange)="onFileSelected($event, 'bankStatementFile')">
+          <button nz-button>
+            <span nz-icon nzType="upload"></span> Pilih Fail
+          </button>
+        </nz-upload>
+      </nz-col>
+
+      <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
+        <label class="label">Maklumat Penerima</label>
+        <nz-upload
+          [nzBeforeUpload]="beforeUpload"
+          (nzChange)="onFileSelected($event, 'receiverFile')">
+          <button nz-button>
+            <span nz-icon nzType="upload"></span> Pilih Fail
+          </button>
+        </nz-upload>
+      </nz-col>
+
+      <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
+        <label class="label">Surat Akuan Sumpah</label>
+        <nz-upload
+          [nzBeforeUpload]="beforeUpload"
+          (nzChange)="onFileSelected($event, 'swornStatementFile')">
+          <button nz-button>
+            <span nz-icon nzType="upload"></span> Pilih Fail
+          </button>
+        </nz-upload>
+      </nz-col>
+    </nz-row>
+
+    <!-- Conditional textarea -->
+    <div class="form-field" *ngIf="selectedAction === 'kredit' || selectedAction === 'bawa'" style="margin-top: 16px;">
+      <label class="label">Ulasan</label>
+      <textarea nz-input [(ngModel)]="ulasan" rows="3" placeholder="Ulasan"></textarea>
+    </div>
+  </div>
+
+  <!-- Submit Button -->
+  <div class="button-container" style="margin-top: 24px;">
+    <button nz-button nzType="primary" (click)="onSubmit()">Hantar</button>
   </div>
 </div>

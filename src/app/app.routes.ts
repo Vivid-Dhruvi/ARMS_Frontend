@@ -41,6 +41,8 @@ import { CreateComponent as CreateReceiptComponent } from './content/advertiseme
 import { PackageCancellationComponent } from './content/credit-adjustment/cancel-package/package-cancellation/package-cancellation.component';
 import { ListCancelpackageComponent } from './content/credit-adjustment/cancel-package/list-cancelpackage/list-cancelpackage.component';
 import { RefundViewComponent } from './content/credit-adjustment/refund/refund-view/refund-view.component';
+import { ViewPackageComponent } from './content/credit-adjustment/cancel-package/view-package/view-package.component';
+import { RefundLayoutComponent } from './content/credit-adjustment/refund/refund-layout/refund-layout.component';
 
 
 // Guard: Only allow access if logged in and has allowed role, else redirect
@@ -394,6 +396,18 @@ export const routes: Routes = [
             path: 'cancellation',
             component: ListCancelpackageComponent,
             data: { breadcrumb: 'Senarai Pakej Iklan' },
+             children :[
+              {
+                path:'',
+                component : ListCancelpackageComponent,
+                data :{breadcrumb: 'Senarai Pakej Iklan'}
+              },
+              {              
+               path:'package_info/:userId',
+                component : ViewPackageComponent,
+                data :{breadcrumb: 'Maklumat Resit'}
+              }            
+          ]
           },
           {
             path: 'refund',            
@@ -401,7 +415,7 @@ export const routes: Routes = [
             children :[
               {
                 path:'',
-                component : RefundComponent,
+                component : RefundLayoutComponent,
                 data :{breadcrumb: 'Senarai Resit'}
               },
               {              

@@ -10,7 +10,7 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzImageModule, NzImageService } from 'ng-zorro-antd/image';
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { ActivatedRoute, Router } from '@angular/router';
-import { NzTableQueryParams } from 'ng-zorro-antd/table';
+import { NzTableQueryParams, NzTableComponent } from 'ng-zorro-antd/table';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
@@ -22,23 +22,24 @@ import { TableHeader,ListTableComponent, TableProperties} from '../../../../comp
   selector: 'app-refund',
   standalone: true,
   imports: [
-      CommonModule,
-      FormsModule,
-      ListTableComponent,
-      NzFormModule,
-      NzCheckboxModule,
-      ReactiveFormsModule,
-      NzButtonModule,
-      NzModalModule,
-      NzIconModule,
-      NzDividerModule,
-      NzGridModule,
-      NzImageModule,
-      NzRadioModule,
-      NzSelectModule,
-      NzDropDownModule,
-      NzPopoverModule
-    ],
+    CommonModule,
+    FormsModule,
+    ListTableComponent,
+    NzFormModule,
+    NzCheckboxModule,
+    ReactiveFormsModule,
+    NzButtonModule,
+    NzModalModule,
+    NzIconModule,
+    NzDividerModule,
+    NzGridModule,
+    NzImageModule,
+    NzRadioModule,
+    NzSelectModule,
+    NzDropDownModule,
+    NzPopoverModule,
+    NzTableComponent
+],
   templateUrl: './refund-list.component.html',
   styleUrl: './refund-list.component.scss'
 })
@@ -121,36 +122,29 @@ export class RefundComponent {
        filterable: false,
      },
      {
-       title: 'No. Kontrak',
-       key: 'contractNo',
-       sortable: false,
-       filterable: false,
-     },
-     {
-       title: 'Nama Klien / Agensi',
-       key: 'clientName',
-       sortable: true,
-       filterable: true,
-     },
-     {
-       title: 'Jenis Media',
-       key: 'mediaTypeDesc',
-       sortable: false,
-       filterable: true,
-     },
-     {
        title: 'Tarikh Resit',
-       key: 'receiptDate',
-       sortable: true,
+       key: 'dateofReceipt',
+       sortable: false,
        filterable: false,
      },
      {
-       title: 'Status',
-       key: 'statusDesc',
+       title: 'Jenis Bayaran',
+       key: 'paymentType',
+       sortable: true,
+       filterable: true,
+     },
+     {
+       title: 'Jumlah Resit',
+       key: 'totalReceipts',
        sortable: false,
        filterable: true,
-       chips: true
      },
+     {
+       title: 'Baki Resit',
+       key: 'receiptBalance',
+       sortable: true,
+       filterable: false,
+     }
    ];
  
    listData: any = [];

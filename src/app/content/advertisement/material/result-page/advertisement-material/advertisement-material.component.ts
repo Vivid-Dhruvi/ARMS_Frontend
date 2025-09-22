@@ -65,7 +65,8 @@ export class AdvertisementMaterialComponent implements OnInit {
         return { heading: 'Permohonan ini dalam proses pembayaran !', text: 'Permohonan ini dalam proses pembayaran dan telah hantar ke pelulus untuk semakan' };  
       case '9': // MODUL PELARASAN KREDIT -  PEMBATALAN (KLIEN)
         return { heading: 'Permohonan ini tidak diluluskan kerana tempahan ini telah disiarkan !', text: 'Permohonan ini telah disemak, tempahan ini disiarkan pada 30 mei 2025' };  
-
+      case '10': //MODUL PELARASAN KREDIT -  PEMBAYARAN BALIK (KLIEN)
+       return { heading: 'Permohonan ini berjaya dihantar !', text: 'Sila semak emel anda untuk maklumat lanjut' };  
       default:
         return { heading: 'Keputusan', text: '' };
     }
