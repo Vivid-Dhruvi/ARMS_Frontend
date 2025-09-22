@@ -72,8 +72,9 @@ export class RefundComponent {
     }
  
    roleId: any = localStorage.getItem('user_role'); // 1: Admin, 2: Client, 3: Staff
-   userTypeId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
- 
+   //userTypeId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
+ userTypeId: any = '1'; // 1: Admin, 2: Client, 3: Staff
+
    formData: any = {};
    verificationForm!: FormGroup;
    showSebabModal: boolean = false;
@@ -165,26 +166,12 @@ export class RefundComponent {
      searchable: false,
      chipsColor: {
        statusDesc: { // Changed from 'status' to 'statusDesc' to match the key in your data
-         'Semak': '#285689',
-         'Kemaskini': '#F7BE13',
-         'Kuiri': '#FF8C00',
-         'Telah Bayar': '#1C6552',
-         'Semak Unit': '#285689', // Added additional status values
-         'Kemaskini Unit': '#F7BE13',
-         'Kuiri Unit': '#FF8C00',
-         'Telah Bayar Octak': '#1C6552',
+         'Semakan BPP': '#F7BE13',
        },
      },
      chipsBackground: {
        statusDesc: { // Changed from 'status' to 'statusDesc' to match the key in your data
-         'Semak': '#D6EFFF',
-         'Kemaskini': '#FFF7DE',
-         'Kuiri': '#FFE5C5',
-         'Telah Bayar': '#E1F8EE',
-         'Semak Unit': '#D6EFFF', // Added additional status values
-         'Kemaskini Unit': '#FFF7DE',
-         'Kuiri Unit': '#FFE5C5',
-         'Telah Bayar Octak': '#E1F8EE',
+         'Semakan BPP': '#FFF7DE',
        },
      },
      total: 0,
@@ -205,6 +192,15 @@ export class RefundComponent {
    service = undefined;
  
    async ngOnInit() {
+      // if (['1', '3'].includes(this.userTypeId)) { // example criteria
+      if (['1', '3'].includes('1')) { 
+    this.tableHeaders.push({
+      title: 'Status',
+      key: 'statusDesc',
+      sortable: true,
+      filterable: true,
+    });
+  }
      await this.getAdvertisingList();
  
      // Subscribe to paramMap to detect changes in packageId
@@ -222,6 +218,7 @@ export class RefundComponent {
  
    setPackageId(id: any, navigate: boolean = true) {
      this.packageId = id;
+     debugger;
      console.log('setpackageId', this.packageId)
      if (navigate) {
        if (['1','8','9','10'].includes(this.userTypeId)){

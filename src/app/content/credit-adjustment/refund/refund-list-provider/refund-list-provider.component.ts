@@ -4,7 +4,7 @@ import { NzFormItemComponent, NzFormModule } from "ng-zorro-antd/form";
 import { NzColDirective, NzGridModule, NzRowDirective } from "ng-zorro-antd/grid";
 import { NzInputNumberComponent } from "ng-zorro-antd/input-number";
 import { NzRadioGroupComponent, NzRadioModule } from "ng-zorro-antd/radio";
-import { NzSelectComponent, NzOptionComponent } from "ng-zorro-antd/select";
+import { NzSelectComponent, NzOptionComponent, NzSelectModule } from "ng-zorro-antd/select";
 import { NzBreadCrumbComponent } from "ng-zorro-antd/breadcrumb";
 import { NzCardComponent } from "ng-zorro-antd/card";
 import { NzTabSetComponent, NzTabComponent } from "ng-zorro-antd/tabs";
@@ -21,11 +21,10 @@ import { NzTableQueryParams } from 'ng-zorro-antd/table';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UsersApiService } from '../../../../services/usersApi/users-api.service';
 import { NzTableModule } from 'ng-zorro-antd/table';
-import { NzSelectModule } from 'ng-zorro-antd/select';
 
 
 @Component({
-  selector: 'app-refund-list-2',
+  selector: 'app-refund-list-provider',
   standalone: true,
   imports: [
       CommonModule,
@@ -43,10 +42,10 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
       VerificationFormComponent,
       NzRadioModule,
       NzTableModule,
-      NzSelectModule,
+      NzSelectModule
     ],
-  templateUrl: './refund-list-2.component.html',
-  styleUrl: './refund-list-2.component.scss'
+  templateUrl: './refund-list-provider.component.html',
+  styleUrl: './refund-list-provider.component.scss'
 })
 export class RefundList2Component {
   constructor(
@@ -67,7 +66,6 @@ export class RefundList2Component {
    showSebabModal: boolean = false;
    listGroup: string[] = ['Maklumat Resit', 'Maklumat Dokumen', 'Pelarasan Kredit'];
    selectedGroup: string = 'Maklumat Resit';
-   radioValue = 'Pulangan Balik';
  
    userId: any = '';
    usersList: any = [];
@@ -75,7 +73,7 @@ export class RefundList2Component {
    listData: any = [];
    statusList: any = [];
    documentList: any = [];
- 
+  radioValue = 'Pulangan Balik';
    tableHeaders: TableHeader[] = [
    ];
  

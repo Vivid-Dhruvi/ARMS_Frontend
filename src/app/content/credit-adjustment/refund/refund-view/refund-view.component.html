@@ -1,7 +1,6 @@
-<div class="main">
+<div class="main" [formGroup]="form">
   <h2 class="title-font">Maklumat Resit</h2>
 
-  <!-- Receipt Info Table -->
   <nz-table [nzBordered]="true" [nzShowPagination]="false" [nzData]="tableData" class="custom-table">
     <tbody>
       <tr>
@@ -30,71 +29,114 @@
       </tr>
     </tbody>
   </nz-table>
+  <ng-container *ngIf="userTypeId == '2' || userTypeId == '3'">
+<nz-table #basicTable [nzBordered]="true" [nzShowPagination]="false" [nzData]="invoiceData">
+  <thead>
+    <tr>
+      <th>No.</th>
+      <th>No. Invois</th>
+      <th>Tarikh</th>
+      <th>Bulan Siaran</th>
+      <th>Saluran</th>
+      <th>Tunggakan</th>
+      <th>Komisen (15 %)</th>
+      <th>SST</th>
+      <th>Jumlah Bersih</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let item of basicTable.data">
+      <td>{{ item.no }}</td>
+      <td>{{ item.invoisNo }}</td>
+      <td>{{ item.tarikh }}</td>
+      <td>{{ item.bulanSiaran }}</td>
+      <td>{{ item.saluran }}</td>
+      <td>{{ item.tunggakan }}</td>
+      <td>{{ item.komisen }}</td>
+      <td>{{ item.sst }}</td>
+      <td>{{ item.jumlahBersih }}</td>
+    </tr>
+  </tbody>
+</nz-table>
 
-  <!-- Action Selection Using nz-row/nz-col -->
-  <div class="redisection" style="margin-top: 24px;">
-    <p class="heading">
-      Sila pilih salah satu tindakan berikut untuk pelarasan baki deposit anda
-    </p>
-    <div class="form-grid">
-      <nz-radio-group [(ngModel)]="selectedAction">
-        <label nz-radio nzValue="tuntutan">Tuntutan Deposit</label>
-        <label nz-radio nzValue="kredit">Kredit ke Hasil</label>
-        <label nz-radio nzValue="bawa">Bawa ke Bulan Hadapan</label>
-      </nz-radio-group>
+  </ng-container>
+  <ng-container *ngIf="userTypeId=='1'">
+    <div class="redisection" style="margin-top: 24px;">
+      <p class="heading">
+        Sila pilih salah satu tindakan berikut untuk pelarasan baki deposit anda
+      </p>
+      <div class="form-grid">
+        <nz-radio-group formControlName="selectedAction">
+          <label nz-radio nzValue="tuntutan">Tuntutan Deposit</label>
+          <label nz-radio nzValue="kredit">Kredit ke Hasil</label>
+          <label nz-radio nzValue="bawa">Bawa ke Bulan Hadapan</label>
+        </nz-radio-group>
+      </div>
     </div>
 
-  </div>
+    <div class="form-section" style="margin-top: 24px;">
+      <nz-row [nzGutter]="16">
+        <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
+          <label class="label">Resit ASAL Bayaran</label>
+          <nz-upload [nzBeforeUpload]="beforeUpload" (nzChange)="onFileSelected($event, 'receiptFile')">
+            <button nz-button><span nz-icon nzType="upload"></span> Pilih Fail</button>
+          </nz-upload>
+        </nz-col>
 
-  <!-- File Upload Section Using nz-row/nz-col -->
-  <div class="form-section" style="margin-top: 24px;">
-    <nz-row [nzGutter]="16">
-      <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
-        <label class="label">Resit ASAL Bayaran</label>
-        <nz-upload [nzBeforeUpload]="beforeUpload" (nzChange)="onFileSelected($event, 'receiptFile')">
-          <button nz-button>
-            <span nz-icon nzType="upload"></span> Pilih Fail
-          </button>
-        </nz-upload>
-      </nz-col>
+        <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
+          <label class="label">Maklumat Akaun Bank</label>
+          <nz-upload [nzBeforeUpload]="beforeUpload" (nzChange)="onFileSelected($event, 'bankStatementFile')">
+            <button nz-button><span nz-icon nzType="upload"></span> Pilih Fail</button>
+          </nz-upload>
+        </nz-col>
 
-      <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
-        <label class="label">Maklumat Akaun Bank</label>
-        <nz-upload [nzBeforeUpload]="beforeUpload" (nzChange)="onFileSelected($event, 'bankStatementFile')">
-          <button nz-button>
-            <span nz-icon nzType="upload"></span> Pilih Fail
-          </button>
-        </nz-upload>
-      </nz-col>
+        <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
+          <label class="label">Maklumat Penerima</label>
+          <nz-upload [nzBeforeUpload]="beforeUpload" (nzChange)="onFileSelected($event, 'receiverFile')">
+            <button nz-button><span nz-icon nzType="upload"></span> Pilih Fail</button>
+          </nz-upload>
+        </nz-col>
 
-      <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
-        <label class="label">Maklumat Penerima</label>
-        <nz-upload [nzBeforeUpload]="beforeUpload" (nzChange)="onFileSelected($event, 'receiverFile')">
-          <button nz-button>
-            <span nz-icon nzType="upload"></span> Pilih Fail
-          </button>
-        </nz-upload>
-      </nz-col>
+        <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
+          <label class="label">Surat Akuan Sumpah</label>
+          <nz-upload [nzBeforeUpload]="beforeUpload" (nzChange)="onFileSelected($event, 'swornStatementFile')">
+            <button nz-button><span nz-icon nzType="upload"></span> Pilih Fail</button>
+          </nz-upload>
+        </nz-col>
+      </nz-row>
 
-      <nz-col [nzXs]="24" [nzSm]="12" style="margin-bottom: 16px;">
-        <label class="label">Surat Akuan Sumpah</label>
-        <nz-upload [nzBeforeUpload]="beforeUpload" (nzChange)="onFileSelected($event, 'swornStatementFile')">
-          <button nz-button>
-            <span nz-icon nzType="upload"></span> Pilih Fail
-          </button>
-        </nz-upload>
-      </nz-col>
-    </nz-row>
-
-    <!-- Conditional textarea -->
-    <div class="form-field" *ngIf="selectedAction === 'kredit' || selectedAction === 'bawa'" style="margin-top: 16px;">
-      <label class="label">Ulasan</label>
-      <textarea nz-input [(ngModel)]="ulasan" rows="3" placeholder="Ulasan"></textarea>
+      <div class="form-field" *ngIf="form.get('selectedAction')?.value === 'kredit' || form.get('selectedAction')?.value === 'bawa'" style="margin-top: 16px;">
+        <label class="label">Ulasan</label>
+        <textarea nz-input formControlName="ulasan" rows="3" placeholder="Ulasan"></textarea>
+      </div>
     </div>
-  </div>
 
-  <!-- Submit Button -->
-  <div class="button-container" style="margin-top: 24px;">
-    <button nz-button nzType="primary" (click)="onSubmit()">Hantar</button>
-  </div>
+    <div class="button-container" style="margin-top: 24px;">
+      <button nz-button nzType="primary" (click)="onSubmit()">Hantar</button>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="userTypeId == '2' || userTypeId == '3'">
+    <div style="margin-top: 24px;">
+      <h3 class="title-font">Ulasan Pelulus</h3>
+      <div style="margin-top: 16px;">
+        <textarea nz-input formControlName="ulasanPelulus" rows="3" placeholder="Ulasan pelulus"></textarea>
+      </div>
+    </div>
+
+    <div style="margin-top: 24px;">
+      <h3 class="title-font">Ulasan BPP</h3>
+      <div style="margin-top: 16px;">
+        <textarea nz-input formControlName="ulasanBPP" rows="3" placeholder="Ulasan BPP"></textarea>
+      </div>
+    </div>
+
+    <div *ngIf="userTypeId == '2'" class="button-container" style="margin-top: 24px;">
+      <button nz-button nzType="primary" (click)="onSubmit()">Hantar</button>
+    </div>
+    <div *ngIf="userTypeId == '3'" class="button-container" style="margin-top: 24px;">
+      <button nz-button nzType="primary" (click)="onSubmitReview()">Hantar untuk Semakan</button>
+    </div>
+
+  </ng-container>
 </div>

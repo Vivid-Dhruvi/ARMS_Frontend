@@ -3,5 +3,8 @@
   <app-refund></app-refund>
 </ng-container>
 <ng-container *ngIf="user_type === 'client'">
-  <app-refund-list-2></app-refund-list-2>
+  <app-refund-list-provider></app-refund-list-provider>
+</ng-container>
+<ng-container *ngIf="user_type === '3'">
+  <app-refund-list-approver></app-refund-list-approver>
 </ng-container>

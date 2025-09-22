@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { NzTableModule } from 'ng-zorro-antd/table';
@@ -15,7 +15,7 @@ import { Router } from '@angular/router';
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
+    ReactiveFormsModule,
     NzButtonModule,
     NzRadioModule,
     NzTableModule,
@@ -27,8 +27,9 @@ import { Router } from '@angular/router';
   templateUrl: './refund-view.component.html',
   styleUrls: ['./refund-view.component.scss']
 })
-export class RefundViewComponent {
-  constructor(private modal: NzModalService, private router: Router) {}
+export class RefundViewComponent implements OnInit {
+  form!: FormGroup;
+
   receiptData = {
     no: 'REST-2025',
     date: '16 Jul 2025',
@@ -38,63 +39,142 @@ export class RefundViewComponent {
     remainingAmount: 'RM 205.00'
   };
 
-  selectedAction: string = 'tuntutan'; 
-  ulasan: string = '';
-tableData = [
-  { label: 'No. Resit', value: this.receiptData.no },
-  { label: 'Tarikh Resit', value: this.receiptData.date },
-  { label: 'No. Klien / Agensi', value: this.receiptData.clientNo },
-  { label: 'Nama Klien / Agensi', value: this.receiptData.clientName },
-  { label: 'Jumlah Resit Asal', value: this.receiptData.totalAmount },
-  { label: 'Baki Resit', value: this.receiptData.remainingAmount, highlight: true },
-];
-  onSubmit(): void {
-    const formData = {
-      receiptData: this.receiptData,
-      action: this.selectedAction,
-      ulasan: this.ulasan
-    };
+  userTypeId: any = '2'; // Can be 1 or 2
 
-    console.log('Form submitted:', formData);
-    // Note: In a real application, file upload logic would be handled here.
+  tableData = [
+    { label: 'No. Resit', value: this.receiptData.no },
+    { label: 'Tarikh Resit', value: this.receiptData.date },
+    { label: 'No. Klien / Agensi', value: this.receiptData.clientNo },
+    { label: 'Nama Klien / Agensi', value: this.receiptData.clientName },
+    { label: 'Jumlah Resit Asal', value: this.receiptData.totalAmount },
+    { label: 'Baki Resit', value: this.receiptData.remainingAmount, highlight: true },
+  ];
+  invoiceData = [
+    {
+      no: 1,
+      invoisNo: 'RD-12500',
+      tarikh: '01 Jul 2025',
+      bulanSiaran: 'Jul 2025',
+      saluran: 'AI FM',
+      tunggakan: 'RM 1,395.00',
+      komisen: 'RM 75.00',
+      sst: 'RM 40.00',
+      jumlahBersih: 'RM 1,395.00'
+    },
+    {
+      no: 2,
+      invoisNo: 'RD-12501',
+      tarikh: '30 Jun 2025',
+      bulanSiaran: 'Jul 2025',
+      saluran: 'KLASIK FM',
+      tunggakan: 'RM 3,400.00',
+      komisen: 'RM 600.00',
+      sst: 'RM 0.00',
+      jumlahBersih: 'RM 3,400.00'
+    }
+  ];
+  constructor(private fb: FormBuilder, private modal: NzModalService, private router: Router) {}
 
-      this.modal.confirm({
-    nzTitle: 'Adakah anda pasti?',
-    nzContent: 'Adakah anda pasti ingin hantar maklumat ini  ?',
-    nzOkText: 'Ya',
-    nzOkType: 'primary',
-    nzOnOk: () => this.confirmSubmit(),
-    nzCancelText: 'Tidak',
-    nzOnCancel: () => console.log('Submission cancelled'),
-  });
+  ngOnInit(): void {
+    this.form = this.fb.group({
+      selectedAction: ['tuntutan'],
+      ulasan: [''],
+      ulasanPelulus: [''],
+      ulasanBPP: ['']
+    });
   }
-confirmSubmit(): void {
-  const formData = {
-    receiptData: this.receiptData,
-    action: this.selectedAction,
-    ulasan: this.ulasan
-  };
 
-  console.log('Form submitted:', formData);
-
-  // Navigate to the advertisement route
-  this.router.navigate(['/result/advertisement_material'], {
-    queryParams: { resultType: 10 } // you can adjust the resultType if needed
-  }).then(success => {
-    console.log('Navigation success:', success);
-  }).catch(err => {
-    console.error('Navigation error:', err);
-  });
-}
   onFileSelected(event: any, fileType: string): void {
     const file = event.target.files[0];
     if (file) {
       console.log(`Selected file for ${fileType}:`, file.name);
-      // In a real app, you'd store the file object or its reference here
     }
   }
-  beforeUpload(): boolean {
-  return false; // prevents auto upload
-}
 
+  beforeUpload(): boolean {
+    return false; // prevents auto upload
+  }
+
+  onSubmit(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const formData = {
+      receiptData: this.receiptData,
+      action: this.form.get('selectedAction')?.value,
+      ulasan: this.form.get('ulasan')?.value,
+      ulasanPelulus: this.form.get('ulasanPelulus')?.value,
+      ulasanBPP: this.form.get('ulasanBPP')?.value
+    };
+
+    console.log('Form submitted:', formData);
+
+    this.modal.confirm({
+      nzTitle: 'Adakah anda pasti?',
+      nzContent: 'Adakah anda pasti ingin hantar maklumat ini  ?',
+      nzOkText: 'Ya',
+      nzOkType: 'primary',
+      nzOnOk: () => this.confirmSubmit(formData),
+      nzCancelText: 'Tidak',
+      nzOnCancel: () => console.log('Submission cancelled')
+    });
+  }
+
+  confirmSubmit(formData: any): void {
+    let resultType;
+    if(this.userTypeId == 1){
+      resultType = 10;
+    }
+    else if (this.userTypeId == 2){
+      resultType = 11;
+    }else if (this.userTypeId == 3){
+      resultType = 12;
+    }
+    console.log('Form confirmed:', formData);
+    this.router.navigate(['/result/advertisement_material'], {
+      queryParams: { resultType: 10 }
+    }).then(success => console.log('Navigation success:', success))
+      .catch(err => console.error('Navigation error:', err));
+  }
+
+    onSubmitReview(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const formData = {
+      receiptData: this.receiptData,
+      action: this.form.get('selectedAction')?.value,
+      ulasan: this.form.get('ulasan')?.value,
+      ulasanPelulus: this.form.get('ulasanPelulus')?.value,
+      ulasanBPP: this.form.get('ulasanBPP')?.value
+    };
+
+    console.log('Form submitted:', formData);
+
+    this.modal.confirm({
+      nzTitle: 'Adakah anda pasti?',
+      nzContent: 'Adakah anda pasti ingin hantar maklumat ini  ?',
+      nzOkText: 'Ya',
+      nzOkType: 'primary',
+      nzOnOk: () => this.confirmSubmit(formData),
+      nzCancelText: 'Tidak',
+      nzOnCancel: () => console.log('Submission cancelled')
+    });
+  }
+
+  confirmSubmitReview(formData: any): void {
+    let resultType;
+    if (this.userTypeId == '3'){
+      resultType = 13;
+    }
+    console.log('Form confirmed:', formData);
+    this.router.navigate(['/result/advertisement_material'], {
+      queryParams: { resultType: 10 }
+    }).then(success => console.log('Navigation success:', success))
+      .catch(err => console.error('Navigation error:', err));
+  }
 }

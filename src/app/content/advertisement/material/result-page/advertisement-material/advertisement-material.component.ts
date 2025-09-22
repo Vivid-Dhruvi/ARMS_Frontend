@@ -67,6 +67,12 @@ export class AdvertisementMaterialComponent implements OnInit {
         return { heading: 'Permohonan ini tidak diluluskan kerana tempahan ini telah disiarkan !', text: 'Permohonan ini telah disemak, tempahan ini disiarkan pada 30 mei 2025' };  
       case '10': //MODUL PELARASAN KREDIT -  PEMBAYARAN BALIK (KLIEN)
        return { heading: 'Permohonan ini berjaya dihantar !', text: 'Sila semak emel anda untuk maklumat lanjut' };  
+       case '11': //MODUL PELARASAN KREDIT -  PEMBAYARAN BALIK ( BPP )
+        return { heading: 'Ulasan BPP telah dihantar !', text: 'Sila semak emel anda untuk maklumat lanjut' };
+       case '12': //MODUL PELARASAN KREDIT -  PEMBAYARAN BALIK ( PELULUS )
+        return { heading: 'Maklumat telah dihantar untuk semakan BPP !', text: 'Sila semak emel anda untuk maklumat lanjut' };
+       case '13': //MODUL PELARASAN KREDIT -  PEMBAYARAN BALIK ( PELULUS )
+        return { heading: 'Maklumat telah dihantar untuk semakan agensi / klien !', text: 'Sila semak emel anda untuk maklumat lanjut' };  
       default:
         return { heading: 'Keputusan', text: '' };
     }

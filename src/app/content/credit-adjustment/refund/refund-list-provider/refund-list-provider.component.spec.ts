@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { RefundList2Component } from './refund-list-2.component';
+import { RefundList2Component } from './refund-list-provider.component';
 
 describe('RefundList2Component', () => {
   let component: RefundList2Component;
