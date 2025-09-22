@@ -21,6 +21,7 @@ import { NzTableQueryParams } from 'ng-zorro-antd/table';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UsersApiService } from '../../../../services/usersApi/users-api.service';
 import { NzTableModule } from 'ng-zorro-antd/table';
+import { NzSelectModule } from 'ng-zorro-antd/select';
 
 
 @Component({
@@ -41,7 +42,8 @@ import { NzTableModule } from 'ng-zorro-antd/table';
       NzImageModule,
       VerificationFormComponent,
       NzRadioModule,
-      NzTableModule
+      NzTableModule,
+      NzSelectModule,
     ],
   templateUrl: './refund-list-2.component.html',
   styleUrl: './refund-list-2.component.scss'
@@ -65,6 +67,7 @@ export class RefundList2Component {
    showSebabModal: boolean = false;
    listGroup: string[] = ['Maklumat Resit', 'Maklumat Dokumen', 'Pelarasan Kredit'];
    selectedGroup: string = 'Maklumat Resit';
+   radioValue = 'Pulangan Balik';
  
    userId: any = '';
    usersList: any = [];

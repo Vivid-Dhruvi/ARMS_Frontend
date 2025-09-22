@@ -1,6 +1,6 @@
 <ng-container *ngIf="!userId">
 
-  <h2 [ngStyle]="{'margin-bottom': '16px'}">Hasil Iklan</h2>
+  <h2 class="arms-user-title">Hasil Iklan</h2>
 
   <nz-radio-group *ngIf="listGroup" [(ngModel)]="selectedGroup" nzSize="large" nzButtonStyle="solid">
     <label nz-radio-button *ngFor="let group of listGroup" [nzValue]="group">{{ group }}</label>
@@ -30,20 +30,85 @@
   </div>
   <commissioning-verification-form>
   </commissioning-verification-form>
-  <nz-table>
+</ng-container>
+<ng-container *ngIf="selectedGroup === 'Maklumat Resit'">
+  1
+</ng-container>
+<ng-container *ngIf="selectedGroup === 'Maklumat Dokumen'">
+  2
+</ng-container>
+<ng-container *ngIf="selectedGroup === 'Pelarasan Kredit'">
+  <h4 class="arms-table-title">Maklumat Dokumen</h4>
+  <form action="">
+    <nz-table class="arms-custom-table">
       <tbody>
         <tr>
-          <td>Lorem ipsum dolor sit amet consectetur adipisicing elit. Sit, doloribus.</td>
+          <td>No. Pelarasan Kredit</td>
+          <td>-</td>
+        </tr>
+        <tr>
+          <td>Tarikh Pelarasan</td>
+          <td>-</td>
+        </tr>
+        <tr>
+          <td>No. Klien / Agensi</td>
+          <td>A2345</td>
+        </tr>
+        <tr>
+          <td>Nama Klien / Agensi</td>
+          <td>Media Kreatif Sdn.Bhd</td>
+        </tr>
+        <tr>
+          <td>Jenis Resit</td>
+          <td>
+            <nz-select nzPlaceHolder="input search text" class="arms-custom-select">
+              <nz-option nzValue="Sila pilih jenis resit" nzLabel="Sila pilih jenis resit1"></nz-option>
+              <nz-option nzValue="Sila pilih jenis resit" nzLabel="Sila pilih jenis resit2"></nz-option>
+            </nz-select>
+          </td>
+        </tr>
+        <tr>
+          <td>Jumlah Resit</td>
+          <td>RM 5,000.00</td>
+        </tr>
+        <tr>
+          <td>Jumlah Telah Guna</td>
+          <td>RM 4,795.00</td>
+        </tr>
+        <tr>
+          <td>Baki Resit</td>
+          <td>RM 205.00</td>
+        </tr>
+        <tr>
+          <td>Jenis Pelarasan</td>
+          <td>
+            <nz-radio-group [(ngModel)]="radioValue">
+              <label nz-radio nzValue="Pulangan Balik">Pulangan Balik</label>
+              <label nz-radio nzValue="Kredit ke Hasil">Kredit ke Hasil</label>
+            </nz-radio-group>
+          </td>
+        </tr>
+        <tr>
+          <td>Jumlah Pembayaran Balik Pulangan Balik</td>
+          <td>
+            <input nz-input placeholder="Sila masukkan jumlah pembayaran balik pulangan balik" class="ant-input"
+              nzSize="default" />
+          </td>
+        </tr>
+        <tr>
+          <td>Catatan Pulangan Balik</td>
+          <td>
+            <textarea name="" id="" placeholder="Catatan" class="arms-custom-textarea"></textarea>
+          </td>
+        </tr>
+        <tr>
+          <td>Baki Terkini</td>
+          <td>RM 0. 00</td>
         </tr>
       </tbody>
     </nz-table>
-</ng-container>
-<ng-container *ngIf="selectedGroup === 'Maklumat Resit'">
- 1
-</ng-container>
-<ng-container *ngIf="selectedGroup === 'Maklumat Dokumen'">
- 2
-</ng-container>
-<ng-container *ngIf="selectedGroup === 'Pelarasan Kredit'">
- 3
+    <div class="arms-btn-wrap">
+      <button class="arms-btn">Simpan</button>
+    </div>
+  </form>
 </ng-container>
