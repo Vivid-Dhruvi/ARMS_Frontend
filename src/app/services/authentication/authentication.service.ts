@@ -50,55 +50,54 @@ export class AuthenticationService {
                 userType = 'user_staff';
 
               console.log('Determined user type:', userType);
-
-              localStorage.setItem('user_role',JSON.stringify(response.user.role_id ?? ''));
-              localStorage.setItem('user_type',JSON.stringify(response.user.user_type_id ?? ''))
+              localStorage.setItem('user',JSON.stringify(response?.user ?? ''))
+              localStorage.setItem('user_type',JSON.stringify(response.user.type ?? ''))
               localStorage.setItem('userId',JSON.stringify(response.user.id ?? ''))
 
-              switch (userType) {
-                case 'certified_agencies':
-                  localStorage.setItem(
-                    'user',
-                    JSON.stringify(response.user.certified_agencies.name ?? '')
-                  );
-                  localStorage.setItem(
-                    'company_name',
-                    response.user.certified_agencies.company_name ?? ''
-                  );
-                  break;
-                case 'client_private':
-                  localStorage.setItem(
-                    'user',
-                    JSON.stringify(response.user.client_private.name ?? '')
-                  );
-                  localStorage.setItem(
-                    'company_name',
-                    response.user.client_private.company_name ?? ''
-                  );
-                  break;
-                case 'client_government':
-                  localStorage.setItem(
-                    'user',
-                    JSON.stringify(response.user.client_government.name ?? '')
-                  );
-                  localStorage.setItem(
-                    'company_name',
-                    response.user.client_government.department_name ?? ''
-                  );
-                  break;
-                case 'client_individual':
-                  localStorage.setItem(
-                    'user',
-                    JSON.stringify(response.user.client_individual.name ?? '')
-                  );
-                  break;
-                case 'user_staff':
-                  localStorage.setItem(
-                    'user',
-                    JSON.stringify(response.user.user_staff.staff_name ?? '')
-                  );
-                  break;
-              }
+              // switch (userType) {
+              //   case 'certified_agencies':
+              //     localStorage.setItem(
+              //       'user',
+              //       JSON.stringify(response.user.certified_agencies.name ?? '')
+              //     );
+              //     localStorage.setItem(
+              //       'company_name',
+              //       response.user.certified_agencies.company_name ?? ''
+              //     );
+              //     break;
+              //   case 'client_private':
+              //     localStorage.setItem(
+              //       'user',
+              //       JSON.stringify(response.user.client_private.name ?? '')
+              //     );
+              //     localStorage.setItem(
+              //       'company_name',
+              //       response.user.client_private.company_name ?? ''
+              //     );
+              //     break;
+              //   case 'client_government':
+              //     localStorage.setItem(
+              //       'user',
+              //       JSON.stringify(response.user.client_government.name ?? '')
+              //     );
+              //     localStorage.setItem(
+              //       'company_name',
+              //       response.user.client_government.department_name ?? ''
+              //     );
+              //     break;
+              //   case 'client_individual':
+              //     localStorage.setItem(
+              //       'user',
+              //       JSON.stringify(response.user.client_individual.name ?? '')
+              //     );
+              //     break;
+              //   case 'user_staff':
+              //     localStorage.setItem(
+              //       'user',
+              //       JSON.stringify(response.user.user_staff.staff_name ?? '')
+              //     );
+              //     break;
+              // }
 
               console.log('Stored user info in localStorage', localStorage);
             // }
