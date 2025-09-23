@@ -351,6 +351,11 @@ fieldset {margin-bottom: 24px;}
 .ant-menu-submenu-title .anticon + span{margin-left: 16px;}
 /* Sidebar css end */
 
+/* Header CSS start */
+@media(max-width: 1536px){
+  .logo{width: 92px;height: auto;}
+}
+
 /* Footer css start */
 app-register-footer, .landing-footer{width: 100%;max-width: 100%;}
 .landing-footer{padding-left: calc((100% - 1280px) / 2) !important;padding-right: calc((100% - 1280px) / 2) !important;}
