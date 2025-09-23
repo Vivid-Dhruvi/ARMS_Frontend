@@ -8,7 +8,6 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
-
 import { debounceTime, distinctUntilChanged, filter, Subscription } from 'rxjs';
 
 // NgZorro Modules
@@ -23,6 +22,7 @@ import { NzSpaceModule } from 'ng-zorro-antd/space';
 
 // Services
 import { AuthenticationService } from '../services/authentication/authentication.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
   selector: 'app-login',
@@ -41,8 +41,8 @@ import { AuthenticationService } from '../services/authentication/authentication
     NzIconModule,
     NzTypographyModule,
     NzAlertModule,
-    NzSpaceModule
-  ]
+    NzSpaceModule,
+  ],
 })
 export class LoginComponent implements OnInit, OnDestroy {
   private fb = inject(NonNullableFormBuilder);
@@ -60,15 +60,18 @@ export class LoginComponent implements OnInit, OnDestroy {
     email: this.fb.control('', [Validators.required, Validators.email]),
   });
 
-
   emailStatus: boolean = false;
-  emailStatusMessage: string | null = 'Hantar' ;
+  emailStatusMessage: string | null = 'Hantar';
   passwordVisible = false;
   forgotPassword = false;
-  unverified = false
-
+  unverified = false;
+emailSuccessMessage: string = '';
+isMailSent: boolean = false;
+  constructor(private message: NzMessageService) {
+    
+  }
   ngOnInit(): void {
-    this.listenToEmailCheck();
+    //this.listenToEmailCheck();
   }
 
   ngOnDestroy(): void {
@@ -93,25 +96,66 @@ export class LoginComponent implements OnInit, OnDestroy {
       next: (res) => {
         // Token is already stored by the service
         // Redirect to dashboard or home
+        if(res?.success){
+          this.message.success(res?.message || 'Log Masuk Berjaya');
+        }
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {
         // Handle login error (show message, etc.)
-        if(err.error.error_type === 'user_unverified'){
-          this.unverified = true
-        }
+       this.message.error(err?.error?.message || 'Log Masuk Gagal')
         console.error('Login failed', err.error.error_type);
-      }
+      },
     });
   }
 
   submitForgotPassword(): void {
-    console.log("Forgot Password Submit");
+    console.log('Forgot Password Submit');
+    if (this.forgotPasswordForm.invalid) {
+      this.forgotPasswordForm.markAllAsTouched(); // 👈 force errors to show
+      this.forgotPasswordForm?.markAsDirty();
+      this.forgotPasswordForm.updateValueAndValidity();
+      return;
+    }
+    const email = this.forgotPasswordForm.value.email || '';
+    let emailControl = this.forgotPasswordForm.get('email');
+
+    this.authService.checkEmailRegistered(email).subscribe({
+      next: (res: any) => {
+        debugger;
+        if(res?.success){
+          this.message.success(res?.message);
+          this.isMailSent = true;
+           this.emailSuccessMessage = res.message;
+        }else{
+           this.emailSuccessMessage = '';
+            this.isMailSent = false;
+        }
+                if (emailControl) {
+          const errors = { ...emailControl.errors };
+          delete errors['serverError'];
+          delete errors['notRegistered'];
+          emailControl.setErrors(Object.keys(errors).length ? errors : null);
+        }
+      },
+      error: (err) => {
+        debugger
+         this.emailSuccessMessage = '';
+          this.isMailSent = false;
+              if (emailControl) {
+    const serverMessage = err?.error?.message || 'Ralat semasa menyemak emel.';
+    emailControl.setErrors({ ...emailControl.errors, serverError: serverMessage });
+    emailControl.markAsTouched(); // ensure error shows
+  }
+      },
+    });
+
   }
 
   private listenToEmailCheck(): void {
-    this.emailSub = this.forgotPasswordForm.get('email')!.valueChanges
-      .pipe(
+    this.emailSub = this.forgotPasswordForm
+      .get('email')!
+      .valueChanges.pipe(
         // debounceTime(500),
         distinctUntilChanged(),
         filter(() => this.forgotPasswordForm.get('email')!.valid)
@@ -121,20 +165,24 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   private checkIfEmailRegistered(email: string): void {
     this.emailStatusMessage = 'Memeriksa emel...';
-    this.emailStatus = false;
+    //this.emailStatus = false;
     let emailControl = this.forgotPasswordForm.get('email');
     if (emailControl) {
-    emailControl.setErrors({ ...emailControl.errors, notRegistered: true });
-  }
+      emailControl.setErrors({ ...emailControl.errors, notRegistered: true });
+    }
 
     this.authService.checkEmailRegistered(email).subscribe({
       next: (res) => {
+        debugger;
         this.emailStatus = res.exists;
 
         if (emailControl) {
           if (!res.exists) {
             // Set custom error if email not found
-            emailControl.setErrors({ ...emailControl.errors, notRegistered: true });
+            emailControl.setErrors({
+              ...emailControl.errors,
+              notRegistered: true,
+            });
             this.emailStatusMessage = 'Emel tidak wujud';
           } else {
             // Remove custom error if email is valid
@@ -153,10 +201,10 @@ export class LoginComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.emailStatusMessage = 'Ralat semasa menyemak emel.';
-      }
+      },
     });
   }
-  
+
   isFieldInvalid(fieldName: string): boolean {
     const field = this.loginForm.get(fieldName);
     return !!(field && field.invalid && field.touched);
@@ -173,4 +221,27 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
     return '';
   }
+
+  isForgotPasswordFieldInvalid(fieldName: string): boolean {
+    const field = this.forgotPasswordForm.get(fieldName);
+    return !!(field && field.invalid && field.touched);
+  }
+
+  getForgotPasswordFieldError(fieldName: string): string {
+    const field = this.forgotPasswordForm.get(fieldName);
+    if (field?.errors && field.touched) {
+      if (field.errors['required']) {
+        return 'Sila masukkan emel!';
+      }
+      if (field.errors['email']) {
+        return 'Format emel tidak sah!';
+      }
+      if (field.errors['notRegistered']) {
+        return 'Emel tidak berdaftar dalam sistem!';
+      }
+          if (field.errors['serverError']) return field.errors['serverError']; // server error
+    }
+    return '';
+  }
+  
 }

@@ -118,7 +118,7 @@ export class AuthenticationService {
   }
 
   checkEmailRegistered(email: string) {
-    return this.http.post<{ exists: boolean }>(`${this.apiUrl}/check-email`,{ email });
+    return this.http.post<{ exists: boolean }>(`${this.apiUrl}/forgot-password`, {email} );
   }
 
 }

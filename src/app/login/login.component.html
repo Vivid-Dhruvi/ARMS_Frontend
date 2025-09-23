@@ -52,23 +52,27 @@
       </div>
 
       <nz-form-item>
-        <nz-form-control [nzErrorTip]="emailErrorTpl" nzHasFeedback>
-          <nz-form-label nzLabelAlign="left" [nzSpan]="12" nzFor="email">Emel</nz-form-label>
-          <nz-input-group>
-            <input type="text" nz-input formControlName="email" autocomplete="off" placeholder="pengguna@kk.gov.my"/>
-          </nz-input-group>
+  <nz-form-control
+    [nzValidateStatus]="forgotPasswordForm.get('email')!"
+    [nzErrorTip]="getForgotPasswordFieldError('email')"
+    nzHasFeedback>
+    
+    <nz-form-label nzLabelAlign="left" [nzSpan]="12" nzFor="email">Emel</nz-form-label>
+    <nz-input-group>
+      <input
+        type="text"
+        nz-input
+        formControlName="email"
+        autocomplete="off"
+        placeholder="pengguna@kk.gov.my" />
+    </nz-input-group>
+  </nz-form-control>
+    <div *ngIf="emailSuccessMessage" style="color: green;">
+    {{ emailSuccessMessage }}
+  </div>
+</nz-form-item>
 
-
-          <ng-template #emailErrorTpl>
-            <ng-container *ngIf="forgotPasswordForm.get('email')?.errors as errors">
-              <span *ngIf="errors['required']">Sila masukkan emel!</span>
-              <span *ngIf="errors['email']">Format emel tidak sah!</span>
-              <span *ngIf="errors['notRegistered']">Emel tidak berdaftar dalam sistem!</span>
-            </ng-container>
-          </ng-template>
-        </nz-form-control>
-      </nz-form-item>
-      <button nz-button [disabled]="!emailStatus" class="btn primary-btn" style="width: 100%" [nzType]="'primary'">Hantar</button>
+      <button nz-button class="btn primary-btn" [disabled]="isMailSent" style="width: 100%" [nzType]="'primary'">Hantar</button>
       <small style="color: #326EB3; cursor: pointer" (click)="toggleForgotPassword()">
         <span nz-icon nzType="left"></span>
         Kembali
