@@ -85,6 +85,7 @@ export class PrivateCompanyComponent {
       ssmNoControl?.updateValueAndValidity();
     };
     applyConditionalValidation(commissionTypeControl?.value);
+    applyConditionalValidation(endDateTypeControl?.value)
     commissionTypeControl?.valueChanges.subscribe(applyConditionalValidation);
   }
 

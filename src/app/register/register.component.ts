@@ -47,16 +47,12 @@ export class RegisterComponent {
   registerImage: string = 'assets/images/pendaftaran-akaun.png';
   radioValue = 'commissioning';
   submitted: boolean = false;
-  constructor(private usersService: UsersApiService,private message: NzMessageService,private router: Router) {}
-  ngOnInit(): void {
-    console.log('submitted', this.submitted);
-  }
+  constructor(private usersService: UsersApiService,private message: NzMessageService,private router: Router) {}  
 
   handleSubmitted($event: any) {
     
     this.usersService.createUser($event).subscribe({
-      next: (res) => {
-        console.log('Response:', res);
+      next: (res) => {        
         if (res === true || res?.success) {
           // Adjust condition based on your API response
           this.submitted = true
@@ -84,5 +80,8 @@ export class RegisterComponent {
         this.message.error(errorMessage);        
       },
     });
+  }
+  handleLoginpageRedirect(){
+    this.router.navigate(['/login'])
   }
 }
