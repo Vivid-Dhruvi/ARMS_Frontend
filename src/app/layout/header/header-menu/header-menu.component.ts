@@ -25,7 +25,7 @@ import { CommonModule } from '@angular/common';
   styleUrl: './header-menu.component.scss',
 })
 export class HeaderMenuComponent implements OnInit {
-  username: string = '';
+  user: any;
   company_name: string = '';
   count: number = 0;
   notificationList: any[] = []
@@ -56,11 +56,9 @@ export class HeaderMenuComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.username = localStorage.getItem('user')
-      ? JSON.parse(localStorage.getItem('user') as string)
-      : '';
+    this.user = localStorage.getItem('user')
+      ? JSON.parse(localStorage.getItem('user') as string) : '';
     this.company_name = localStorage.getItem('company_name') || '';
-
     this.getNotifications();
 
     this.notificationInterval = setInterval(() => {

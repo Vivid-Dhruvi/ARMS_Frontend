@@ -15,7 +15,7 @@
         <p>Sila isi maklumat dibawah</p>
       </div>
       <nz-form-item>
-        <nz-form-control nzErrorTip="Sila masukkan emel!">
+        <nz-form-control [nzErrorTip]="getFieldError('id')" [nzValidateStatus]="loginForm.get('id')!">
           <nz-form-label nzLabelAlign="left" [nzSpan]="12" nzFor="id">No. ID</nz-form-label>
           <nz-input-group>
             <input type="text" nz-input formControlName="id" placeholder="No. ID" />
@@ -24,7 +24,7 @@
         </nz-form-control>
       </nz-form-item>
       <nz-form-item>
-        <nz-form-control nzErrorTip="Sila masukkan kata laluan!">
+        <nz-form-control [nzErrorTip]="getFieldError('password')" [nzValidateStatus]="loginForm.get('password')!">
           <nz-form-label nzLabelAlign="left" [nzSpan]="12" nzFor="password">Kata Laluan</nz-form-label>
           <nz-input-group [nzSuffix]="suffixTemplate">
             <input [type]="passwordVisible ? 'text' : 'password'" nz-input placeholder="Kata Laluan"

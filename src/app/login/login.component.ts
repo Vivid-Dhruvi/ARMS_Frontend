@@ -156,5 +156,21 @@ export class LoginComponent implements OnInit, OnDestroy {
       }
     });
   }
+  
+  isFieldInvalid(fieldName: string): boolean {
+    const field = this.loginForm.get(fieldName);
+    return !!(field && field.invalid && field.touched);
+  }
 
+  getFieldError(fieldName: string): string {
+    const field = this.loginForm.get(fieldName);
+    if (field?.errors && field.touched) {
+      if (field.errors['required']) {
+        return fieldName === 'id'
+          ? 'Sila masukkan emel!'
+          : 'Sila masukkan kata laluan!';
+      }
+    }
+    return '';
+  }
 }
