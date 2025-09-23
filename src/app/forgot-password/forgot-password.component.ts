@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { ReactiveFormsModule, FormsModule, FormGroup, Validators, FormBuilder, ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { NzBreadCrumbModule } from 'ng-zorro-antd/breadcrumb';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
@@ -34,12 +34,15 @@ import { UsersApiService } from '../services/usersApi/users-api.service';
 })
 export class ForgotPasswordComponent {
 
-  newPassword: FormGroup;
-
+  newPassword: FormGroup; 
+  token: string | null = null;
+  email: string | null = null;
   constructor(
     private fb: FormBuilder,
     private message: NzMessageService, // Add this for user feedback
-    private router: Router // Add this for navigation
+    private router: Router, // Add this for navigation
+    private route : ActivatedRoute,
+    private  userService : UsersApiService
   ) {
     this.newPassword = this.fb.group({
       newPassword: [null, [Validators.required, this.strongPasswordValidator()]],
@@ -49,12 +52,27 @@ export class ForgotPasswordComponent {
     });
   }
 
-  onSubmit(): void {
+    ngOnInit(): void {
+    this.route.queryParamMap.subscribe(params => {
+      this.token = params.get('token');
+      this.email = params.get('email');
+      console.log('Token:', this.token);
+      console.log('Email:', this.email);
+    });
+  }
+
+  onSubmit() {
     if (this.newPassword.valid) {
       // Here you would typically call your API service
       // this.usersApiService.resetPassword(this.newPassword.value.newPassword).subscribe(...)
-
-      this.message.success('Kata laluan berjaya dikemaskini!');
+        this.userService.forgetPassword(`token=${this.token}&email=${this.email}&password=${this.newPassword.value['newPassword']}&password_confirmation=${this.newPassword.value['confirmPassword']}`).subscribe({
+        next:(res)=>{
+          this.message.success('Kata laluan berjaya dikemaskini!');
+        },error: (err)=>{
+          this.message.error(err.error.message);
+        }
+       })
+      
       // Redirect to login page after successful password reset
       // this.router.navigate(['/login']);
 

@@ -36,4 +36,12 @@ export class UsersApiService {
   departmentList():Observable<any>{
     return this.http.get(`${this.apiUrl}/departments`)
   }
+
+  forgetPassword ( params :any):Observable<any>{
+     return this.http.post<any>(`${this.apiUrl}/reset-password?${params}`,{}).pipe(
+      tap((response) => {
+        console.log('User created:', response);
+      })
+    );
+  }
 }

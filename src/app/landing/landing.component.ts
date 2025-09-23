@@ -69,4 +69,26 @@ private fb = inject(NonNullableFormBuilder);
       el.scrollIntoView({ behavior: 'smooth' });
     }
   }
+
+  getFieldError(fieldName: string): string {
+    const field = this.validateForm.get(fieldName);
+    if (field?.errors && field.touched) {
+      if (field.errors['required']) {
+        const fieldLabels: { [key: string]: string } = {          
+          id: 'Emel',
+          password :'kata laluan'          
+        };
+        return `Sila isi ${fieldLabels[fieldName]}!`;
+      }
+      if (field.errors['email']) {
+        return 'Format emel tidak sah!';
+      }
+    }
+    return '';
+  }
+
+   isFieldInvalid(fieldName: string): boolean {
+    const field = this.validateForm.get(fieldName);
+    return !!(field && field.invalid && field.touched);
+  }
 }
