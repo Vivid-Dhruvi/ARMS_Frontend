@@ -22,6 +22,7 @@ import { NzUploadXHRArgs } from 'ng-zorro-antd/upload';
 import { Subscription, of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
+import { RegisterFooterComponent } from "../../components/register-footer/register-footer.component";
 
 @Component({
   selector: 'app-commissioning-agency',
@@ -38,8 +39,8 @@ import { NzRadioModule } from 'ng-zorro-antd/radio';
     NzDatePickerModule,
     NzRadioModule,
     CommonModule,
-    // FormsModule,
-  ],
+    RegisterFooterComponent
+],
   providers: [NzModalService, NzMessageService],
   templateUrl: './commissioning-agency.component.html',
   styleUrl: './commissioning-agency.component.scss',
@@ -57,32 +58,33 @@ export class CommissioningAgencyComponent {
     private router: Router
   ) {
     this.agencyForm = this.fb.group({
-      user_type_id: [1, Validators.required],
-      commissionType: ['sdnbhd', Validators.required],
-      certified_agency_ssm_no: [null],
-      certified_agency_company_name: [null, Validators.required],
+      type: ['agency', Validators.required],
+      company_type: ['private limited', Validators.required],
+      ssm_no: [null],
+      company_name: [null, Validators.required],
       email: [null, [Validators.required, Validators.email]],
       phone_no: [null, Validators.required],
-      client_agency_pic_id: [null, Validators.required],
-      certified_agency_ssm_file: [[]],
+      pic_name: [null, Validators.required],
+      ssm_document: [[]],
       formD: [[]],
-      termsChecked: [false, Validators.requiredTrue],
-      endDate: [null],
+      terms_and_conditions: [false, Validators.requiredTrue],
+      business_expiration_date: [null],
     });
 
-    //  Watch commissionType and apply conditional validation
-    const ssmNoControl = this.agencyForm.get('certified_agency_ssm_no');
-    const commissionTypeControl = this.agencyForm.get('commissionType');
-    const endDateTypeControl = this.agencyForm.get('endDate');
+    //  Watch company_type and apply conditional validation
+    const ssmNoControl = this.agencyForm.get('ssm_no');
+    const commissionTypeControl = this.agencyForm.get('company_type');
+    const endDateTypeControl = this.agencyForm.get('business_expiration_date');
     const applyConditionalValidation = (value: string) => {
-      if (value === 'sdnbhd') {
+      if (value === 'private limited') {        
         ssmNoControl?.setValidators([Validators.required]);
-        endDateTypeControl?.clearAsyncValidators();
-      } else {
-        ssmNoControl?.clearValidators();
+        endDateTypeControl?.clearValidators();
+      } else {        
         endDateTypeControl?.setValidators([Validators.required]);
+        ssmNoControl?.clearValidators();
       }
       ssmNoControl?.updateValueAndValidity();
+      endDateTypeControl?.updateValueAndValidity();
     };
     applyConditionalValidation(commissionTypeControl?.value);
     commissionTypeControl?.valueChanges.subscribe(applyConditionalValidation);
@@ -112,16 +114,16 @@ export class CommissioningAgencyComponent {
       nzCancelText: 'Batalkan',
       nzWidth: 985,
       nzOnCancel: () => {
-        this.agencyForm.get('termsChecked')?.setValue(false);
+        this.agencyForm.get('terms_and_conditions')?.setValue(false);
       },
       nzOnOk: () => {
-        this.agencyForm.get('termsChecked')?.setValue(true);
+        this.agencyForm.get('terms_and_conditions')?.setValue(true);
       },
     });
   }
 
   onSubmit(): void {
-    if (!this.agencyForm.get('termsChecked')?.value) {
+    if (!this.agencyForm.get('terms_and_conditions')?.value) {
       this.message.warning(
         'Sila baca dan setuju dengan Terma dan Syarat sebelum mendaftar.'
       );
@@ -135,12 +137,13 @@ export class CommissioningAgencyComponent {
     const formData = new FormData();
 
     const fields = [
-      'user_type_id',
+      'type',
       'email',
       'phone_no',
-      'certified_agency_company_name',
-      'certified_agency_ssm_file',
-      'client_agency_pic_id',
+      'company_name',
+      'ssm_document',
+      'pic_name',
+      'company_type',      
     ];
 
     fields.forEach((key: string) => {
@@ -150,7 +153,7 @@ export class CommissioningAgencyComponent {
 
       if (Array.isArray(value)) {
         // Special handling for file arrays from nz-upload
-        if (key === 'certified_agency_ssm_file' || key === 'formD') {
+        if (key === 'ssm_document' || key === 'formD') {
           value.forEach((fileItem, i) => {
             const file = fileItem.originFileObj || fileItem;
             if (file instanceof File) {
@@ -167,36 +170,25 @@ export class CommissioningAgencyComponent {
         formData.append(key, String(value));
       }
     });
-    if (this.agencyForm.value['commissionType'] == 'sdnbhd') {
+    if (this.agencyForm.value['company_type'] == 'private limited') {
       formData.append(
-        'certified_agency_ssm_no',
-        this.agencyForm.value['certified_agency_ssm_no']
+        'ssm_no',
+        this.agencyForm.value['ssm_no']
       );
     } else {
-      if (this.agencyForm.value['certified_agency_ssm_no']) {
-        formData.delete('certified_agency_ssm_no');
+      if (this.agencyForm.value['ssm_no']) {
+        formData.delete('ssm_no');
       }
-      formData.append('endDate', this.agencyForm.value['endDate']);
+      formData.append('business_expiration_date', this.agencyForm.value['business_expiration_date']);
     }
 
-    this.submitted.emit(formData);
-    // this.modal.confirm({
-    //   nzTitle: 'Adakah anda pasti?',
-    //   nzContent:
-    //     'Sila pastikan semua maklumat dan dokumen adalah lengkap dan betul sebelum meneruskan.',
-    //   nzOkText: 'Ya',
-    //   nzCancelText: 'Tidak',
-    //   nzIconType: 'warning',
-    //   nzOnOk: () =>
-    //     new Promise<void>((resolve) => {
-    //       this.submitted.emit(this.agencyForm.value);
-    //       resolve();
-    //       setTimeout(() => {
-    //         this.router.navigate(['/dashboard']);
-    //       }, 3000);
-    //     }),
-    //   nzOnCancel: () => {},
-    // });
+    if(this.agencyForm.value['terms_and_conditions'] == true) {
+      formData.append('terms_and_conditions','1')
+    }else{
+      formData.append('terms_and_conditions','0')
+    }
+
+    this.submitted.emit(formData);    
   }
   // Helper method to check if form field has error and is touched
   isFieldInvalid(fieldName: string): boolean {
@@ -210,12 +202,12 @@ export class CommissioningAgencyComponent {
     if (field?.errors && field.touched) {
       if (field.errors['required']) {
         const fieldLabels: { [key: string]: string } = {
-          certified_agency_company_name: 'Nama syarikat',
-          certified_agency_ssm_no: 'No. SSM Pengenalan',
-          client_agency_pic_id: 'Nama Penuh Pegawai',
+          company_name: 'Nama syarikat',
+          ssm_no: 'No. SSM Pengenalan',
+          pic_name: 'Nama Penuh Pegawai',
           email: 'Emel',
           phone_no: 'No. Telefon',
-          endDate: 'Nombor Telefon',
+          business_expiration_date: 'Nombor Telefon',
           client_individual_ic_file: 'Salinan Kad Pengenalan',
         };
         return `Sila isi ${fieldLabels[fieldName]}!`;

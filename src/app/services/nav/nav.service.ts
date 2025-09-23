@@ -18,28 +18,28 @@ export class NavService {
       label: 'Papan Pemuka',
       icon: 'custom:dashboard',
       route: 'home',
-      roles: [1,2,3]
+      roles: [1,2,3,4,5]
     },
     {
       label: 'Pentauliahan',
       icon: 'custom:commissioning',
       route: 'commissioning',
-      roles: [1,2],
+      roles: [1,2,5],
       children: [
         {
           label: 'Senarai Permohonan',
           route: 'list',
-          roles: [1,2],
+          roles: [1,2,5],
         },
         {
           label: 'Baharu',
           route: 'new',
-          roles: [1,2],
+          roles: [1,2,5],
         },
         {
           label: 'Pembaharuan',
           route: 'renew',
-          roles: [1,2],
+          roles: [1,2,5],
         },
       ],
     },
@@ -47,27 +47,27 @@ export class NavService {
       label: 'Bahan Iklan',
       icon: 'custom:materials',
       route: 'advertisement_material',
-      roles: [1,2],
+      roles: [1,2,4,5],
       children: [
          {
           label: 'TV',
           route: 'tv',
-          roles: [1,2],
+          roles: [1,2,4,5],
         },
          {
           label: 'Radio',
           route: 'radio',
-          roles: [1,2],
+          roles: [1,2,4,5],
         },
          {
           label: 'Billboard',
           route: 'billboard',
-          roles: [1,2],
+          roles: [1,2,4,5],
         },
          {
           label: 'Media Digital',
           route: 'media',
-          roles: [1,2],
+          roles: [1,2,4,5],
         },
       ],
     },
@@ -75,13 +75,13 @@ export class NavService {
       label: 'Pakej Iklan',
       icon: 'custom:package',
       route: 'advertisement_package',
-      roles: [1,3],
+      roles: [1,3,4,5],
     },
     {
       label: 'Hasil Iklan',
       icon: 'custom:revenue',
       route: 'advertisement_revenue',
-      roles: [1,2,3],
+      roles: [1,2,3,4,5],
       children: [
         {
           label: 'Proforma Invois',
@@ -91,7 +91,7 @@ export class NavService {
         {
           label: 'Senarai Proforma Invois',
           route: 'proforma',
-          roles: [1,2,3],
+          roles: [1,2,3,4,5],
         },
         {
           label: 'Invois',
@@ -101,17 +101,17 @@ export class NavService {
         {
           label: 'Senarai Nota Kredit / Debit',
           route: 'note_credit_debit',
-          roles: [1,2,3],
+          roles: [1,2,3,5],
         },
         {
           label: 'Penalti & Surat Peringatan',
           route: 'penalty',
-          roles: [1,2,3],
+          roles: [1,2,3,5],
         },      
         {
           label: 'Senarai Resit',
           route: 'reminder',
-          roles: [1,2,3],
+          roles: [1,2,3,5],
         },
         // {
         //   label: 'Surat Peringatan',
@@ -142,17 +142,17 @@ export class NavService {
       label: 'Pelarasan Kredit',
       icon: 'custom:refund',
       route: 'credit_adjustment',
-      roles: [1,2,3],
+      roles: [1,2,3,4,5],
       children:[
         {
           label: 'Pembatalan Pakej ',
           route: 'cancellation',
-          roles: [1,2,3],
+          roles: [1,2,3,4,5],
         },
         {
           label: 'Pembayaran Balik',
           route: 'refund',
-          roles: [1,2,3],
+          roles: [1,2,3,4,5],
         },
       ]
     },
@@ -160,17 +160,17 @@ export class NavService {
       label: 'Laporan',
       icon: 'custom:report',
       route: 'report',
-      roles: [1,3],
+      roles: [1,3,4,5],
       children: [
         {
           label: 'Laporan Kewangan',
           route: 'financial',
-          roles: [1,3],
+          roles: [1,3,4,5],
         },
         {
           label: 'Log Audit',
           route: 'audit',
-          roles: [1,3],
+          roles: [1,3,4,5],
         },
       ],
     },
@@ -194,16 +194,22 @@ export class NavService {
     },
   ];
 
-  getNavs() {
-  const user_role = Number(localStorage.getItem('user_role'));
-  const user_type = Number(localStorage.getItem("user_type"));
+  getNavs() {  
+  const user_type =localStorage.getItem("user_type");
   let role = 3;
-  if(user_role == 1 ){
+
+  if(user_type =='admin'){
     role = 1
-  }else if(user_role == 3 && user_type == 1){
-    role = 2
-  }else if (user_role == 2 && user_type !== 1){
+  }else if(user_type == 'rtm'){
+    role = 4
+  }else if(user_type =='government' || user_type =='company' || user_type =='user'){
     role = 3
+  }else if(user_type =='agency' ){
+    role = 2
+  } else if(user_type =='approver'){
+    role = 5
+  } else {
+    role =3
   }
   // Filter navs and children by role
   return this.navs

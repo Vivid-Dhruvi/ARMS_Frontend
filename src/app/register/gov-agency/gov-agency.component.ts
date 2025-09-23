@@ -16,11 +16,11 @@ import { NzUploadModule } from 'ng-zorro-antd/upload';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 
-
-
 import { TermsAndConditionsComponent } from '../terms-and-conditions/terms-and-conditions.component';
 import { NzUploadXHRArgs } from 'ng-zorro-antd/upload';
 import { Subscription, of } from 'rxjs';
+import { UsersApiService } from '../../services/usersApi/users-api.service';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-gov-agency',
@@ -34,6 +34,7 @@ import { Subscription, of } from 'rxjs';
     NzUploadModule,
     NzIconModule,
     NzCheckboxModule,
+    CommonModule
   ],
   providers: [NzModalService, NzMessageService],
   templateUrl: './gov-agency.component.html',
@@ -41,26 +42,42 @@ import { Subscription, of } from 'rxjs';
 })
 export class GovAgencyComponent {
   agencyForm: FormGroup;
-    @Output() submitted = new EventEmitter<any>();
+  departmentList:any = []
+  @Output() submitted = new EventEmitter<any>();
 
   constructor(
     private fb: FormBuilder,
     private modal: NzModalService,
     private message: NzMessageService,
-    private router: Router
+    private usersService: UsersApiService
   ) {
     this.agencyForm = this.fb.group({
-      user_type_id: [2, Validators.required],
-      client_government_department_id: [null, Validators.required],
-      client_government_department_name: [null, Validators.required],
-      client_government_ptj_no: [null, Validators.required],
+      type: ['government', Validators.required],
+      department: [null, Validators.required],
+      pic_name: [null, Validators.required],
+      ptj_no: [null, Validators.required],
       email: [null, [Validators.required, Validators.email]],
-      phone_no: [null, Validators.required],      
-      client_government_ptj_file: [[], Validators.required],
-      termsChecked: [false, Validators.requiredTrue],
+      phone_no: [null, Validators.required],
+      ptj_document: [[], Validators.required],
+      terms_and_conditions: [false, Validators.requiredTrue],
     });
   }
+  ngOnInit(){
+     this.fetchDepartmentList()
+  }
+  //  deparment list fetch
 
+  async fetchDepartmentList(){
+    this.usersService.departmentList().subscribe({
+      next:(data:any) =>{
+        console.log(data);
+        
+        this.departmentList = data.data
+      }, error: (err) => {
+        console.error('Error:', err);        
+      },
+    })
+  }
   // Dummy upload handler: always succeeds, stores file list
   dummyRequest = (item: NzUploadXHRArgs): Subscription => {
     // Simulate a successful upload
@@ -81,20 +98,21 @@ export class GovAgencyComponent {
     this.modal.create({
       nzContent: TermsAndConditionsComponent,
       // nzFooter: null,
-      nzOkText: "Saya Faham dan Bersetuju ",
-      nzCancelText: "Batalkan",
+      nzOkText: 'Saya Faham dan Bersetuju ',
+      nzCancelText: 'Batalkan',
       nzWidth: 985,
       nzOnCancel: () => {
-        this.agencyForm.get('termsChecked')?.setValue(false);
+        this.agencyForm.get('terms_and_conditions')?.setValue(false);
       },
       nzOnOk: () => {
-        this.agencyForm.get('termsChecked')?.setValue(true);
+        this.agencyForm.get('terms_and_conditions')?.setValue(true);
       },
     });
   }
 
-  onSubmit(): void {
-    if (!this.agencyForm.get('termsChecked')?.value) {
+  onSubmit(): void {    
+    
+    if (!this.agencyForm.get('terms_and_conditions')?.value) {
       this.message.warning(
         'Sila baca dan setuju dengan Terma dan Syarat sebelum mendaftar.'
       );
@@ -104,17 +122,18 @@ export class GovAgencyComponent {
     if (this.agencyForm.invalid) {
       this.agencyForm.markAllAsTouched();
       return;
-    }    
-    
+    }
+
     const formData = new FormData();
 
     const fields = [
-      'user_type_id',
+      'type',
       'email',
       'phone_no',
-      'client_government_department_id',
-      'client_government_ptj_no',
-      'client_government_pic_id',
+      'department',
+      'pic_name',
+      'ptj_no', 
+      'ptj_document'           
     ];
 
     fields.forEach((key: string) => {
@@ -124,7 +143,7 @@ export class GovAgencyComponent {
 
       if (Array.isArray(value)) {
         // Special handling for file arrays from nz-upload
-        if (key === 'client_government_ptj_file' ) {
+        if (key === 'ptj_document') {
           value.forEach((fileItem, i) => {
             const file = fileItem.originFileObj || fileItem;
             if (file instanceof File) {
@@ -141,6 +160,13 @@ export class GovAgencyComponent {
         formData.append(key, String(value));
       }
     });
+    if(this.agencyForm.value['terms_and_conditions'] == true) {
+      formData.append('terms_and_conditions','1')
+    }else{
+      formData.append('terms_and_conditions','0')
+    }
+    
+    console.log(formData);
     this.submitted.emit(formData);
     // this.modal.confirm({
     //   nzTitle: 'Adakah anda pasti?',
@@ -160,7 +186,7 @@ export class GovAgencyComponent {
     //   nzOnCancel: () => {},
     // });
   }
-   // Helper method to check if form field has error and is touched
+  // Helper method to check if form field has error and is touched
   isFieldInvalid(fieldName: string): boolean {
     const field = this.agencyForm.get(fieldName);
     return !!(field && field.invalid && field.touched);
@@ -172,9 +198,9 @@ export class GovAgencyComponent {
     if (field?.errors && field.touched) {
       if (field.errors['required']) {
         const fieldLabels: { [key: string]: string } = {
-          client_government_department_id :'Kementerian/Jabatan diperlukan',
-          client_government_ptj_no: 'Tidak. Kod PTJ diperlukan',
-          client_government_department_name: 'Nama Penuh Pegawai diperlukan',
+          client_government_department_id: 'Kementerian/Jabatan diperlukan',
+          ptj_no: 'Tidak. Kod PTJ diperlukan',
+          pic_name: 'Nama Penuh Pegawai diperlukan',
           client_agency_pic_id: 'Nama Penuh Pegawai',
           email: 'Emel diperlukan',
           phone_no: 'No. Telefon diperlukan',

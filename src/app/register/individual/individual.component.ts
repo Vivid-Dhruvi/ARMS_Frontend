@@ -50,13 +50,18 @@ export class IndividualComponent {
     private usersService: UsersApiService
   ) {
     this.agencyForm = this.fb.group({
-      user_type_id: [4, Validators.required],
+      type: ['user', Validators.required],
       email: [null, [Validators.required, Validators.email]],
       phone_no: [null, Validators.required],
-      client_individual_name: [null, Validators.required],
-      client_individual_ic_number: [null, Validators.required],
-      client_individual_ic_file: [[], Validators.required],
-      termsChecked: [false, Validators.requiredTrue] // Use requiredTrue for checkboxes
+      full_name: [null, Validators.required],
+      ic_no: [null,   [
+    Validators.required,
+    Validators.minLength(12),
+    Validators.maxLength(12),
+    Validators.pattern(/^[0-9]*$/) // only numbers
+  ] ],
+      identity_document: [[], Validators.required],
+      terms_and_conditions: [false, Validators.requiredTrue] // Use requiredTrue for checkboxes
     });
   }
 
@@ -84,10 +89,10 @@ export class IndividualComponent {
       nzCancelText: "Batalkan",
       nzWidth: 985,
       nzOnCancel: () => {
-        this.agencyForm.get('termsChecked')?.setValue(false);
+        this.agencyForm.get('terms_and_conditions')?.setValue(false);
       },
       nzOnOk: () => {
-        this.agencyForm.get('termsChecked')?.setValue(true);
+        this.agencyForm.get('terms_and_conditions')?.setValue(true);
       },
     });
   }
@@ -97,15 +102,15 @@ export class IndividualComponent {
     const formValue = { ...this.agencyForm.value };
 
     // Handle file upload - get the actual file from the first item
-    const icFileArray = this.agencyForm.get('client_individual_ic_file')?.value as NzUploadFile[];
+    const icFileArray = this.agencyForm.get('identity_document')?.value as NzUploadFile[];
     if (icFileArray && Array.isArray(icFileArray) && icFileArray.length > 0) {
       const firstFile = icFileArray[0];
       if (firstFile.originFileObj) {
         // If using FormData (for multipart/form-data)
-        formData.append('client_individual_ic_file', firstFile.originFileObj);
+        formData.append('identity_document', firstFile.originFileObj);
 
         // Remove file array from form value and add other fields to FormData
-        delete formValue.client_individual_ic_file;
+        delete formValue.identity_document;
         Object.keys(formValue).forEach(key => {
           if (formValue[key] !== null && formValue[key] !== undefined) {
             formData.append(key, formValue[key].toString());
@@ -115,11 +120,11 @@ export class IndividualComponent {
         return formData;
       } else {
         // If your API expects just the file object reference
-        formValue.client_individual_ic_file = firstFile;
+        formValue.identity_document = firstFile;
       }
     } else {
       // No file uploaded
-      formValue.client_individual_ic_file = null;
+      formValue.identity_document = null;
     }
 
     // Return regular object if not using FormData
@@ -127,7 +132,7 @@ export class IndividualComponent {
   }
 
   onSubmit(): void {
-    if (!this.agencyForm.get('termsChecked')?.value) {
+    if (!this.agencyForm.get('terms_and_conditions')?.value) {
       this.message.warning(
         'Sila baca dan setuju dengan Terma dan Syarat sebelum mendaftar.'
       );
@@ -142,7 +147,7 @@ export class IndividualComponent {
     }
 
     // Check if file is uploaded
-    const icFileArray = this.agencyForm.get('client_individual_ic_file')?.value as NzUploadFile[];
+    const icFileArray = this.agencyForm.get('identity_document')?.value as NzUploadFile[];
     if (!icFileArray || icFileArray.length === 0) {
       this.message.error('Sila muat naik salinan kad pengenalan.');
       return;
@@ -150,11 +155,12 @@ export class IndividualComponent {
      const formData = new FormData();
 
     const fields = [
-      'user_type_id',
+      'type',
       'email',
       'phone_no',
-      'client_individual_name',      
-      'client_individual_ic_number',
+      'full_name',      
+      'ic_no',
+      'identity_document'
     ];
 
     fields.forEach((key: string) => {
@@ -164,7 +170,7 @@ export class IndividualComponent {
 
       if (Array.isArray(value)) {
         // Special handling for file arrays from nz-upload
-        if (key === 'client_individual_ic_file' || key === 'formD') {
+        if (key === 'identity_document' || key === 'formD') {
           value.forEach((fileItem, i) => {
             const file = fileItem.originFileObj || fileItem;
             if (file instanceof File) {
@@ -194,6 +200,12 @@ export class IndividualComponent {
         'endDate',
         this.agencyForm.value['endDate']
       );
+    }
+
+    if(this.agencyForm.value['terms_and_conditions'] == true) {
+      formData.append('terms_and_conditions','1')
+    }else{
+      formData.append('terms_and_conditions','0')
     }
     this.submitted.emit(formData)
 
@@ -260,11 +272,11 @@ export class IndividualComponent {
     if (field?.errors && field.touched) {
       if (field.errors['required']) {
         const fieldLabels: { [key: string]: string } = {
-          'client_individual_name': 'Nama Penuh',
-          'client_individual_ic_number': 'No. Kad Pengenalan',
+          'full_name': 'Nama Penuh',
+          'ic_no': 'No. Kad Pengenalan',
           'email': 'Emel',
           'phone_no': 'No. Telefon',
-          'client_individual_ic_file': 'Salinan Kad Pengenalan'
+          'identity_document': 'Salinan Kad Pengenalan'
         };
         return `Sila isi ${fieldLabels[fieldName]}!`;
       }

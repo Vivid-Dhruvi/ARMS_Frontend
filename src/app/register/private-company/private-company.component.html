@@ -6,9 +6,9 @@
   <div class="form-grid">
   <nz-form-item>
       <nz-form-control>
-      <nz-radio-group formControlName="commissionType">
-        <label nz-radio nzValue="sdnbhd">Syarikat Sendirian berhad (SDN. BHD.)</label>
-        <label nz-radio nzValue="enterprise">Pemilikan Tunggal</label>
+      <nz-radio-group formControlName="company_type">
+        <label nz-radio nzValue="private limited">Syarikat Sendirian berhad (SDN. BHD.)</label>
+        <label nz-radio nzValue="sole ownership">Pemilikan Tunggal</label>
       </nz-radio-group>
       </nz-form-control>
   </nz-form-item>
@@ -17,21 +17,21 @@
   <h3>Maklumat Pendaftaran</h3>
   <div class="form-grid">
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Nama Syarikat!" [nzErrorTip]="getFieldError('client_private_company_name')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_private_company_name">Nama Syarikat</nz-form-label>
-        <input nz-input placeholder="Contoh : Mega Kreatif Sdn. Bhd." formControlName="client_private_company_name"/>
+      <nz-form-control nzErrorTip="Sila isi Nama Syarikat!" [nzErrorTip]="getFieldError('company_name')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="company_name">Nama Syarikat</nz-form-label>
+        <input nz-input placeholder="Contoh : Mega Kreatif Sdn. Bhd." formControlName="company_name"/>
       </nz-form-control>
     </nz-form-item>
-    <nz-form-item *ngIf="agencyForm.get('commissionType')?.value === 'sdnbhd'">
-      <nz-form-control nzErrorTip="Sila isi Kod SSM!" [nzErrorTip]="getFieldError('client_private_ssm_no')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_private_ssm_no">No. SSM</nz-form-label>
-        <input nz-input placeholder="Contoh : 202301045678" formControlName="client_private_ssm_no"/>
+    <nz-form-item *ngIf="agencyForm.get('company_type')?.value === 'private limited'">
+      <nz-form-control nzErrorTip="Sila isi Kod SSM!" [nzErrorTip]="getFieldError('ssm_no')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="ssm_no">No. SSM</nz-form-label>
+        <input nz-input placeholder="Contoh : 202301045678" formControlName="ssm_no"/>
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Nama Penuh Pegawai (PIC)!" [nzErrorTip]="getFieldError('client_private_pic_id')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_private_pic_id">Nama Penuh Pegawai (PIC)</nz-form-label>
-        <input nz-input placeholder="Contoh : Mohammad Amir Bin Mail" formControlName="client_private_pic_id"/>
+      <nz-form-control nzErrorTip="Sila isi Nama Penuh Pegawai (PIC)!" [nzErrorTip]="getFieldError('pic_name')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="pic_name">Nama Penuh Pegawai (PIC)</nz-form-label>
+        <input nz-input placeholder="Contoh : Mohammad Amir Bin Mail" formControlName="pic_name"/>
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
@@ -46,23 +46,23 @@
         <input nz-input placeholder="Contoh : 012xxxxxxx" formControlName="phone_no"/>
       </nz-form-control>
     </nz-form-item>
-    <nz-form-item *ngIf="agencyForm.get('commissionType')?.value === 'enterprise'">
-      <nz-form-control nzErrorTip="Sila isi Tarikh Tamat Perniagaan!" [nzErrorTip]="getFieldError('endDate')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="endDate">Tarikh Tamat Perniagaan</nz-form-label>
+    <nz-form-item *ngIf="agencyForm.get('company_type')?.value === 'sole ownership'">
+      <nz-form-control nzErrorTip="Sila isi Tarikh Tamat Perniagaan!" [nzErrorTip]="getFieldError('business_expiration_date')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="business_expiration_date">Tarikh Tamat Perniagaan</nz-form-label>
         <!-- <input nz-input placeholder="Contoh : 012xxxxxxx" formControlName="phone"/> -->
-        <nz-date-picker formControlName="endDate" nzFormat="dd/MM/yyyy" nzPlaceholder="Masukkan tarikh siaran" style="width: 100%;"></nz-date-picker>
+        <nz-date-picker formControlName="business_expiration_date" nzFormat="dd/MM/yyyy" nzPlaceholder="Masukkan tarikh siaran" style="width: 100%;"></nz-date-picker>
       </nz-form-control>
     </nz-form-item>
   </div>
   <h3>Dokumen Sokongan</h3>
   <div class="form-grid">
-    <nz-form-item *ngIf="agencyForm.get('commissionType')?.value === 'sdnbhd'">
+    <nz-form-item *ngIf="agencyForm.get('company_type')?.value === 'private limited'">
       <nz-form-control nzErrorTip="Sila muat naik Sijil Pendaftaran SSM!">
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_private_ssm_file">Sijil Pendaftaran SSM</nz-form-label>
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="ssm_document">Sijil Pendaftaran SSM</nz-form-label>
         <nz-upload
           [nzCustomRequest]="dummyRequest"
-          [nzFileList]="agencyForm.get('client_private_ssm_file')?.value"
-          (nzChange)="handleChange($event, 'client_private_ssm_file')"
+          [nzFileList]="agencyForm.get('ssm_document')?.value"
+          (nzChange)="handleChange($event, 'ssm_document')"
           [nzLimit]="1"
           [nzAccept]="['.pdf', '.docx', '.doc', '.jpg', '.jpeg', '.png']"
         >
@@ -73,7 +73,7 @@
         </nz-upload>
       </nz-form-control>
     </nz-form-item>
-    <nz-form-item *ngIf="agencyForm.get('commissionType')?.value === 'enterprise'">
+    <nz-form-item *ngIf="agencyForm.get('company_type')?.value === 'sole ownership'">
       <nz-form-control nzErrorTip="Sila muat naik Sijil Pendaftaran Perniagaan (Form D)!">
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="ssmDoc">Sijil Pendaftaran Perniagaan (Form D)</nz-form-label>
         <nz-upload
@@ -92,7 +92,7 @@
     </nz-form-item>
   </div>
   <div style="margin: 24px 0 0; display: flex; align-items: center; gap: 2px; justify-content:center;">
-    <label nz-checkbox formControlName="termsChecked" style="margin-bottom: 0;">
+    <label nz-checkbox formControlName="terms_and_conditions" style="margin-bottom: 0;">
       Saya telah membaca dan bersetuju dengan
     </label>
     <a href="#" (click)="showTerms(); $event.preventDefault()">Terma dan Syarat</a>

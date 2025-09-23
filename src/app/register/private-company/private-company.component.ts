@@ -57,25 +57,25 @@ export class PrivateCompanyComponent {
     private router: Router
   ) {
     this.agencyForm = this.fb.group({
-      user_type_id: [3, Validators.required],
-      commissionType: ['sdnbhd', Validators.required],
-      client_private_ssm_no: [null],
-      client_private_company_name: [null, Validators.required],
+      type: ['company', Validators.required],
+      company_type: ['private limited', Validators.required],
+      ssm_no: [null],
+      company_name: [null, Validators.required],
       email: [null, [Validators.required, Validators.email]],
       phone_no: [null, Validators.required],
-      client_private_ssm_file: [[]],
-      client_private_pic_id: [null, Validators.required],
+      ssm_document: [[]],
+      pic_name: [null, Validators.required],
       formD: [[]],
-      termsChecked: [false, Validators.requiredTrue],
-      endDate: [null]
+      terms_and_conditions: [false, Validators.requiredTrue],
+      business_expiration_date: [null]
     });
 
-     //  Watch commissionType and apply conditional validation
-    const ssmNoControl = this.agencyForm.get('client_private_ssm_no');
-    const commissionTypeControl = this.agencyForm.get('commissionType');
-    const endDateTypeControl = this.agencyForm.get('endDate');
+     //  Watch company_type and apply conditional validation
+    const ssmNoControl = this.agencyForm.get('ssm_no');
+    const commissionTypeControl = this.agencyForm.get('company_type');
+    const endDateTypeControl = this.agencyForm.get('business_expiration_date');
     const applyConditionalValidation = (value: string) => {
-      if (value === 'sdnbhd') {
+      if (value === 'private limited') {
         ssmNoControl?.setValidators([Validators.required]);
         endDateTypeControl?.clearAsyncValidators();
       } else {
@@ -112,16 +112,16 @@ export class PrivateCompanyComponent {
       nzCancelText: "Batalkan",
       nzWidth: 985,
       nzOnCancel: () => {
-        this.agencyForm.get('termsChecked')?.setValue(false);
+        this.agencyForm.get('terms_and_conditions')?.setValue(false);
       },
       nzOnOk: () => {
-        this.agencyForm.get('termsChecked')?.setValue(true);
+        this.agencyForm.get('terms_and_conditions')?.setValue(true);
       },
     });
   }
 
   onSubmit(): void {
-    if (!this.agencyForm.get('termsChecked')?.value) {
+    if (!this.agencyForm.get('terms_and_conditions')?.value) {
       this.message.warning(
         'Sila baca dan setuju dengan Terma dan Syarat sebelum mendaftar.'
       );
@@ -135,11 +135,13 @@ export class PrivateCompanyComponent {
      const formData = new FormData();
 
     const fields = [
-      'user_type_id',
+      'type',
       'email',
       'phone_no',
-      'client_private_company_name',      
-      'client_private_pic_id',
+      'company_name',
+      'ssm_document',
+      'pic_name',
+      'company_type',
     ];
 
     fields.forEach((key: string) => {
@@ -149,7 +151,7 @@ export class PrivateCompanyComponent {
 
       if (Array.isArray(value)) {
         // Special handling for file arrays from nz-upload
-        if (key === 'client_private_ssm_file' || key === 'formD') {
+        if (key === 'ssm_document' || key === 'formD') {
           value.forEach((fileItem, i) => {
             const file = fileItem.originFileObj || fileItem;
             if (file instanceof File) {
@@ -166,19 +168,24 @@ export class PrivateCompanyComponent {
         formData.append(key, String(value));
       }
     });
-     if (this.agencyForm.value['commissionType'] == 'sdnbhd') {
+     if (this.agencyForm.value['company_type'] == 'private limited') {
       formData.append(
-        'client_private_ssm_no',
-        this.agencyForm.value['client_private_ssm_no']
+        'ssm_no',
+        this.agencyForm.value['ssm_no']
       );
     }else{
-      if(this.agencyForm.value['client_private_ssm_no']){
-        formData.delete("client_private_ssm_no")
+      if(this.agencyForm.value['ssm_no']){
+        formData.delete("ssm_no")
       }
       formData.append(
-        'endDate',
-        this.agencyForm.value['endDate']
+        'business_expiration_date',
+        this.agencyForm.value['business_expiration_date']
       );
+    }
+     if(this.agencyForm.value['terms_and_conditions'] == true) {
+      formData.append('terms_and_conditions','1')
+    }else{
+      formData.append('terms_and_conditions','0')
     }
     this.submitted.emit(formData)
     // this.modal.confirm({
@@ -211,13 +218,13 @@ export class PrivateCompanyComponent {
     if (field?.errors && field.touched) {
       if (field.errors['required']) {
         const fieldLabels: { [key: string]: string } = {
-          client_private_company_name: 'Nama syarikat',
-          client_private_ssm_no: 'No. SSM Pengenalan',
-          client_private_pic_id: 'Nama Penuh Pegawai',
+          company_name: 'Nama syarikat',
+          ssm_no: 'No. SSM Pengenalan',
+          pic_name: 'Nama Penuh Pegawai',
           email: 'Emel',
           phone_no: 'No. Telefon',
-          endDate: 'Nombor Telefon',
-          client_private_ssm_file: 'Salinan Kad Pengenalan',
+          business_expiration_date: 'Nombor Telefon',
+          ssm_document: 'Salinan Kad Pengenalan',
         };
         return `Sila isi ${fieldLabels[fieldName]}!`;
       }

@@ -3,25 +3,40 @@
   <h3>Maklumat Pendaftaran</h3>
   <div class="form-grid">
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila pilih Kementerian / Jabatan!" [nzErrorTip]="getFieldError('client_government_department_id')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_government_department_id">Kementerian / Jabatan</nz-form-label>
-        <nz-select nzShowSearch nzAllowClear formControlName="client_government_department_id" nzPlaceHolder="Pilih Kementerian / Jabatan">
-          <nz-option nzValue="kk" nzLabel="Kementerian Komunikasi"></nz-option>
-          <nz-option nzValue="rtm" nzLabel="Radio Televisyen Malaysia"></nz-option>
-          <nz-option nzValue="rtm2" nzLabel="Radio Televisyen Malaysia"></nz-option>
-        </nz-select>
+    <nz-form-control
+  nzErrorTip="Sila pilih Kementerian / Jabatan!"
+  [nzErrorTip]="getFieldError('department')"
+  [nzValidateStatus]="isFieldInvalid('department') ? 'error' : ''"
+>
+  <nz-form-label nzRequired nzLabelAlign="left" nzFor="department">
+    Kementerian / Jabatan
+  </nz-form-label>
+
+  <nz-select
+    nzShowSearch
+    nzAllowClear
+    formControlName="department"
+    nzPlaceHolder="Pilih Kementerian / Jabatan"
+  >
+    <nz-option
+      *ngFor="let dept of departmentList"
+      [nzValue]="dept.id"
+      [nzLabel]="dept.name"
+    ></nz-option>
+  </nz-select>
+</nz-form-control>
+
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-control nzErrorTip="Sila isi Kod PTJ!" [nzErrorTip]="getFieldError('ptj_no')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="ptj_no">No. Kod PTJ</nz-form-label>
+        <input nz-input placeholder="Contoh : PTJ01234" formControlName="ptj_no"/>
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Kod PTJ!" [nzErrorTip]="getFieldError('client_government_ptj_no')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_government_ptj_no">No. Kod PTJ</nz-form-label>
-        <input nz-input placeholder="Contoh : PTJ01234" formControlName="client_government_ptj_no"/>
-      </nz-form-control>
-    </nz-form-item>
-    <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Nama Penuh Pegawai (PIC)!" [nzErrorTip]="getFieldError('client_government_department_name')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_government_department_name">Nama Penuh Pegawai (PIC)</nz-form-label>
-        <input nz-input placeholder="Contoh : Mohammad Amir Bin Mail" formControlName="client_government_department_name"/>
+      <nz-form-control nzErrorTip="Sila isi Nama Penuh Pegawai (PIC)!" [nzErrorTip]="getFieldError('pic_name')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="pic_name">Nama Penuh Pegawai (PIC)</nz-form-label>
+        <input nz-input placeholder="Contoh : Mohammad Amir Bin Mail" formControlName="pic_name"/>
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
@@ -37,18 +52,15 @@
       </nz-form-control>
     </nz-form-item>
   </div>
-  <h3>Dokumen Sokongan</h3>
-  <div class="form-grid">
-    <nz-form-item>
-      <nz-form-control nzErrorTip="Sila muat naik Data Induk PTJ!" [nzErrorTip]="getFieldError('client_government_ptj_file')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''" >
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_government_ptj_file">Data Induk PTJ</nz-form-label>
-        <nz-upload
-          [nzCustomRequest]="dummyRequest"
-          [nzFileList]="agencyForm.get('client_government_ptj_file')?.value"
-          (nzChange)="handleChange($event, 'client_government_ptj_file')"
-          [nzLimit]="1"
-          [nzAccept]="['.pdf', '.docx', '.doc', '.jpg', '.jpeg', '.png']"
-        >
+  <h3>Dokumen Sokongan</h3> 
+   <div class="form-grid">
+    <nz-form-item >
+      <nz-form-control nzErrorTip="Sila muat naik Sijil Pendaftaran SSM!">
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="ptj_document">Sijil Pendaftaran
+          PTJ</nz-form-label>
+        <nz-upload [nzCustomRequest]="dummyRequest" [nzFileList]="agencyForm.get('ptj_document')?.value"
+          (nzChange)="handleChange($event, 'ptj_document')" [nzLimit]="1"
+          [nzAccept]="['.pdf', '.docx', '.doc', '.jpg', '.jpeg', '.png']">
           <button nz-button type="button">
             <span nz-icon nzType="upload"></span>
             Muat Naik Fail
@@ -56,12 +68,13 @@
         </nz-upload>
       </nz-form-control>
     </nz-form-item>
+   
   </div>
   <div style="margin: 24px 0 0; display: flex; align-items: center; gap: 2px; justify-content:center;">
-    <label nz-checkbox formControlName="termsChecked" style="margin-bottom: 0;">
+    <label nz-checkbox formControlName="terms_and_conditions" style="margin-bottom: 0;">
       Saya telah membaca dan bersetuju dengan
     </label>
     <a href="#" (click)="showTerms(); $event.preventDefault()">Terma dan Syarat</a>
   </div>
-  <button nz-button nzType="primary" type="submit" [disabled]="agencyForm.invalid">Daftar</button>
+  <button nz-button nzType="primary" type="submit" [disabled]="agencyForm.invalid" >Daftar</button>
 </form>

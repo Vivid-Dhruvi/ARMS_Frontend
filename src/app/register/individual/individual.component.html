@@ -3,32 +3,32 @@
   <h3>Maklumat Pendaftaran</h3>
   <div class="form-grid">
     <nz-form-item>
-      <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_individual_name">
+      <nz-form-label nzRequired nzLabelAlign="left" nzFor="full_name">
         Nama Penuh
       </nz-form-label>
       <nz-form-control
-        [nzErrorTip]="getFieldError('client_individual_name')"
-        [nzValidateStatus]="isFieldInvalid('client_individual_name') ? 'error' : ''">
+        [nzErrorTip]="getFieldError('full_name')"
+        [nzValidateStatus]="isFieldInvalid('full_name') ? 'error' : ''">
         <input
           nz-input
-          id="client_individual_name"
+          id="full_name"
           placeholder="Contoh : Amir Bin Mail"
-          formControlName="client_individual_name"/>
+          formControlName="full_name"/>
       </nz-form-control>
     </nz-form-item>
 
     <nz-form-item>
-      <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_individual_ic_number">
+      <nz-form-label nzRequired nzLabelAlign="left" nzFor="ic_no">
         No. Kad Pengenalan (IC)
       </nz-form-label>
       <nz-form-control
-        [nzErrorTip]="getFieldError('client_individual_ic_number')"
-        [nzValidateStatus]="isFieldInvalid('client_individual_ic_number') ? 'error' : ''">
+        [nzErrorTip]="getFieldError('ic_no')"
+        [nzValidateStatus]="isFieldInvalid('ic_no') ? 'error' : ''">
         <input
           nz-input
-          id="client_individual_ic_number"
+          id="ic_no"
           placeholder="Contoh : 900101-14-5678"
-          formControlName="client_individual_ic_number"/>
+          formControlName="ic_no"/>
       </nz-form-control>
     </nz-form-item>
 
@@ -67,16 +67,16 @@
   <h3>Dokumen Sokongan</h3>
   <div class="form-grid">
     <nz-form-item>
-      <nz-form-label nzRequired nzLabelAlign="left" nzFor="client_individual_ic_file">
+      <nz-form-label nzRequired nzLabelAlign="left" nzFor="identity_document">
         Salinan Kad Pengenalan
       </nz-form-label>
       <nz-form-control
-        [nzErrorTip]="getFieldError('client_individual_ic_file')"
-        [nzValidateStatus]="isFieldInvalid('client_individual_ic_file') ? 'error' : ''">
+        [nzErrorTip]="getFieldError('identity_document')"
+        [nzValidateStatus]="isFieldInvalid('identity_document') ? 'error' : ''">
         <nz-upload
           [nzCustomRequest]="dummyRequest"
-          [nzFileList]="agencyForm.get('client_individual_ic_file')?.value"
-          (nzChange)="handleChange($event, 'client_individual_ic_file')"
+          [nzFileList]="agencyForm.get('identity_document')?.value"
+          (nzChange)="handleChange($event, 'identity_document')"
           [nzLimit]="1"
           [nzAccept]="'.pdf,.docx,.doc,.jpg,.jpeg,.png'"
           [nzSize]="5120"
@@ -96,9 +96,9 @@
   <div style="margin: 24px 0 0; display: flex; align-items: center; gap: 8px; justify-content: center;">
     <label
       nz-checkbox
-      formControlName="termsChecked"
+      formControlName="terms_and_conditions"
       style="margin-bottom: 0;"
-      [class.ant-checkbox-wrapper-checked]="agencyForm.get('termsChecked')?.value">
+      [class.ant-checkbox-wrapper-checked]="agencyForm.get('terms_and_conditions')?.value">
       Saya telah membaca dan bersetuju dengan
     </label>
     <a href="#" (click)="showTerms(); $event.preventDefault()" style="color: #1890ff;">

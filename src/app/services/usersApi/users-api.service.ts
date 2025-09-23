@@ -32,4 +32,8 @@ export class UsersApiService {
       })
     );
   }
+
+  departmentList():Observable<any>{
+    return this.http.get(`${this.apiUrl}/departments`)
+  }
 }
