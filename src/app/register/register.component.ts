@@ -44,6 +44,7 @@ import { RegisterFooterComponent } from "../components/register-footer/register-
   styleUrl: './register.component.scss',
 })
 export class RegisterComponent {
+  registerImage: string = 'assets/images/pendaftaran-akaun.png';
   radioValue = 'commissioning';
   submitted: boolean = false;
   constructor(private usersService: UsersApiService,private message: NzMessageService,private router: Router) {}
