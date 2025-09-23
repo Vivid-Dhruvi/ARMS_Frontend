@@ -17,6 +17,7 @@ import { IndividualComponent } from './individual/individual.component';
 import { CommissioningAgencyComponent } from './commissioning-agency/commissioning-agency.component';
 import { UsersApiService } from '../services/usersApi/users-api.service';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { RegisterFooterComponent } from "../components/register-footer/register-footer.component";
 
 @Component({
   selector: 'app-register',
@@ -37,7 +38,8 @@ import { NzMessageService } from 'ng-zorro-antd/message';
     CommissioningAgencyComponent,
     NzBreadCrumbModule,
     RouterModule,
-  ],
+    RegisterFooterComponent
+],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',
 })

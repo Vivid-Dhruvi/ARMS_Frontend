@@ -26,7 +26,7 @@ export class UsersApiService {
   }
 
   createUser(params?: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/user`, params).pipe(
+    return this.http.post<any>(`${this.apiUrl}/register`, params).pipe(
       tap((response) => {
         console.log('User created:', response);
       })
