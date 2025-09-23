@@ -218,7 +218,7 @@ export class RefundComponent {
  
    setPackageId(id: any, navigate: boolean = true) {
      this.packageId = id;
-     debugger;
+     
      console.log('setpackageId', this.packageId)
      if (navigate) {
        if (['1','8','9','10'].includes(this.userTypeId)){

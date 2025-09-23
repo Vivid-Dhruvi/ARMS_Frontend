@@ -122,7 +122,7 @@ isMailSent: boolean = false;
 
     this.authService.checkEmailRegistered(email).subscribe({
       next: (res: any) => {
-        debugger;
+        
         if(res?.success){
           this.message.success(res?.message);
           this.isMailSent = true;
@@ -173,7 +173,7 @@ isMailSent: boolean = false;
 
     this.authService.checkEmailRegistered(email).subscribe({
       next: (res) => {
-        debugger;
+        
         this.emailStatus = res.exists;
 
         if (emailControl) {
