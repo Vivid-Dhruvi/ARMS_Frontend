@@ -27,14 +27,11 @@ export class AuthenticationService {
 
   loginUser(params: { id: string; password: string }): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/login`, params).pipe(
-      tap((response) => {
-        console.log('Login response:', response, response.token);
-        if (response && response.token) {
-          console.log('Storing auth token in localStorage');
+      tap((response) => {        
+        if (response && response.token) {          
           localStorage.setItem('authToken', response.token);
 
-          if (response.user) {
-            console.log('User data:', response.user.status, response.user.role_id, response.user.user_type_id);
+          if (response.user) {            
             // if (response.user.status === 'active') {
 
               let userType = '';
@@ -47,11 +44,9 @@ export class AuthenticationService {
               else if (response.user.client_individual)
                 userType = 'client_individual';
               else if (response.user.user_staff)
-                userType = 'user_staff';
-
-              console.log('Determined user type:', userType);
+                userType = 'user_staff';              
               localStorage.setItem('user',JSON.stringify(response?.user ?? ''))
-              localStorage.setItem('user_type',JSON.stringify(response.user.type ?? ''))
+              localStorage.setItem('user_type',response.user.type ?? '')
               localStorage.setItem('userId',JSON.stringify(response.user.id ?? ''))
 
               // switch (userType) {

@@ -36,10 +36,10 @@ export class DashboardComponent implements OnInit {
     private notifications: NotificationService,
     private datePipe :DatePipe
   ) {
-
+    this.user_type = localStorage.getItem('user_type')
   }
   
-  user_type: any = '8';
+  user_type: any ;
   name = 'Encik Mohd Faizal';
   role = 'Pegawai Tadbir';
   notificationsList: any = [];
@@ -54,7 +54,21 @@ export class DashboardComponent implements OnInit {
     this.updateTableData();
   }
 
+
   usersList: any = [];
+  radioOptions = [
+  { label: 'Semua', value: 'semua', allowed: ['admin','government','company','user','agency','approver','rtm'] }, // show for all
+  { label: 'Pentauliahan', value: 'pentauliahan', allowed: ['admin','agency','approver'] },
+  { label: 'Bahan Iklan', value: 'bahan_iklan', allowed: ['admin','agency','approver'] },
+  { label: 'Pakej Iklan', value: 'pakej_iklan', allowed: ['admin','government','company','approver','rtm'] },
+  { label: 'Hasil Iklan', value: 'hasil_iklan', allowed: ['admin','agency','government','company','user','approver'] },
+  { label: 'Baki Deposit', value: 'baki_deposit', allowed: ['admin','approver'] },
+  { label: 'Pelarasan Kredit', value: 'pelarasan_kredit', allowed: ['agency','government','company','user','rtm'] },
+];
+
+get visibleRadioOptions() {    
+  return this.radioOptions.filter(opt => opt.allowed.includes(this.user_type));
+}
 
   // Define different header sets for each radio option
   private headerConfigs: { [key: string]: TableHeader[] } = {

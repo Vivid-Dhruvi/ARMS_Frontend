@@ -109,8 +109,7 @@ isMailSent: boolean = false;
     });
   }
 
-  submitForgotPassword(): void {
-    console.log('Forgot Password Submit');
+  submitForgotPassword(): void {    
     if (this.forgotPasswordForm.invalid) {
       this.forgotPasswordForm.markAllAsTouched(); // 👈 force errors to show
       this.forgotPasswordForm?.markAsDirty();
