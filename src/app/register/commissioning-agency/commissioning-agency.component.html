@@ -17,47 +17,33 @@
   <h3>Maklumat Pendaftaran</h3>
   <div class="form-grid">
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Nama Syarikat!"
-      [nzErrorTip]="getFieldError('company_name')"
-      [nzValidateStatus]="isFieldInvalid('') ? 'error' : ''"
-      >
+      <nz-form-control nzErrorTip="Sila isi Nama Syarikat!" [nzErrorTip]="getFieldError('company_name')" [nzValidateStatus]="isFieldInvalid('') ? 'error' : ''">
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="company_name">Nama
           Syarikat</nz-form-label>
         <input nz-input placeholder="Contoh : Mega Kreatif Sdn. Bhd." formControlName="company_name" />
       </nz-form-control>
     </nz-form-item>
     <nz-form-item *ngIf="agencyForm.get('company_type')?.value === 'private limited'">
-      <nz-form-control nzErrorTip="Sila isi Kod SSM!"
-      [nzErrorTip]="getFieldError('ssm_no')"
-      [nzValidateStatus]="isFieldInvalid('') ? 'error' : ''"
-      >
+      <nz-form-control nzErrorTip="Sila isi Kod SSM!" [nzErrorTip]="getFieldError('ssm_no')" [nzValidateStatus]="isFieldInvalid('') ? 'error' : ''">
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="ssm_no">No. SSM</nz-form-label>
         <input nz-input placeholder="Contoh : 202301045678" formControlName="ssm_no" />
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Nama Penuh Pegawai (PIC)!" 
-      [nzErrorTip]="getFieldError('pic_name')"
-      [nzValidateStatus]="isFieldInvalid('') ? 'error' : ''"
-      >
+      <nz-form-control nzErrorTip="Sila isi Nama Penuh Pegawai (PIC)!" [nzErrorTip]="getFieldError('pic_name')" [nzValidateStatus]="isFieldInvalid('') ? 'error' : ''">
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="pic_name">Nama Penuh Pegawai
           (PIC)</nz-form-label>
         <input nz-input placeholder="Contoh : Mohammad Amir Bin Mail" formControlName="pic_name" />
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Emel Rasmi!"
-       [nzErrorTip]="getFieldError('email')"
-      [nzValidateStatus]="isFieldInvalid('') ? 'error' : ''"
-      >
+      <nz-form-control nzErrorTip="Sila isi Emel Rasmi!" [nzErrorTip]="getFieldError('email')" [nzValidateStatus]="isFieldInvalid('') ? 'error' : ''">
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="email">Emel Rasmi</nz-form-label>
         <input nz-input placeholder="Contoh : amir@mail.com" formControlName="email" />
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
-      <nz-form-control nzErrorTip="Sila isi Nombor Telefon!"
-       [nzErrorTip]="getFieldError('phone_no')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''"
-      >
+      <nz-form-control nzErrorTip="Sila isi Nombor Telefon!" [nzErrorTip]="getFieldError('phone_no')"[nzValidateStatus]="isFieldInvalid('') ? 'error' : ''">
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="phone_no">Nombor Telefon</nz-form-label>
         <input nz-input placeholder="Contoh : 012xxxxxxx" formControlName="phone_no" />
       </nz-form-control>
@@ -75,8 +61,7 @@
   <div class="form-grid">
     <nz-form-item *ngIf="agencyForm.get('company_type')?.value === 'private limited'">
       <nz-form-control nzErrorTip="Sila muat naik Sijil Pendaftaran SSM!">
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="ssm_document">Sijil Pendaftaran
-          SSM</nz-form-label>
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="ssm_document">Sijil Pendaftaran SSM</nz-form-label>
         <nz-upload [nzCustomRequest]="dummyRequest" [nzFileList]="agencyForm.get('ssm_document')?.value"
           (nzChange)="handleChange($event, 'ssm_document')" [nzLimit]="1"
           [nzAccept]="['.pdf', '.docx', '.doc', '.jpg', '.jpeg', '.png']">
@@ -85,12 +70,17 @@
             Muat Naik Fail
           </button>
         </nz-upload>
+         <div class="custom-file">
+          <span class="file-chosen">Sila muat naik fail pdf/jpg (max 2 mb)</span>
+          <label for="file-upload" class="custom-file-label">Pilih Fail</label>
+          <input id="file-upload" type="file" />
+          <!-- <span class="file-chosen">{{fileName || 'Sila muat naik fail pdf/jpg (max 2 mb)'}}</span> -->
+        </div>
       </nz-form-control>
     </nz-form-item>
     <nz-form-item *ngIf="agencyForm.get('company_type')?.value === 'sole ownership'">
       <nz-form-control nzErrorTip="Sila muat naik Sijil Pendaftaran Perniagaan (Form D)!">
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="ssm_document">Sijil Pendaftaran Perniagaan (Form
-          D)</nz-form-label>
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="ssm_document">Sijil Pendaftaran Perniagaan (Form D)</nz-form-label>
         <nz-upload [nzCustomRequest]="dummyRequest" [nzFileList]="agencyForm.get('ssm_document')?.value"
           (nzChange)="handleChange($event, 'ssm_document')" [nzLimit]="1"
           [nzAccept]="['.pdf', '.docx', '.doc', '.jpg', '.jpeg', '.png']">
@@ -103,9 +93,7 @@
     </nz-form-item>
   </div>
   <div style="margin: 24px 0 0; display: flex; align-items: center; gap: 2px; justify-content:center;">
-    <label nz-checkbox formControlName="terms_and_conditions" style="margin-bottom: 0;">
-      Saya telah membaca dan bersetuju dengan
-    </label>
+    <label nz-checkbox formControlName="terms_and_conditions" style="margin-bottom: 0;">Saya telah membaca dan bersetuju dengan</label>
     <a href="#" (click)="showTerms(); $event.preventDefault()">Terma dan Syarat</a>
   </div>
   <button nz-button nzType="primary" type="submit" [disabled]="agencyForm.invalid">Daftar</button>
