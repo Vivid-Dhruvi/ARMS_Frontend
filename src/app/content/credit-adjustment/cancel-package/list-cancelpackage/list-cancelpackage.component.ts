@@ -5,7 +5,12 @@ import {
   TableProperties,
 } from '../../../../components/list-table/list-table.component';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
@@ -21,6 +26,7 @@ import { AdvertisingApiService } from '../../../../services/advertisingApi/adver
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { NzPopoverModule } from 'ng-zorro-antd/popover';
+
 @Component({
   selector: 'app-list-cancelpackage',
   standalone: true,
@@ -40,307 +46,382 @@ import { NzPopoverModule } from 'ng-zorro-antd/popover';
     NzRadioModule,
     NzSelectModule,
     NzDropDownModule,
-    NzPopoverModule
+    NzPopoverModule,
   ],
   templateUrl: './list-cancelpackage.component.html',
-  styleUrl: './list-cancelpackage.component.scss'
+  styleUrl: './list-cancelpackage.component.scss',
 })
 export class ListCancelpackageComponent {
- filterForm!: FormGroup;
-    clientsList = [
+  filterForm!: FormGroup;
+  clientsList = [
     { value: 'client1', label: 'Media Kreatif Sdn. Bhd' },
     { value: 'client2', label: 'Healthy Fit Sdn. Bhd' },
-    { value: 'client3', label: 'D’bakery' },
+    { value: 'client3', label: 'D\'bakery' },
     { value: 'client4', label: 'Mega Kreatif Sdn. Bhd' },
     { value: 'client5', label: 'Kementerian Komunikasi' },
   ];
 
-  
-   constructor(
-     private route: ActivatedRoute,
-     private fb: FormBuilder,
-     private router: Router,
-     private advertising: AdvertisingApiService,
-     private modal: NzModalService,
-     private image: NzImageService,
-     private activatedRoute: ActivatedRoute
-   ) {
-      this.filterForm = this.fb.group({
+  constructor(
+    private route: ActivatedRoute,
+    private fb: FormBuilder,
+    private router: Router,
+    private advertising: AdvertisingApiService,
+    private modal: NzModalService,
+    private image: NzImageService,
+    private activatedRoute: ActivatedRoute
+  ) {
+    this.filterForm = this.fb.group({
       mediaType: [null],
       clientNo: [null],
       clientName: [null],
     });
-    }
- 
-   roleId: any = localStorage.getItem('user_role'); // 1: Admin, 2: Client, 3: Staff
-   userTypeId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
- 
-   formData: any = {};
-   verificationForm!: FormGroup;
-   showSebabModal: boolean = false;
-   isFilterVisible: boolean = false;
- 
-   listGroup: { value: number | null, label: string }[] = [
-     {
-       value: null,
-       label: 'Semua'
-     },
-     {
-       value: 1,
-       label: 'Semak'
-     },
-     {
-       value: 2,
-       label: 'Kemaskini'
-     },
-     {
-       value: 3,
-       label: 'Kuiri'
-     },
-     {
-       value: 4,
-       label: 'Telah Bayar'
-     }
-   ];
- 
-   selectedGroup: number | null = null;
- 
-   packageId: any = '';
-   platformId: any = '';
-   usersList: any = [];
- 
-   tableHeaders: TableHeader[] = [
-     {
-       title: 'Bil.',
-       key: 'no',
-       sortable: false,
-       filterable: false,
-     },
-     {
-       title: 'No. Resit',
-       key: 'receiptNo',
-       sortable: false,
-       filterable: false,
-     },
-     {
-       title: 'No. Kontrak',
-       key: 'contractNo',
-       sortable: false,
-       filterable: false,
-     },
-     {
-       title: 'Nama Klien / Agensi',
-       key: 'clientName',
-       sortable: true,
-       filterable: true,
-     },
-     {
-       title: 'Jenis Media',
-       key: 'mediaTypeDesc',
-       sortable: false,
-       filterable: true,
-     },
-     {
-       title: 'Tarikh Resit',
-       key: 'receiptDate',
-       sortable: true,
-       filterable: false,
-     },
-     {
-       title: 'Status',
-       key: 'statusDesc',
-       sortable: false,
-       filterable: true,
-       chips: true,
-     },
-   ];
- 
-   listData: any = [];
- 
-   rowActions = [
-     {
-       label: 'Lihat',
-       icon: 'eye',
-       callback: (row: any) => this.setPackageId(row.id),
-     },
-   ];
- 
-   tableProperties: TableProperties = {
-     showPagination: true,
-     pageIndex: 1,
-     pageSize: 10,
-     bordered: true,
-     searchable: true,
-     chipsColor: {
-       statusDesc: { // Changed from 'status' to 'statusDesc' to match the key in your data
-         'Semak': '#285689',
-         'Kemaskini': '#F7BE13',
-         'Kuiri': '#FF8C00',
-         'Telah Bayar': '#1C6552',
-         'Semak Unit': '#285689', // Added additional status values
-         'Kemaskini Unit': '#F7BE13',
-         'Kuiri Unit': '#FF8C00',
-         'Telah Bayar Octak': '#1C6552',
-       },
-     },
-     chipsBackground: {
-       statusDesc: { // Changed from 'status' to 'statusDesc' to match the key in your data
-         'Semak': '#D6EFFF',
-         'Kemaskini': '#FFF7DE',
-         'Kuiri': '#FFE5C5',
-         'Telah Bayar': '#E1F8EE',
-         'Semak Unit': '#D6EFFF', // Added additional status values
-         'Kemaskini Unit': '#FFF7DE',
-         'Kuiri Unit': '#FFE5C5',
-         'Telah Bayar Octak': '#E1F8EE',
-       },
-     },
-     total: 0,
-   };
- 
-   filterData = {
-     keywords: '',
-     sortBy: 'statusDesc',
-     sortDir: 'asc',
-     pageSize: 10,
-     pageNumber: 1,
-     filters: {},
-   };
- 
-   total = this.listData.length;
-   loadingState = false;
-   defaultSort = undefined;
-   service = undefined;
- 
-   async ngOnInit() {
-     await this.getAdvertisingList();
- 
-     // Subscribe to paramMap to detect changes in packageId
-     this.route.paramMap.subscribe((params) => {
-       const packageId = params.get('packageId');
-       console.log('ngOnInit', params.get('packageId'))
-       if (packageId) {
-         this.setPackageId(packageId, false);
-       } else {
-         this.resetPackageId(false);
-       }
-     });
-     console.log('ngOnInit', this.packageId)
-   }
- 
-   setPackageId(id: any, navigate: boolean = true) {
-     this.packageId = id;
-     console.log('setpackageId', this.packageId)
-     if (navigate) {
-       if (['1','8','9','10'].includes(this.userTypeId)){
-         this.router.navigate(['/dashboard/advertisement_package/edit', id]);
-       } else if (['2','3','4','5','6','7'].includes(this.userTypeId)){
-         this.router.navigate(['/dashboard/advertisement_package/edit', id]);
-       } else if (['11'].includes(this.userTypeId)){
-         this.router.navigate(['/dashboard/advertisement_package/receipt', id]);
-       }
-     }
-   }
- 
-   resetPackageId(navigate: boolean = true) {
-     this.packageId = '';
-     this.platformId = '';
-     if (navigate) {
-       this.router.navigate(['/dashboard/advertisement_package/listing']);
-     }
-   }
- 
-   async getAdvertisingList() {
-     console.log('getAdvertisingList', this.filterData);
-     this.loadingState = true;
-     
-     // Use setTimeout to simulate API call
-     setTimeout(() => {
-       let adsData = this.advertising.getPackageListDummy();
- 
-       this.listData = adsData.content.map((data: any, index: number) => ({
-         no: index + 1,
-         id: data.id,
-         receiptNo: data.receiptNo || '-',
-         contractNo: data.contractNo || '-',
-         clientName: data.clientName || '-',
-         mediaType: data.mediaType || '-',
-         mediaTypeDesc: data.mediaTypeDesc || '-',
-         receiptDate: data.receiptDate || '-',
-         statusId: data.statusId || '-',
-         statusDesc: data.statusDesc || '-',
-       }));
- 
-       this.tableProperties.total = adsData.totalRecords;
-       this.loadingState = false;
-     }, 500);
-   }
- 
-   onGroupChange(value: number | null) {
-     this.filterData.filters = {
-       ...this.filterData.filters,
-       statusId: value !== null ? [value] : [] // Changed to statusId to match the filter
-     };
- 
-     this.getAdvertisingList();
-   }
- 
-   onTableQueryParamsChange(params: NzTableQueryParams) {
-     console.log('onTableQueryParamsChange', params);
- 
-     // Handle pagination
-     this.filterData.pageNumber = params.pageIndex;
-     this.filterData.pageSize = params.pageSize;
- 
-     // Handle sorting
-     const sort = params.sort.find((item) => item.value !== null);
-     if (sort) {
-       this.filterData.sortBy = sort.key;
-       this.filterData.sortDir = sort.value === 'ascend' ? 'asc' : 'desc';
-     }
- 
-     // Handle filters - merge instead of replacing
-     const filters: { [key: string]: any[] } = { ...this.filterData.filters };
- 
-     params.filter.forEach((item: any) => {
-       if (item.value && item.value.length > 0) {
-         filters[item.key] = item.value;
-       } else {
-         delete filters[item.key];
-       }
-     });
- 
-     this.filterData.filters = filters;
- 
-     this.getAdvertisingList();
-   }
- 
-   onTableSearchChange(keyword: string) {
-     this.filterData.keywords = keyword;
-     this.filterData.pageNumber = 1;
-     this.getAdvertisingList();
-   }
- 
-   goToCreatePackage() {
-     this.router.navigate(['/dashboard/credit_adjustment/new_cancellation']);
-   }
+  }
 
-     resetFilters() {
+  roleId: any = localStorage.getItem('user_role'); // 1: Admin, 2: Client, 3: Staff
+  userTypeId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
+
+  formData: any = {};
+  verificationForm!: FormGroup;
+  showSebabModal: boolean = false;
+  isFilterVisible: boolean = false;
+
+  listGroup: { value: number | null; label: string; translation: string }[] = [
+    {
+      value: null,
+      label: 'Semua',
+      translation: 'all',
+    },
+    {
+      value: 1,
+      label: 'Semak',
+      translation: 'check',
+    },
+    {
+      value: 2,
+      label: 'Kemaskini',
+      translation: 'update',
+    },
+    {
+      value: 3,
+      label: 'Kuiri',
+      translation: 'query',
+    },
+    {
+      value: 4,
+      label: 'Telah Bayar',
+      translation: 'paid'
+    },
+  ];
+
+  mediaTypes: { value: number; label: string }[] = [];
+  selectedGroup: any | null = null;
+
+  packageId: any = '';
+  platformId: any = '';
+  usersList: any = [];
+
+  tableHeaders: TableHeader[] = [
+    {
+      title: 'Bil.',
+      key: 'no',
+      sortable: false,
+      filterable: false,
+    },
+    {
+      title: 'No. Resit',
+      key: 'receiptNo',
+      sortable: false,
+      filterable: false,
+    },
+    {
+      title: 'No. Kontrak',
+      key: 'contractNo',
+      sortable: false,
+      filterable: false,
+    },
+    {
+      title: 'Nama Klien / Agensi',
+      key: 'clientName',
+      sortable: true,
+      filterable: true,
+    },
+    {
+      title: 'Jenis Media',
+      key: 'mediaTypeDesc',
+      sortable: false,
+      filterable: true,
+    },
+    {
+      title: 'Tarikh Resit',
+      key: 'receiptDate',
+      sortable: true,
+      filterable: false,
+    },
+    {
+      title: 'Status',
+      key: 'statusDesc',
+      sortable: false,
+      filterable: true,
+      chips: true,
+    },
+  ];
+
+  listData: any = [];
+
+  rowActions = [
+    {
+      label: 'Lihat',
+      icon: 'eye',
+      callback: (row: any) => this.setPackageId(row.id),
+    },
+  ];
+
+  tableProperties: TableProperties = {
+    showPagination: true,
+    pageIndex: 1,
+    pageSize: 10,
+    bordered: true,
+    searchable: true,
+    chipsColor: {
+      statusDesc: {
+        Semak: '#285689',
+        Kemaskini: '#F7BE13',
+        Kuiri: '#FF8C00',
+        'Telah Bayar': '#1C6552',
+        'Semak Unit': '#285689',
+        'Kemaskini Unit': '#F7BE13',
+        'Kuiri Unit': '#FF8C00',
+        'Telah Bayar Octak': '#1C6552',
+      },
+    },
+    chipsBackground: {
+      statusDesc: {
+        Semak: '#D6EFFF',
+        Kemaskini: '#FFF7DE',
+        Kuiri: '#FFE5C5',
+        'Telah Bayar': '#E1F8EE',
+        'Semak Unit': '#D6EFFF',
+        'Kemaskini Unit': '#FFF7DE',
+        'Kuiri Unit': '#FFE5C5',
+        'Telah Bayar Octak': '#E1F8EE',
+      },
+    },
+    total: 0,
+  };
+
+  filterData = {
+    keywords: '',
+    sortBy: 'statusDesc',
+    sortDir: 'asc',
+    pageSize: 10,
+    pageNumber: 1,
+    filters: {},
+  };
+
+  total = this.listData.length;
+  loadingState = false;
+  defaultSort = undefined;
+  service = undefined;
+
+  statusTranslation: { [key: string]: string } = {
+    All: 'Semua',
+    Review: 'Semak',
+    Update: 'Kemaskini',
+    Query: 'Kuiri',
+    Paid: 'Telah Bayar',
+  };
+
+  async ngOnInit() {
+   this.selectedGroup = this.listGroup[0].label;
+    await this.getMediaTypes();
+    await this.getAdvertisingList();
+    
+    this.route.paramMap.subscribe((params) => {
+      const packageId = params.get('packageId');
+      console.log('ngOnInit', params.get('packageId'));
+      if (packageId) {
+        this.setPackageId(packageId, false);
+      } else {
+        this.resetPackageId(false);
+      }
+    });
+  }
+
+  private buildApiParams(): any {
+    const values = this.filterForm.value;
+    const params: any = {
+      status: this.selectedGroup ?? 'all',
+      pageSize: this.filterData.pageSize,
+      pageNumber: this.filterData.pageNumber,
+    };
+
+    // Always include search keyword if it exists
+    if (this.filterData.keywords && this.filterData.keywords.trim() !== '') {
+      params.search = this.filterData.keywords.trim();
+    }
+
+    // Include filter values
+    if (values.mediaType) params.media_name = values.mediaType;
+    if (values.clientNo) params.client_no = values.clientNo;
+    if (values.clientName) params.client_name = values.clientName;
+
+    console.log('Built API Params:', params);
+    return params;
+  }
+
+  setPackageId(id: any, navigate: boolean = true) {
+    this.packageId = id;
+    console.log('setpackageId', this.packageId);
+    if (navigate) {
+      if (['1', '8', '9', '10'].includes(this.userTypeId)) {
+        this.router.navigate(['/dashboard/advertisement_package/edit', id]);
+      } else if (['2', '3', '4', '5', '6', '7'].includes(this.userTypeId)) {
+        this.router.navigate(['/dashboard/advertisement_package/edit', id]);
+      } else if (['11'].includes(this.userTypeId)) {
+        this.router.navigate(['/dashboard/advertisement_package/receipt', id]);
+      }
+    }
+  }
+
+  resetPackageId(navigate: boolean = true) {
+    this.packageId = '';
+    this.platformId = '';
+    if (navigate) {
+      this.router.navigate(['/dashboard/advertisement_package/listing']);
+    }
+  }
+
+  async getMediaTypes() {
+    this.advertising.getMediaTypes().subscribe({
+      next: (res: any) => {
+        if (res?.status && Array.isArray(res.data)) {
+          this.mediaTypes = res.data.map((item: any) => ({
+            value: item.id,
+            label: item.name,
+          }));
+        }
+      },
+      error: (err) => {
+        console.error('Error fetching media types:', err);
+      },
+    });
+  }
+
+  onGroupChange(value: any | null) {
+    this.selectedGroup = value;
+    this.filterData.pageNumber = 1;
+    this.filterForm.reset()
+    const params = this.buildApiParams();
+    this.getAdvertisingList(params);
+  }
+
+  onTableQueryParamsChange(params: NzTableQueryParams) {
+    console.log('onTableQueryParamsChange', params);
+
+    // Handle pagination
+    this.filterData.pageNumber = params.pageIndex;
+    this.filterData.pageSize = params.pageSize;
+
+    // Handle sorting
+    const sort = params.sort.find((item) => item.value !== null);
+    if (sort) {
+      this.filterData.sortBy = sort.key;
+      this.filterData.sortDir = sort.value === 'ascend' ? 'asc' : 'desc';
+    }
+
+    const apiParams = this.buildApiParams();
+    apiParams.pageNumber = this.filterData.pageNumber;
+    apiParams.pageSize = this.filterData.pageSize;
+    
+    if (sort) {
+      apiParams.sortBy = this.filterData.sortBy;
+      apiParams.sortDir = this.filterData.sortDir;
+    }
+
+    this.getAdvertisingList(apiParams);
+  }
+
+  onTableSearchChange(keyword: string) {
+    this.filterData.keywords = keyword;
+    this.filterData.pageNumber = 1;
+    
+    const params = this.buildApiParams();
+    this.getAdvertisingList(params);
+  }
+
+  goToCreatePackage() {
+    this.router.navigate(['/dashboard/credit_adjustment/new_cancellation']);
+  }
+
+  resetFilters() {
     this.filterForm.reset();
+    //this.selectedGroup = null;
+    this.selectedGroup = this.listGroup[0].label;
+    this.filterData.pageNumber = 1;
+    
+    // Keep current search but reset filters
+    const params = this.buildApiParams();
+    this.getAdvertisingList(params);
+    
+    this.closeFilterDropdown();
+  }
+
+  resetAll() {
+    this.filterForm.reset();
+    this.selectedGroup = null;
+    this.filterData.keywords = '';
+    this.filterData.pageNumber = 1;
+    
+    const params = this.buildApiParams();
+    this.getAdvertisingList(params);
+    
+    this.closeFilterDropdown();
   }
 
   applyFilters() {
-    const values = this.filterForm.value;
-    console.log('Applied Filters:', values);
+    this.filterData.pageNumber = 1;
+    const params = this.buildApiParams();
+    console.log('Applying Filters with Search:', params);
+    this.getAdvertisingList(params);
+  }
 
-    this.filterData.filters = {
-      ...this.filterData.filters,
-      mediaType: values.mediaType ? [values.mediaType] : [],
-      clientNo: values.clientNo ? [values.clientNo] : [],
-      clientName: values.clientName ? [values.clientName] : [],
-    };
+  async getAdvertisingList(params?: any) {
+    this.loadingState = true;
 
-    this.getAdvertisingList();
+    // Use provided params or build new ones
+    const apiParams = params || this.buildApiParams();
+
+    this.advertising.getListAdvertisingPackages(apiParams).subscribe({
+      next: (res: any) => {
+        const adsData = res;
+        
+        if (adsData?.data) {
+          this.listData = adsData.data.map((data: any, index: number) => ({
+            no: index + 1 + (apiParams.pageNumber - 1) * apiParams.pageSize,
+            id: data.id,
+            receiptNo: data.receipt_no || '-',
+            contractNo: data.contract_no || '-',
+            clientName: data.client_name || '-',
+            mediaType: data.media_name || '-',
+            mediaTypeDesc: data.media_name || '-',
+            receiptDate: data.receipt_date || '-',
+            statusId: this.statusTranslation[data?.status] || data?.status || '-',
+            statusDesc: this.statusTranslation[data?.status] || data?.status || '-',
+          }));
+          this.tableProperties.total = adsData.totalRecords || 0;
+        } else {
+          this.listData = [];
+          this.tableProperties.total = 0;
+        }
+        this.loadingState = false;
+      },
+      error: (err) => {
+        console.error('Error fetching data:', err);
+        this.loadingState = false;
+        this.listData = [];
+        this.tableProperties.total = 0;
+      },
+    });
   }
 
   toggleFilterDropdown() {
@@ -352,9 +433,14 @@ export class ListCancelpackageComponent {
   }
 
   onStatusClick(row: any) {
-  if (row?.statusDesc?.toUpperCase() === 'SEMAK') {
-  // if (row?.statusDesc?.toUpperCase() === 'SEMAK' && this.userTypeId === 2) {
-  this.router.navigate(['/dashboard/credit_adjustment/new_cancellation']);
+    if (row?.statusDesc?.toUpperCase() === 'SEMAK') {
+      this.router.navigate(['/dashboard/credit_adjustment/new_cancellation']);
+    }
   }
-}
+
+  // Helper method to refresh data with current parameters
+  refreshData() {
+    const params = this.buildApiParams();
+    this.getAdvertisingList(params);
+  }
 }

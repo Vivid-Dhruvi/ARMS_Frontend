@@ -9,7 +9,7 @@
   </div>
 
   <nz-radio-group *ngIf="listGroup" [(ngModel)]="selectedGroup" (ngModelChange)="onGroupChange($event)" nzSize="large" nzButtonStyle="solid">
-    <label nz-radio-button *ngFor="let status of listGroup" [nzValue]="status.value">{{ status.label }}</label>
+    <label nz-radio-button *ngFor="let status of listGroup" [nzValue]="status.label">{{ status.label }}</label>
   </nz-radio-group>
   
 <!-- Trigger button with popover -->
@@ -42,12 +42,17 @@
           <!-- Jenis Media -->
           <div style="flex:1;">
             <label>Jenis Media</label>
-            <nz-select formControlName="mediaType" nzPlaceHolder="Sila pilih jenis media" style="width: 100%;">
-              <nz-option nzValue="TV" nzLabel="TV"></nz-option>
-              <nz-option nzValue="Radio" nzLabel="Radio"></nz-option>
-              <nz-option nzValue="Billboard" nzLabel="Billboard"></nz-option>
-              <nz-option nzValue="Media Digital" nzLabel="Media Digital"></nz-option>
-            </nz-select>
+            <nz-select 
+  formControlName="mediaType" 
+  nzPlaceHolder="Sila pilih jenis media" 
+  style="width: 100%;">
+  <nz-option 
+    *ngFor="let type of mediaTypes" 
+    [nzValue]="type.label" 
+    [nzLabel]="type.label">
+  </nz-option>
+</nz-select>
+
           </div>
 
           <!-- No. Klien -->

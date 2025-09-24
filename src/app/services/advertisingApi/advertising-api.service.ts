@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
@@ -16,12 +16,40 @@ interface filterData {
   providedIn: 'root',
 })
 export class AdvertisingApiService {
-  private apiUrl = `${environment.apiUrl}/advertising`;
+  // private apiUrl = `${environment.apiUrl}/advertising`;
+  private apiUrl = `${environment.apiUrl}`;
 
   constructor(private http: HttpClient) {}
 
   getAdvertising(params?: filterData): Observable<any> {
     return this.http.post<any>(this.apiUrl, params);
+  }
+
+  getListAdvertisingPackages(params?: any): Observable<any> {
+    let httpParams = new HttpParams();
+
+    if (params) {
+      Object.keys(params).forEach((key) => {
+        const value = (params as any)[key];
+
+        if (value !== null && value !== undefined) {
+          // handle nested object (filters)
+          if (typeof value === 'object' && !Array.isArray(value)) {
+            Object.keys(value).forEach((subKey) => {
+              httpParams = httpParams.set(`${key}[${subKey}]`, value[subKey]);
+            });
+          } else {
+            httpParams = httpParams.set(key, value);
+          }
+        }
+      });
+    }
+
+    return this.http.get<any>(`${this.apiUrl}/credit-adjustment/fetch/ad-packages`, { params: httpParams });
+  }
+
+  getMediaTypes(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/creditadjustment/media/fetch`);
   }
 
   getAdvertisingDummy() {
