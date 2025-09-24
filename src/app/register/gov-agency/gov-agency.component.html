@@ -54,21 +54,37 @@
   </div>
   <h3>Dokumen Sokongan</h3> 
    <div class="form-grid">
-    <nz-form-item >
+     <nz-form-item  class="upload-form-item">
       <nz-form-control nzErrorTip="Sila muat naik Sijil Pendaftaran SSM!">
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="ptj_document">Sijil Pendaftaran
-          PTJ</nz-form-label>
-        <nz-upload [nzCustomRequest]="dummyRequest" [nzFileList]="agencyForm.get('ptj_document')?.value"
-          (nzChange)="handleChange($event, 'ptj_document')" [nzLimit]="1"
-          [nzAccept]="['.pdf', '.docx', '.doc', '.jpg', '.jpeg', '.png']">
-          <button nz-button type="button">
-            <span nz-icon nzType="upload"></span>
-            Muat Naik Fail
-          </button>
-        </nz-upload>
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="ptj_document" class="upload-label">
+          Sijil Pendaftaran PTJ
+          <span class="required-asterisk">*</span>
+        </nz-form-label>
+
+        <div class="upload-container">
+          <nz-upload [nzCustomRequest]="dummyRequest" [nzFileList]="agencyForm.get('ptj_document')?.value"
+            (nzChange)="handleChange($event, 'ptj_document')"  [nzShowUploadList]="false"
+            [nzAccept]="['.pdf', '.jpg', '.jpeg']" class="custom-upload" >
+
+            <div class="upload-area" [class.has-file]="agencyForm.get('ptj_document')?.value?.length > 0">
+              <div class="upload-content">
+                <div class="upload-text">
+                   <span class="upload-hint">
+                    <ng-container *ngIf="agencyForm.get('ptj_document')?.value?.length > 0; else hint">
+                      {{ agencyForm.get('ptj_document')?.value[0]?.name }}
+                    </ng-container>
+                    <ng-template #hint>
+                      Sila muat naik fail pdf/jpg (max 2 mb)
+                    </ng-template>
+                  </span>
+                </div>
+                <button nz-button type="button" nzType="primary" class="upload-button">Pilih Fail</button>
+              </div>
+            </div>
+          </nz-upload>
+        </div>
       </nz-form-control>
-    </nz-form-item>
-   
+    </nz-form-item>   
   </div>
   <div style="margin: 24px 0 0; display: flex; align-items: center; gap: 2px; justify-content:center;">
     <label nz-checkbox formControlName="terms_and_conditions" style="margin-bottom: 0;">

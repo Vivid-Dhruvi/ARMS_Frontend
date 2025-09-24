@@ -71,7 +71,7 @@ export class VerificationFormComponent {
     private message: NzMessageService
   ) { }
 
-  @Input() roleId: any = localStorage.getItem('user_role'); // 1: Admin, 2: Client, 3: Staff
+  @Input() roleId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
   @Input() formData: any;
   @Input() verificationForm!: FormGroup;
   @Input() showSebabModal: boolean = false;

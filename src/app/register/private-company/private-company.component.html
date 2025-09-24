@@ -55,39 +55,36 @@
     </nz-form-item>
   </div>
   <h3>Dokumen Sokongan</h3>
-  <div class="form-grid">
-    <nz-form-item *ngIf="agencyForm.get('company_type')?.value === 'private limited'">
+  <div class="form-grid">    
+     <nz-form-item  class="upload-form-item">
       <nz-form-control nzErrorTip="Sila muat naik Sijil Pendaftaran SSM!">
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="ssm_document">Sijil Pendaftaran SSM</nz-form-label>
-        <nz-upload
-          [nzCustomRequest]="dummyRequest"
-          [nzFileList]="agencyForm.get('ssm_document')?.value"
-          (nzChange)="handleChange($event, 'ssm_document')"
-          [nzLimit]="1"
-          [nzAccept]="['.pdf', '.docx', '.doc', '.jpg', '.jpeg', '.png']"
-        >
-          <button nz-button type="button">
-            <span nz-icon nzType="upload"></span>
-            Muat Naik Fail
-          </button>
-        </nz-upload>
-      </nz-form-control>
-    </nz-form-item>
-    <nz-form-item *ngIf="agencyForm.get('company_type')?.value === 'sole ownership'">
-      <nz-form-control nzErrorTip="Sila muat naik Sijil Pendaftaran Perniagaan (Form D)!">
-        <nz-form-label nzRequired nzLabelAlign="left" nzFor="ssmDoc">Sijil Pendaftaran Perniagaan (Form D)</nz-form-label>
-        <nz-upload
-          [nzCustomRequest]="dummyRequest"
-          [nzFileList]="agencyForm.get('ssmDoc')?.value"
-          (nzChange)="handleChange($event, 'ssmDoc')"
-          [nzLimit]="1"
-          [nzAccept]="['.pdf', '.docx', '.doc', '.jpg', '.jpeg', '.png']"
-        >
-          <button nz-button type="button">
-            <span nz-icon nzType="upload"></span>
-            Muat Naik Fail
-          </button>
-        </nz-upload>
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="ssm_document" class="upload-label">
+          {{agencyForm.get('company_type')?.value === 'private limited' ? 'Sijil Pendaftaran SSM' : 'Sijil Pendaftaran Perniagaan (Form D)'}}
+          <span class="required-asterisk">*</span>
+        </nz-form-label>
+
+        <div class="upload-container">
+          <nz-upload [nzCustomRequest]="dummyRequest" [nzFileList]="agencyForm.get('ssm_document')?.value"
+            (nzChange)="handleChange($event, 'ssm_document')"  [nzShowUploadList]="false"
+            [nzAccept]="['.pdf', '.docx', '.doc', '.jpg', '.jpeg', '.png']" class="custom-upload" >
+
+            <div class="upload-area" [class.has-file]="agencyForm.get('ssm_document')?.value?.length > 0">
+              <div class="upload-content">
+                <div class="upload-text">
+                   <span class="upload-hint">
+                    <ng-container *ngIf="agencyForm.get('ssm_document')?.value?.length > 0; else hint">
+                      {{ agencyForm.get('ssm_document')?.value[0]?.name }}
+                    </ng-container>
+                    <ng-template #hint>
+                      Sila muat naik fail pdf/jpg (max 2 mb)
+                    </ng-template>
+                  </span>
+                </div>
+                <button nz-button type="button" nzType="primary" class="upload-button">Pilih Fail</button>
+              </div>
+            </div>
+          </nz-upload>
+        </div>
       </nz-form-control>
     </nz-form-item>
   </div>

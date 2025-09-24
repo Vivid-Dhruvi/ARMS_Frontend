@@ -65,32 +65,38 @@
   </div>
 
   <h3>Dokumen Sokongan</h3>
-  <div class="form-grid">
-    <nz-form-item>
-      <nz-form-label nzRequired nzLabelAlign="left" nzFor="identity_document">
-        Salinan Kad Pengenalan
-      </nz-form-label>
-      <nz-form-control
-        [nzErrorTip]="getFieldError('identity_document')"
-        [nzValidateStatus]="isFieldInvalid('identity_document') ? 'error' : ''">
-        <nz-upload
-          [nzCustomRequest]="dummyRequest"
-          [nzFileList]="agencyForm.get('identity_document')?.value"
-          (nzChange)="handleChange($event, 'identity_document')"
-          [nzLimit]="1"
-          [nzAccept]="'.pdf,.docx,.doc,.jpg,.jpeg,.png'"
-          [nzSize]="5120"
-          nzListType="text">
-          <button nz-button type="button">
-            <span nz-icon nzType="upload"></span>
-            Muat Naik Fail
-          </button>
-        </nz-upload>
-        <div style="margin-top: 8px; color: #8c8c8c; font-size: 12px;">
-          Format yang diterima: PDF, DOC, DOCX, JPG, JPEG, PNG (Maksimum 5MB)
+  <div class="form-grid">  
+    <nz-form-item  class="upload-form-item">
+      <nz-form-control nzErrorTip="Sila muat naik Sijil Pendaftaran SSM!">
+        <nz-form-label nzRequired nzLabelAlign="left" nzFor="identity_document" class="upload-label">
+          Salinan Kad Pengenalan
+          <span class="required-asterisk">*</span>
+        </nz-form-label>
+
+        <div class="upload-container">
+          <nz-upload [nzCustomRequest]="dummyRequest" [nzFileList]="agencyForm.get('identity_document')?.value"
+            (nzChange)="handleChange($event, 'identity_document')"  [nzShowUploadList]="false"
+            [nzAccept]="['.pdf', '.jpg', '.jpeg']" class="custom-upload" >
+
+            <div class="upload-area" [class.has-file]="agencyForm.get('identity_document')?.value?.length > 0">
+              <div class="upload-content">
+                <div class="upload-text">
+                   <span class="upload-hint">
+                    <ng-container *ngIf="agencyForm.get('identity_document')?.value?.length > 0; else hint">
+                      {{ agencyForm.get('identity_document')?.value[0]?.name }}
+                    </ng-container>
+                    <ng-template #hint>
+                      Sila muat naik fail pdf/jpg (max 2 mb)
+                    </ng-template>
+                  </span>
+                </div>
+                <button nz-button type="button" nzType="primary" class="upload-button">Pilih Fail</button>
+              </div>
+            </div>
+          </nz-upload>
         </div>
       </nz-form-control>
-    </nz-form-item>
+    </nz-form-item>   
   </div>
 
   <div style="margin: 24px 0 0; display: flex; align-items: center; gap: 8px; justify-content: center;">

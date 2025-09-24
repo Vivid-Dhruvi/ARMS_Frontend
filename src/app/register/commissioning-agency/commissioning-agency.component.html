@@ -69,14 +69,14 @@
     <nz-form-item  class="upload-form-item">
       <nz-form-control nzErrorTip="Sila muat naik Sijil Pendaftaran SSM!">
         <nz-form-label nzRequired nzLabelAlign="left" nzFor="ssm_document" class="upload-label">
-          {{agencyForm.get('company_type')?.value === 'private limited' ? 'Sijil Pendaftaran SSM' : 'Sila muat naik Sijil Pendaftaran Perniagaan (Form D)!'}}
+          {{agencyForm.get('company_type')?.value === 'private limited' ? 'Sijil Pendaftaran SSM' : 'Sijil Pendaftaran Perniagaan (Form D)'}}
           <span class="required-asterisk">*</span>
         </nz-form-label>
 
         <div class="upload-container">
           <nz-upload [nzCustomRequest]="dummyRequest" [nzFileList]="agencyForm.get('ssm_document')?.value"
-            (nzChange)="handleChange($event, 'ssm_document')" [nzLimit]="1" [nzShowUploadList]="false"
-            [nzAccept]="['.pdf', '.docx', '.doc', '.jpg', '.jpeg', '.png']" class="custom-upload">
+            (nzChange)="handleChange($event, 'ssm_document')"  [nzShowUploadList]="false"
+            [nzAccept]="['.pdf', '.docx', '.doc', '.jpg', '.jpeg', '.png']" class="custom-upload" >
 
             <div class="upload-area" [class.has-file]="agencyForm.get('ssm_document')?.value?.length > 0">
               <div class="upload-content">

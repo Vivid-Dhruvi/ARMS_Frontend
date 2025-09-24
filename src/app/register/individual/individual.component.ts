@@ -20,6 +20,7 @@ import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { TermsAndConditionsComponent } from '../terms-and-conditions/terms-and-conditions.component';
 import { NzUploadXHRArgs } from 'ng-zorro-antd/upload';
 import { Subscription, of } from 'rxjs';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-individual',
@@ -33,6 +34,7 @@ import { Subscription, of } from 'rxjs';
     NzUploadModule,
     NzIconModule,
     NzCheckboxModule,
+    CommonModule
   ],
   providers: [NzModalService, NzMessageService],
   templateUrl: './individual.component.html',
