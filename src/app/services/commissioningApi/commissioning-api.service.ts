@@ -133,4 +133,8 @@ export class CommissioningApiService {
       observer.complete();
     });
   }
+  // store commisionings
+  storeCommission(formData : any){
+    return this.http.post<any>(`${environment.apiUrl}/store`,formData);
+  }
 }

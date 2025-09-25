@@ -46,17 +46,14 @@ export class NewComponent {
   constructor(
     private route: ActivatedRoute,
     private fb: FormBuilder,
-    private router: Router,
-    private users: UsersApiService,
-    private modal: NzModalService,
-    private image: NzImageService,
-    private activatedRoute: ActivatedRoute,
+    private router: Router,    
+    private modal: NzModalService,    
     private commissioning: CommissioningApiService,
   ) {
   }
 
 
-  roleId = localStorage.getItem('user_role') // 1: Admin, 2: Client, 3: Staff
+  roleId = localStorage.getItem('user_type') // 1: Admin, 2: Client, 3: Staff
   formData: any = {};
   verificationForm!: FormGroup;
   showSebabModal: boolean = false;
@@ -84,7 +81,7 @@ export class NewComponent {
     console.log('ngOnInit NewComponent', this.roleId, this.userId);
     this.getCommissioningData();
 
-    if (this.roleId == '2') {
+    if (this.roleId == 'agency') {
       if (this.termsOpen) {
         console.log('Open Terms and Conditions Modal');
         this.modal.create({

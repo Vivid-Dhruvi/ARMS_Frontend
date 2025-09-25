@@ -6,7 +6,13 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
@@ -25,12 +31,22 @@ import {
   StepsProperties,
 } from '../../../components/steps/steps.component';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
-import { NzDescriptionsItemComponent, NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
-import { NzUploadChangeParam, NzUploadModule } from 'ng-zorro-antd/upload';
+import {
+  NzDescriptionsItemComponent,
+  NzDescriptionsModule,
+} from 'ng-zorro-antd/descriptions';
+import {
+  NzUploadChangeParam,
+  NzUploadFile,
+  NzUploadModule,
+} from 'ng-zorro-antd/upload';
 import { NzRadioComponent, NzRadioModule } from 'ng-zorro-antd/radio';
-import { NzOptionComponent, NzSelectComponent, NzSelectModule } from 'ng-zorro-antd/select';
+import {
+  NzOptionComponent,
+  NzSelectComponent,
+  NzSelectModule,
+} from 'ng-zorro-antd/select';
 import { NzMessageService } from 'ng-zorro-antd/message';
-
 
 @Component({
   selector: 'commissioning-verification-form',
@@ -54,6 +70,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
     NzUploadModule,
     NzRadioModule,
     NzSelectModule,
+    FormsModule,
   ],
   templateUrl: './verification-form.component.html',
   styleUrl: './verification-form.component.scss',
@@ -69,7 +86,7 @@ export class VerificationFormComponent {
     private activatedRoute: ActivatedRoute,
     private downloadReport: DownloadReportService,
     private message: NzMessageService
-  ) { }
+  ) {}
 
   @Input() roleId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
   @Input() formData: any;
@@ -82,12 +99,12 @@ export class VerificationFormComponent {
   @Output() sebabCancel = new EventEmitter<void>();
   @Output() sebabSubmit = new EventEmitter<void>();
 
-  user_type_id: any = localStorage.getItem('user_type')
+  user_type_id: any = localStorage.getItem('user_type');
 
   confirmationType = [
     { value: '1', label: 'Maklumat Data' },
     { value: '2', label: 'Dokumen Sokongan' },
-    { value: '3', label: 'Maklumat Data dan Dokumen Sokongan' }
+    { value: '3', label: 'Maklumat Data dan Dokumen Sokongan' },
   ];
 
   step: number = 1;
@@ -125,88 +142,89 @@ export class VerificationFormComponent {
 
   ngOnInit(): void {
     this.verificationForm = this.fb.group({
-      companyProfile: this.fb.group({
+      information: this.fb.group({
         user_type_id: [null],
-        companyName: [null],
+        companyName: [{ value: null, disabled: true }],
         ssmNo: [null],
         picName: [null],
         email: [null],
         phoneNumber: [null],
         businessEndDate: [null],
-        registrationNo: [null],
-        mofStartDate: [],
-        mofEndDate: [],
-        companyEstablishedDate: [null],
+        registration_no: [null],
+        mof_start_date: [],
+        mof_end_date: [],
+        company_established_date: [null],
+        cp_registration_no: [null],
+        authorized_capital: [null],
+        issued_capital: [null],
+        office_address: [null],
+        status: [null],
       }),
-      director: this.fb.array([
-        this.createDirectorGroup(),
-      ]),
-      managingDirector: this.fb.array([
-        this.createManagingDirectorGroup(),
-      ]),
-      secretary: this.fb.array([
-        this.createSecretaryGroup(),
-      ]),
-      shareholder: this.fb.array([
-        this.createShareholder(),
-      ]),
-      clientBudget: this.fb.array([
-        this.createClient(),
-      ]),
+      directors: this.fb.array([this.createDirectorGroup()]),
+      managing_directors: this.fb.array([this.createManagingDirectorGroup()]),
+      secretaries: this.fb.array([this.createSecretaryGroup()]),
+      shareholders: this.fb.array([this.createShareholder()]),
+      clients: this.fb.array([this.createClient()]),
       personnel: this.fb.group({
         management: this.fb.group({
           citizen: [null],
           foreigner: [null],
           bumiputera: [null],
           nonBumiputera: [null],
+          status: [null],
         }),
         executive: this.fb.group({
           citizen: [null],
           foreigner: [null],
           bumiputera: [null],
           nonBumiputera: [null],
+          status: [null],
         }),
-        jrExecutive: this.fb.group({
+        jr_executive: this.fb.group({
           citizen: [null],
           foreigner: [null],
           bumiputera: [null],
           nonBumiputera: [null],
+          status: [null],
         }),
         clerical: this.fb.group({
           citizen: [null],
           foreigner: [null],
+          bumiputera: [null],
+          nonBumiputera: [null],
+          status: [null],
         }),
-        lowStaff: this.fb.group({
+        low_staff: this.fb.group({
           citizen: [null],
           foreigner: [null],
+          bumiputera: [null],
+          nonBumiputera: [null],
+          status: [null],
         }),
       }),
       documents: this.fb.group({
-        ssm: [null],
-        registeredAccountCert: [null],
-        businessAddressInfo: [null],
-        directorInfo: [null],
-        shareholderInfo: [null],
-        companyAct: [null],
-        sstApprovalLetter: [null],
-        appointmentLetter: [null],
+        ssm: [[]],
+        registered_account_cert: [[]],
+        business_address_info: [[]],
+        director_info: [[]],
+        shareholder_info: [[]],
+        company_act: [[]],
+        sst_approval_letter: [[]],
+        appointment_letter: [[]],
+        status: [null],
       }),
       bankGuarantee: this.fb.group({
         companyName: [null],
-        registrationNo: [null],
-        appointmentLetter: [null],
+        registration_no: [null],
+        appointment_letter: [null],
       }),
       acknowledgement: [null],
       confirmation: this.fb.group({
         type: [null],
-        dataInfo:  this.fb.array([
-          this.createConfirmationData(),
-        ]),
-        documentInfo:  this.fb.array([
-          this.createConfirmationDocument(),
-        ]),
+        dataInfo: this.fb.array([this.createConfirmationData()]),
+        documentInfo: this.fb.array([this.createConfirmationDocument()]),
         comment: [null],
-      })
+      }),
     });
 
     this.getUserVerificationData();
@@ -216,18 +234,18 @@ export class VerificationFormComponent {
     this.getUserVerificationData();
   }
 
-
   get directorFormArray(): FormArray {
-    return this.verificationForm.get('director') as FormArray;
+    return this.verificationForm.get('directors') as FormArray;
   }
 
   createDirectorGroup(): FormGroup {
     return this.fb.group({
       name: [null],
       position: [null],
-      directorAddress: [null],
+      address: [null],
       nationality: [null],
-      icNo: [null],
+      ic_no: [null],
+      status: [null],
     });
   }
 
@@ -240,16 +258,17 @@ export class VerificationFormComponent {
   }
 
   get managingDirectorFormArray(): FormArray {
-    return this.verificationForm.get('managingDirector') as FormArray;
+    return this.verificationForm.get('managing_directors') as FormArray;
   }
 
   createManagingDirectorGroup(): FormGroup {
     return this.fb.group({
       name: [null],
       position: [null],
-      directorAddress: [null],
+      address: [null],
       nationality: [null],
-      icNo: [null],
+      ic_no: [null],
+      status: [null],
     });
   }
 
@@ -262,16 +281,17 @@ export class VerificationFormComponent {
   }
 
   get secretaryFormArray(): FormArray {
-    return this.verificationForm.get('director') as FormArray;
+    return this.verificationForm.get('directors') as FormArray;
   }
 
   createSecretaryGroup(): FormGroup {
     return this.fb.group({
       name: [null],
       position: [null],
-      directorAddress: [null],
+      address: [null],
       nationality: [null],
-      icNo: [null],
+      ic_no: [null],
+      status: [null],
     });
   }
 
@@ -284,14 +304,15 @@ export class VerificationFormComponent {
   }
 
   get shareholderFormArray(): FormArray {
-    return this.verificationForm.get('shareholder') as FormArray;
+    return this.verificationForm.get('shareholders') as FormArray;
   }
 
   createShareholder(): FormGroup {
     return this.fb.group({
       name: [''],
       nationality: [''],
-      totalShare: [''],
+      total_share: [''],
+      status: [null],
     });
   }
 
@@ -304,14 +325,15 @@ export class VerificationFormComponent {
   }
 
   get clientBudgetFormArray(): FormArray {
-    return this.verificationForm.get('clientBudget') as FormArray;
+    return this.verificationForm.get('clients') as FormArray;
   }
 
   createClient(): FormGroup {
     return this.fb.group({
       name: [''],
-      annualBudget: [''],
-      spentBudget: [''],
+      annual_budget: [''],
+      spent_budget: [''],
+      status: [null],
     });
   }
 
@@ -327,14 +349,13 @@ export class VerificationFormComponent {
     return this.verificationForm.get('confirmation.type')?.value;
   }
 
-
   get confirmationDataArray(): FormArray {
     return this.verificationForm.get('confirmation.dataInfo') as FormArray;
   }
 
   createConfirmationData(): FormGroup {
     return this.fb.group({
-      field: [null]
+      field: [null],
     });
   }
 
@@ -352,7 +373,7 @@ export class VerificationFormComponent {
 
   createConfirmationDocument(): FormGroup {
     return this.fb.group({
-      field: [null]
+      field: [null],
     });
   }
 
@@ -364,38 +385,7 @@ export class VerificationFormComponent {
     this.confirmationDocumentArray.removeAt(index);
   }
 
-
   getUserVerificationData() {
-    // this.filterData.filters = {
-    //   id: [this.userId],
-    // };
-
-    // this.users.getUsers(this.filterData).subscribe((response: any) => {
-
-    //   let data = response.content[0];
-    //   this.formData = {
-    //     jenisPengguna: data.user_type_name ?? '',
-    //     namaSyarikat: data.company_name ?? '',
-    //     namaKementerian: data.department_name ?? '',
-    //     nama: data.name ?? '',
-    //     noTelefon: data.phone_no ?? '',
-    //     emel: data.email ?? '',
-    //     noSSM: data.ssm_no ?? '',
-    //     noPTJ: data.ptj_no ?? '',
-    //     noKadPengenalan: data.ic_number ?? '',
-    //     namaPIC: data.pic?.name ?? '',
-    //     noKadPengenalanPIC: data.pic?.ic_number ?? '',
-    //     emelPIC: data.pic?.email ?? '',
-    //     noTelefonPIC: data.pic?.phone_no ?? '',
-    //     dokumenSokongan: {
-    //       noPendaftaranSyarikat: data.ssm_file ?? '',
-    //       dataIndukPTJ: data.ptj_file ?? '',
-    //       noKadPengenalanDokumen: data.ic_file ?? '',
-    //     },
-    //     sebab: data.remarks ?? '',
-    //   };
-    // });
-
     this.step = 1;
     this.formData = this.commissioning.getCommissioningDummy();
     this.commissioningStatus = parseInt(this.formData.status);
@@ -403,6 +393,8 @@ export class VerificationFormComponent {
   }
 
   nextStep() {
+    console.log(this.verificationForm.value);
+
     this.step++;
   }
 
@@ -413,62 +405,371 @@ export class VerificationFormComponent {
   }
 
   onSubmit(role: any) {
-    if (role === '2') {
+    if (role === 'agency') {
       this.modal.confirm({
         nzTitle: '<i>Sahkan pendaftaran pengguna?</i>',
-        nzContent: '<b>Adakah anda pasti ingin menghantar Permohonan Pentauliahan Baharu?</b>',
+        nzContent:
+          '<b>Adakah anda pasti ingin menghantar Permohonan Pentauliahan Baharu?</b>',
         nzOkText: 'Ya',
         nzCancelText: 'Tidak',
         nzOnOk: () => {
-          this.router.navigate(['/result/commissioning'], { queryParams: { resultType: '1', commissionId: this.userId } });
+          const formData = this.convertToFormData(this.verificationForm.value);
+          this.commissioning.storeCommission(formData).subscribe({
+            next: (res) => {
+              console.log(res);
+
+              this.message.success('Permohonan berjaya dihantar.');
+              this.router.navigate(['/result/commissioning'], {
+                queryParams: { resultType: '1', commissionId: this.userId },
+              });
+            },
+            error: (err) => {
+              this.message.error('Permohonan gagal dihantar. Sila cuba lagi.');
+            },
+          });
+          // this.router.navigate(['/result/commissioning'], { queryParams: { resultType: '1', commissionId: this.userId } });
         },
       });
     } else if (role === '1') {
       this.modal.confirm({
         nzTitle: '<i>Sahkan pendaftaran pengguna?</i>',
-        nzContent: '<b>Adakah anda pasti ingin menghantar Permohonan Pentauliahan Baharu?</b>',
+        nzContent:
+          '<b>Adakah anda pasti ingin menghantar Permohonan Pentauliahan Baharu?</b>',
         nzOkText: 'Ya',
         nzCancelText: 'Tidak',
         nzOnOk: () => {
-          this.router.navigate(['/result/commissioning'], { queryParams: { resultType: '10', commissionId: this.userId } });
+          this.router.navigate(['/result/commissioning'], {
+            queryParams: { resultType: '10', commissionId: this.userId },
+          });
         },
       });
     } else if (role === '3') {
       this.modal.confirm({
         nzTitle: '<i>Sahkan pendaftaran pengguna?</i>',
-        nzContent: '<b>Adakah anda pasti ingin menghantar Permohonan Pentauliahan Baharu?</b>',
+        nzContent:
+          '<b>Adakah anda pasti ingin menghantar Permohonan Pentauliahan Baharu?</b>',
         nzOkText: 'Ya',
         nzCancelText: 'Tidak',
         nzOnOk: () => {
-          this.router.navigate(['/result/commissioning'], { queryParams: { resultType: '14', commissionId: this.userId } });
+          this.router.navigate(['/result/commissioning'], {
+            queryParams: { resultType: '14', commissionId: this.userId },
+          });
         },
       });
     }
   }
 
+  convertToFormData(formGroupValue: any): FormData {
+    const formData = new FormData();
+
+    // Handle information object
+    if (formGroupValue.information) {
+      const allowedFields = [
+        'registration_no',
+        'mof_start_date',
+        'mof_end_date',
+        'cp_registration_no',
+        'company_established_date',
+        'authorized_capital', 
+        'issued_capital',
+        'office_address',
+      ];
+
+      allowedFields.forEach((key) => {
+        const value = formGroupValue.information[key];
+        if (value !== null && value !== undefined) {
+          formData.append(`data[information][${key}]`, value);
+        }
+      });
+    }
+
+    // Handle arrays (directors, managing_directors, secretaries, shareholders, clients)
+    const arrayFields = [
+      'directors',
+      'managing_directors',
+      'secretaries',
+      'shareholders',
+      'clients',
+    ];
+
+    arrayFields.forEach((fieldName) => {
+      if (
+        formGroupValue[fieldName] &&
+        Array.isArray(formGroupValue[fieldName])
+      ) {
+        formGroupValue[fieldName].forEach((item: any, index: number) => {
+          Object.keys(item).forEach((key) => {
+            const value = item[key];
+            if (value !== null && value !== undefined) {
+              // For arrays, we can use index-based approach or direct field approach
+              // Based on your curl example, it seems like direct field approach is used
+              formData.append(`data[${fieldName}][${key}]`, value);
+            }
+          });
+        });
+      }
+    });
+
+    // Handle personnel object (special case - needs to be converted to array format)
+    if (formGroupValue.personnel) {
+      let personnelIndex = 0;
+      Object.keys(formGroupValue.personnel).forEach((category) => {
+        const categoryData = formGroupValue.personnel[category];
+        if (categoryData && typeof categoryData === 'object') {
+          formData.append(
+            `data[personnel][${personnelIndex}][category]`,
+            category
+          );
+
+          Object.keys(categoryData).forEach((key) => {
+            const value = categoryData[key];
+            if (value !== null && value !== undefined) {
+              // Map the key names to match your curl example
+              const mappedKey =
+                key === 'nonBumiputera' ? 'non_bumiputera' : key;
+              formData.append(
+                `data[personnel][${personnelIndex}][${mappedKey}]`,
+                value.toString()
+              );
+            }
+          });
+
+          personnelIndex++;
+        }
+      });
+    }
+
+    // Handle documents (file uploads)
+    if (formGroupValue.documents) {
+      console.log('Documents:', formGroupValue.documents);
+      Object.keys(formGroupValue.documents).forEach((key) => {
+        const value = formGroupValue.documents[key];
+
+        if (value !== null && value !== undefined) {
+          if (Array.isArray(value)) {
+            // Handle file arrays
+            value.forEach((fileItem, i) => {
+              // Try to extract the actual file from different possible structures
+              let file = null;
+
+              if (fileItem instanceof File) {
+                file = fileItem;
+              } else if (fileItem && fileItem.originFileObj) {
+                file = fileItem.originFileObj;
+              } else if (fileItem && fileItem.file) {
+                file = fileItem.file;
+              } else if (
+                fileItem &&
+                typeof fileItem === 'object' &&
+                fileItem.constructor === File
+              ) {
+                file = fileItem;
+              }
+
+              if (file instanceof File) {
+                // For arrays, you might want to use indexed approach or the same key
+                formData.append(`data[documents][${key}]`, file, file.name);
+              } else {
+                console.warn(`Invalid file object for ${key}[${i}]:`, fileItem);
+              }
+            });
+          } else if (value instanceof File) {
+            // Handle single file
+            formData.append(`data[documents][${key}]`, value, value.name);
+          } else if (value && typeof value === 'object') {
+            // Handle object that might contain a file
+            let file = null;
+
+            if (value.originFileObj) {
+              file = value.originFileObj;
+            } else if (value.file) {
+              file = value.file;
+            }
+
+            if (file instanceof File) {
+              formData.append(`data[documents][${key}]`, file, file.name);
+            } else {
+              console.warn(`Invalid file object for ${key}:`, value);
+            }
+          } else {
+            console.warn(`Unsupported document type for ${key}:`, value);
+          }
+        }
+      });
+    }
+
+    // Handle confirmation object
+    if (formGroupValue.confirmation) {
+      Object.keys(formGroupValue.confirmation).forEach((key) => {
+        const value = formGroupValue.confirmation[key];
+        if (value !== null && value !== undefined) {
+          if (Array.isArray(value)) {
+            value.forEach((item: any, index: number) => {
+              if (typeof item === 'object') {
+                Object.keys(item).forEach((subKey) => {
+                  const subValue = item[subKey];
+                  if (subValue !== null && subValue !== undefined) {
+                    formData.append(
+                      `data[confirmation][${key}][${index}][${subKey}]`,
+                      subValue
+                    );
+                  }
+                });
+              }
+            });
+          } else {
+            formData.append(`data[confirmation][${key}]`, value);
+          }
+        }
+      });
+    }
+
+    return formData;
+  }
+
   saveDraft() {
-    console.log("Save Draft", this.verificationForm.value);
+    let formGroupValue = this.verificationForm.value;
+    const formData = new FormData();
+    if (this.step == 1) {
+      if (formGroupValue.information) {
+        const allowedFields = [
+          'registration_no',
+          'mof_start_date',
+          'mof_end_date',
+          'cp_registration_no',
+          'company_established_date',
+          'authorized_capital',
+          'issued_capital',
+          'office_address',
+        ];
+
+        allowedFields.forEach((key) => {
+          const value = formGroupValue.information[key];
+          if (value !== null && value !== undefined) {
+            formData.append(`data[information][${key}]`, value);
+          }
+        });
+        formData.append('data[information][status]', 'draft');
+      }
+    } else if (this.step == 2) {
+      const arrayFields = [
+        'directors',
+        'managing_directors',
+        'secretaries',
+        'shareholders',
+        'clients',
+      ];
+
+      arrayFields.forEach((fieldName) => {
+        if (
+          formGroupValue[fieldName] &&
+          Array.isArray(formGroupValue[fieldName])
+        ) {
+          formGroupValue[fieldName].forEach((item: any, index: number) => {
+            Object.keys(item).forEach((key) => {
+              const value = item[key];
+              if (value !== null && value !== undefined) {
+                // For arrays, we can use index-based approach or direct field approach
+                // Based on your curl example, it seems like direct field approach is used
+                formData.append(`data[${fieldName}][${key}]`, value);
+                formData.append(`data[${fieldName}][status]`, 'draft');
+              }
+            });
+          });
+        }
+      });
+    } else if (this.step == 3) {
+      const arrayFields = ['clients'];
+
+      arrayFields.forEach((fieldName) => {
+        if (
+          formGroupValue[fieldName] &&
+          Array.isArray(formGroupValue[fieldName])
+        ) {
+          formGroupValue[fieldName].forEach((item: any, index: number) => {
+            Object.keys(item).forEach((key) => {
+              const value = item[key];
+              if (value !== null && value !== undefined) {
+                // For arrays, we can use index-based approach or direct field approach
+                // Based on your curl example, it seems like direct field approach is used
+                formData.append(`data[${fieldName}][${key}]`, value);
+                formData.append(`data[${fieldName}][status]`, 'draft');
+              }
+            });
+          });
+        }
+      });
+    } else if (this.step == 4) {
+      if (formGroupValue.personnel) {
+        let personnelIndex = 0;
+        Object.keys(formGroupValue.personnel).forEach((category) => {
+          const categoryData = formGroupValue.personnel[category];
+          if (categoryData && typeof categoryData === 'object') {
+            formData.append(
+              `data[personnel][${personnelIndex}][category]`,
+              category
+            );
+
+            Object.keys(categoryData).forEach((key) => {
+              const value = categoryData[key];
+              if (value !== null && value !== undefined) {
+                // Map the key names to match your curl example
+                const mappedKey =
+                  key === 'nonBumiputera' ? 'non_bumiputera' : key;
+                formData.append(
+                  `data[personnel][${personnelIndex}][${mappedKey}]`,
+                  value.toString()
+                );
+                formData.append(
+                  `data[personnel][${personnelIndex}][status]`,
+                  'draft'
+                );
+              }
+            });
+
+            personnelIndex++;
+          }
+        });
+      }
+    }
+    this.commissioning.storeCommission(formData).subscribe({
+      next: (res) => {
+        console.log(res);
+
+        this.message.success('Permohonan disimpan.');
+        this.router.navigate(['/result/commissioning'], {
+          queryParams: { resultType: '1', commissionId: this.userId },
+        });
+      },
+      error: (err) => {
+        this.message.error('Permohonan gagal dihantar. Sila cuba lagi.');
+      },
+    });
+
     this.message.success('Permohonan disimpan.');
   }
 
-  reject(){
-    this.step = 7
+  reject() {
+    this.step = 7;
   }
 
   confirm() {
-      this.modal.confirm({
-        nzTitle: '<i>Sahkan pendaftaran pengguna?</i>',
-        nzContent: '<b>Adakah anda pasti semua maklumat Permohonan Pentauliahan Baharu lengkap?</b>',
-        nzOkText: 'Ya',
-        nzCancelText: 'Tidak',
-        nzOnOk: () => {
-          this.router.navigate(['/result/commissioning'], { queryParams: { resultType: '14', commissionId: this.userId } });
-        },
-      });
+    this.modal.confirm({
+      nzTitle: '<i>Sahkan pendaftaran pengguna?</i>',
+      nzContent:
+        '<b>Adakah anda pasti semua maklumat Permohonan Pentauliahan Baharu lengkap?</b>',
+      nzOkText: 'Ya',
+      nzCancelText: 'Tidak',
+      nzOnOk: () => {
+        this.router.navigate(['/result/commissioning'], {
+          queryParams: { resultType: '14', commissionId: this.userId },
+        });
+      },
+    });
   }
 
   handleAttachment(action: 'preview' | 'download', field: string) {
-    const file = this.formData.bankGuarantee.appointmentLetter[field];
+    const file = this.formData.bankGuarantee.appointment_letter[field];
     if (!file) return;
 
     // Get file extension
@@ -547,12 +848,20 @@ export class VerificationFormComponent {
     this.onSubmit('reject'); // or your custom reject logic
   }
 
-  uploadChange(event: NzUploadChangeParam, controlName: string): void {
-    if (event.type === 'success' || event.type === 'removed') {
-      const fileList = event.fileList;
-      this.verificationForm.get(controlName)?.setValue(fileList[0]);
+  uploadChange(info: NzUploadChangeParam, controlName: string) {
+    let fileList: NzUploadFile[] = [...info.fileList];
 
-      console.log("uploadChange fileList:",fileList[0], `this.verificationForm.get:${controlName}`,this.verificationForm.get(controlName)?.value);
+    // Keep only one file if needed
+    if (fileList.length > 1) {
+      fileList = fileList.slice(-1);
     }
+
+    this.verificationForm.get(['documents', controlName])?.setValue(fileList);
+  }
+  getFileName(controlName: string): string | null {
+    const files = this.verificationForm.get(['documents', controlName])
+      ?.value as NzUploadFile[];
+    console.log('getFileName files:', files[0].name);
+    return files && files.length ? files[0].name : null;
   }
 }

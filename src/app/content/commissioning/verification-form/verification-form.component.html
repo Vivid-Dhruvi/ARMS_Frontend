@@ -1,4 +1,5 @@
-<app-steps *ngIf="step !== 7" [config]="stepsConfig" [currentStep]="step" (stepChange)="onStepChange($event)"></app-steps>
+<app-steps *ngIf="step !== 7" [config]="stepsConfig" [currentStep]="step"
+	(stepChange)="onStepChange($event)"></app-steps>
 
 <h2 *ngIf="[1, 2, 3, 4, 5].includes(step) && roleId === 'agency'">Kunci Masuk Data (Maklumat Syarikat)</h2>
 <h2 *ngIf="step === 6 && roleId === 'agency'">Muat Naik Dokumen Sokongan</h2>
@@ -12,57 +13,27 @@
 <!-- <app-steps *ngIf="step !== 7" [config]="stepsConfig" [currentStep]="step" (stepChange)="onStepChange($event)"></app-steps> -->
 
 <div class="form-container" *ngIf="step === 1">
-	<form
-		*ngIf="roleId === 'agency'"
-		[formGroup]="verificationForm"
-		nz-form
-		nzLayout="horizontal"
-	>
+	<form *ngIf="roleId === 'agency'" [formGroup]="verificationForm" nz-form nzLayout="horizontal">
 		<legend>Seksyen 1: Profil Syarikat</legend>
 
-		<fieldset formGroupName="companyProfile">
+		<fieldset formGroupName="information">
 			<div nz-row nzGap="small" style="margin-bottom: 12px">
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Nama Syarikat {{user_type_id}}</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.companyName"
-							[disabled]="true"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="companyName" [disabled]="true" style="width: 90%" />
 					</div>
 				</div>
-				<div
-					nz-form-item
-					nz-col
-					nzSpan="12"
-					*ngIf="user_type_id === 'agency'"
-				>
+				<div nz-form-item nz-col nzSpan="12" *ngIf="user_type_id === 'agency'">
 					<div nz-form-label>No. SSM</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.ssmNo"
-							[disabled]="true"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="ssmNo" [disabled]="true" style="width: 90%" />
 					</div>
 				</div>
-				<div
-					nz-form-item
-					nz-col
-					nzSpan="12"
-					*ngIf="user_type_id === '4'"
-				>
+				<div nz-form-item nz-col nzSpan="12" *ngIf="user_type_id === '4'">
 					<div nz-form-label>No. Pendaftaran Perniagaan</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.businessRegistrationNo"
-							[disabled]="true"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="businessRegistrationNo" [disabled]="true" style="width: 90%" />
 					</div>
 				</div>
 			</div>
@@ -70,23 +41,13 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Nama Penuh Pegawai (PIC)</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.picName"
-							[disabled]="true"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="picName" [disabled]="true" style="width: 90%" />
 					</div>
 				</div>
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Emel Rasmi</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.email"
-							[disabled]="true"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="email" [disabled]="true" style="width: 90%" />
 					</div>
 				</div>
 			</div>
@@ -94,19 +55,14 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>No. Telefon</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.phoneNumber"
-							[disabled]="true"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="phoneNumber" [disabled]="true" style="width: 90%" />
 					</div>
 				</div>
-				<div
+				<!-- <div
 					nz-form-item
 					nz-col
 					nzSpan="12"
-					*ngIf="formData.companyProfile.user_type_id?.value === '4'"
+					*ngIf="formData.information.user_type_id?.value === '4'"
 				>
 					<div nz-form-label>Tarikh Tamat Perniagaan</div>
 					<div nz-form-control>
@@ -116,17 +72,13 @@
 							style="width: 90%"
 						></nz-date-picker>
 					</div>
-				</div>
+				</div> -->
 			</div>
 			<div nz-row nzGap="small" style="margin-bottom: 12px">
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>No. Rujukan Pendaftaran (MOF)</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.registrationNo"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="registration_no" style="width: 90%" />
 						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
 
 						</ng-container>
@@ -135,17 +87,10 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Tempoh Sah Laku Sijil MOF</div>
 					<div nz-form-control>
-						<nz-date-picker
-							nzFormat="dd/MM/yyyy"
-							formControlName="mofStartDate"
-							style="width: calc(45% - 6px)"
-							[ngStyle]="{ 'margin-right': '12px' }"
-						></nz-date-picker>
-						<nz-date-picker
-							nzFormat="dd/MM/yyyy"
-							formControlName="mofEndDate"
-							style="width: calc(45% - 6px)"
-						></nz-date-picker>
+						<nz-date-picker nzFormat="dd/MM/yyyy" formControlName="mof_start_date"
+							style="width: calc(45% - 6px)" [ngStyle]="{ 'margin-right': '12px' }"></nz-date-picker>
+						<nz-date-picker nzFormat="dd/MM/yyyy" formControlName="mof_end_date"
+							style="width: calc(45% - 6px)"></nz-date-picker>
 						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
 
 						</ng-container>
@@ -156,21 +101,14 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>No. Daftar CP (No. Kelulusan Pendaftaran SST)</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.cpRegistrationNo"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="cp_registration_no" style="width: 90%" />
 					</div>
 				</div>
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Tarikh Penubuhan Syarikat</div>
 					<div nz-form-control>
-						<nz-date-picker
-							nzFormat="dd/MM/yyyy"
-							formControlName="companyEstablishedDate"
-							style="width: 90%"
-						></nz-date-picker>
+						<nz-date-picker nzFormat="dd/MM/yyyy" formControlName="company_established_date"
+							style="width: 90%"></nz-date-picker>
 					</div>
 				</div>
 			</div>
@@ -178,21 +116,13 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Modal yang Dibenarkan (RM)</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.authorizedCapital"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="authorized_capital" style="width: 90%" />
 					</div>
 				</div>
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Modal yang Dikeluarkan (RM)</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.issuedCapital"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="issued_capital" style="width: 90%" />
 						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
 
 						</ng-container>
@@ -203,11 +133,7 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Alamat Pejabat Terkini</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.officeAddress"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="office_address" style="width: 90%" />
 						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
 
 						</ng-container>
@@ -217,59 +143,60 @@
 		</fieldset>
 	</form>
 
-	<nz-descriptions *ngIf="roleId === 'admin' || roleId === 'approver'" nzTitle="Company Profile" nzBordered [nzLayout]="'horizontal'" nzBordered [nzColumn]="1">
+	<nz-descriptions *ngIf="roleId === 'admin' || roleId === 'approver'" nzTitle="Company Profile" nzBordered
+		[nzLayout]="'horizontal'" nzBordered [nzColumn]="1">
 		<nz-descriptions-item nzTitle="Nama Syarikat">
-			{{ verificationForm.value.companyProfile.companyName || "-" }}
+			{{ verificationForm.value.information.companyName || "-" }}
 		</nz-descriptions-item>
-		<nz-descriptions-item nzTitle="No. SSM" *ngIf="formData.companyProfile.user_type_id?.value === 'agency'">
-			{{ verificationForm.value.companyProfile.ssmNo || "-" }}
+		<nz-descriptions-item nzTitle="No. SSM" *ngIf="formData.information.user_type_id?.value === 'agency'">
+			{{ verificationForm.value.information.ssmNo || "-" }}
 		</nz-descriptions-item>
-		<nz-descriptions-item nzTitle="No. Pendaftaran Perniagaan" *ngIf="formData.companyProfile.user_type_id?.value === 'agency'">
-			{{ verificationForm.value.companyProfile.businessRegistrationNo || "-" }}
+		<nz-descriptions-item nzTitle="No. Pendaftaran Perniagaan"
+			*ngIf="formData.information.user_type_id?.value === 'agency'">
+			{{ verificationForm.value.information.businessRegistrationNo || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Nama Penuh Pegawai (PIC)">
-			{{ verificationForm.value.companyProfile.picName || "-" }}
+			{{ verificationForm.value.information.picName || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Emel Rasmi">
-			{{ verificationForm.value.companyProfile.email || "-" }}
+			{{ verificationForm.value.information.email || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="No. Telefon">
-			{{ verificationForm.value.companyProfile.phoneNumber || "-" }}
+			{{ verificationForm.value.information.phoneNumber || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Tarikh Tamat Perniagaan">
-			{{ verificationForm.value.companyProfile.businessEndDate || "-" }}
+			{{ verificationForm.value.information.businessEndDate || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="No. Rujukan Pendaftaran (MOF)">
-			{{ verificationForm.value.companyProfile.registrationNo || "-" }}
+			{{ verificationForm.value.information.registration_no || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Tempoh Sah Laku Sijil MOF">
-      {{ verificationForm.value.companyProfile.mofStartDate || "-" }} - {{ verificationForm.value.companyProfile.mofEndDate || "-" }}
+			{{ verificationForm.value.information.mof_start_date || "-" }} - {{
+			verificationForm.value.information.mof_end_date || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="No. Daftar CP (No. Kelulusan Pendaftaran SST)">
-			{{ verificationForm.value.companyProfile.cpRegistrationNo || "-" }}
+			{{ verificationForm.value.information.cp_registration_no || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Tarikh Penubuhan Syarikat">
-			{{ verificationForm.value.companyProfile.companyEstablishedDate || "-" }}
+			{{ verificationForm.value.information.company_established_date || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Modal yang Dibenarkan (RM)">
-      {{ verificationForm.value.companyProfile.authorizedCapital || "-" }}
-    </nz-descriptions-item>
+			{{ verificationForm.value.information.authorized_capital || "-" }}
+		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Modal yang Dikeluarkan (RM)">
-      {{ verificationForm.value.companyProfile.issuedCapital || "-" }}
-    </nz-descriptions-item>
+			{{ verificationForm.value.information.issued_capital || "-" }}
+		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Alamat Pejabat Terkini">
-      {{ verificationForm.value.companyProfile.officeAddress || "-" }}
-    </nz-descriptions-item>
+			{{ verificationForm.value.information.office_address || "-" }}
+		</nz-descriptions-item>
 	</nz-descriptions>
 
-	<div
-		style="
+	<div style="
 			margin-top: 24px;
 			gap: 12px;
 			display: flex;
 			justify-content: flex-end;
-		"
-	>
+		">
 
 		<button nz-button nzType="default" (click)="prevStep()">Kembali</button>
 		<button *ngIf="roleId === 'agency'" nz-button nzType="primary" (click)="saveDraft()">Simpan Draf</button>
@@ -278,45 +205,29 @@
 </div>
 
 <div class="form-container" *ngIf="step === 2">
-	<form
-		*ngIf="roleId === 'agency'"
-		[formGroup]="verificationForm"
-		nz-form
-		nzLayout="horizontal"
-	>
+	<form *ngIf="roleId === 'agency'" [formGroup]="verificationForm" nz-form nzLayout="horizontal">
 		<legend>Seksyen 2: Maklumat Pengarah dan Pemegang Syer</legend>
 		<legend>Maklumat Pengarah, Pengarah Urusan dan Setiausaha Syarikat</legend>
 
 		<!-- Pengarah -->
-		<fieldset formArrayName="director">
+		<fieldset formArrayName="directors">
 			<legend>Maklumat Pengarah</legend>
 
-			<div
-				*ngFor="let director of directorFormArray.controls; let i = index"
-				[formGroupName]="i"
-			>
+			<div *ngFor="let directors of directorFormArray.controls; let i = index" [formGroupName]="i">
 				<div nz-row nzGap="small" style="margin-bottom: 12px">
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Nama</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="name"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="name" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Jawatan</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="position"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="position" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
@@ -326,23 +237,15 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Alamat</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="directorAddress"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="address" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Warganegara</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="nationality"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nationality"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -352,12 +255,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>No. Kad Pengenalan</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="icNo"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="ic_no" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
@@ -370,12 +269,7 @@
 			</div>
 
 			<div class="button-wrapper">
-				<button
-					nz-button
-					nzType="primary"
-					[ngStyle]="{ margin: '0 auto' }"
-					(click)="addDirector()"
-				>
+				<button nz-button nzType="primary" [ngStyle]="{ margin: '0 auto' }" (click)="addDirector()">
 					<span nz-icon nzType="plus"></span>
 					Tambah
 				</button>
@@ -384,36 +278,25 @@
 
 
 		<!-- Pengarah Urusan -->
-		<fieldset formArrayName="managingDirector">
+		<fieldset formArrayName="managing_directors">
 
 			<legend>Maklumat Pengarah Urusan</legend>
 
-			<div
-				*ngFor="let director of managingDirectorFormArray.controls; let i = index"
-				[formGroupName]="i"
-			>
+			<div *ngFor="let directors of managingDirectorFormArray.controls; let i = index" [formGroupName]="i">
 				<div nz-row nzGap="small" style="margin-bottom: 12px">
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Nama</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="name"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="name" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Jawatan</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="position"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="position" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
@@ -423,23 +306,15 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Alamat</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="directorAddress"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="address" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Warganegara</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="nationality"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nationality"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -449,12 +324,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>No. Kad Pengenalan</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="icNo"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="ic_no" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
@@ -467,12 +338,7 @@
 			</div>
 
 			<div class="button-wrapper">
-				<button
-					nz-button
-					nzType="primary"
-					[ngStyle]="{ margin: '0 auto' }"
-					(click)="addManagingDirector()"
-				>
+				<button nz-button nzType="primary" [ngStyle]="{ margin: '0 auto' }" (click)="addManagingDirector()">
 					<span nz-icon nzType="plus"></span>
 					Tambah
 				</button>
@@ -480,36 +346,25 @@
 		</fieldset>
 
 		<!-- Setiausaha Syarikat -->
-		<fieldset formArrayName="secretary">
+		<fieldset formArrayName="secretaries">
 
 			<legend>Maklumat Setiausaha Syarikat</legend>
 
-			<div
-				*ngFor="let secretary of secretaryFormArray.controls; let i = index"
-				[formGroupName]="i"
-			>
+			<div *ngFor="let secretaries of secretaryFormArray.controls; let i = index" [formGroupName]="i">
 				<div nz-row nzGap="small" style="margin-bottom: 12px">
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Nama</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="name"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="name" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Jawatan</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="position"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="position" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
@@ -519,23 +374,15 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Alamat</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="directorAddress"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="address" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Warganegara</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="nationality"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nationality"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 						</div>
 					</div>
 				</div>
@@ -544,12 +391,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>No. Kad Pengenalan</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="icNo"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="ic_no" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 						</div>
 					</div>
 				</div>
@@ -561,12 +404,7 @@
 			</div>
 
 			<div class="button-wrapper">
-				<button
-					nz-button
-					nzType="primary"
-					[ngStyle]="{ margin: '0 auto' }"
-					(click)="addSecretary()"
-				>
+				<button nz-button nzType="primary" [ngStyle]="{ margin: '0 auto' }" (click)="addSecretary()">
 					<span nz-icon nzType="plus"></span>
 					Tambah
 				</button>
@@ -574,38 +412,27 @@
 		</fieldset>
 
 		<!-- Pemegang Syer -->
-		<fieldset formArrayName="shareholder">
+		<fieldset formArrayName="shareholders">
 			<legend>Maklumat Pemegang Syer</legend>
 
-			<div
-				*ngFor="
-            let shareholder of shareholderFormArray.controls;
+			<div *ngFor="
+            let shareholders of shareholderFormArray.controls;
             let i = index
-          "
-				[formGroupName]="i"
-			>
+          " [formGroupName]="i">
 				<div nz-row nzGap="small" style="margin-bottom: 12px">
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Nama</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="name"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="name" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Warganegara</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="nationality"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nationality"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -615,12 +442,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Syer</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="totalShare"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="total_share"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -633,12 +456,7 @@
 			</div>
 
 			<div class="button-wrapper">
-				<button
-					nz-button
-					nzType="primary"
-					[ngStyle]="{ margin: '0 auto' }"
-					(click)="addShareholder()"
-				>
+				<button nz-button nzType="primary" [ngStyle]="{ margin: '0 auto' }" (click)="addShareholder()">
 					<span nz-icon nzType="plus"></span>
 					Tambah
 				</button>
@@ -647,16 +465,9 @@
 	</form>
 
 	<!-- Directors -->
-	<nz-descriptions
-		nzTitle="Directors"
-		[nzLayout]="'horizontal'"
-		nzBordered
-		[nzColumn]="1"
-		*ngIf="verificationForm.value.director?.length && (roleId === 'admin' || roleId === 'approver')"
-	>
-		<ng-container
-			*ngFor="let d of verificationForm.value.director; let i = index"
-		>
+	<nz-descriptions nzTitle="Directors" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1"
+		*ngIf="verificationForm.value.directors?.length && (roleId === 'admin' || roleId === '3')">
+		<ng-container *ngFor="let d of verificationForm.value.directors; let i = index">
 			<nz-descriptions-item [nzTitle]="'Director ' + (i + 1) + ' Name'">
 				{{ d.name || "-" }}
 			</nz-descriptions-item>
@@ -664,20 +475,21 @@
 				{{ d.position || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Address">
-				{{ d.directorAddress || "-" }}
+				{{ d.address || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Nationality">
 				{{ d.nationality || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="IC No">
-				{{ d.icNo || "-" }}
+				{{ d.ic_no || "-" }}
 			</nz-descriptions-item>
 		</ng-container>
 	</nz-descriptions>
 
-  <!-- Pengarah Urusan -->
-	<nz-descriptions nzTitle="Maklumat Pengarah Urusan" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1" *ngIf="verificationForm.value.managingDirector?.length && (roleId === 'admin' || roleId === 'approver')">
-		<ng-container *ngFor="let d of verificationForm.value.managingDirector; let i = index" >
+	<!-- Pengarah Urusan -->
+	<nz-descriptions nzTitle="Maklumat Pengarah Urusan" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1"
+		*ngIf="verificationForm.value.managing_directors?.length && (roleId === 'admin' || roleId === '3')">
+		<ng-container *ngFor="let d of verificationForm.value.managing_directors; let i = index">
 			<nz-descriptions-item [nzTitle]="'Nama Pengarah Urusan ' + (i + 1)">
 				{{ d.name || "-" }}
 			</nz-descriptions-item>
@@ -685,20 +497,21 @@
 				{{ d.position || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Alamat">
-				{{ d.directorAddress || "-" }}
+				{{ d.address || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Warganegara">
 				{{ d.nationality || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="No. Kad Pengenalan">
-				{{ d.icNo || "-" }}
+				{{ d.ic_no || "-" }}
 			</nz-descriptions-item>
 		</ng-container>
 	</nz-descriptions>
 
-  <!-- Setiausaha Syarikat -->
-	<nz-descriptions nzTitle="Maklumat Setiausaha Syarikat" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1" *ngIf="verificationForm.value.secretary?.length && (roleId === 'admin' || roleId === 'approver')">
-		<ng-container *ngFor="let d of verificationForm.value.secretary; let i = index" >
+	<!-- Setiausaha Syarikat -->
+	<nz-descriptions nzTitle="Maklumat Setiausaha Syarikat" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1"
+		*ngIf="verificationForm.value.secretaries?.length && (roleId === 'admin' || roleId === '3')">
+		<ng-container *ngFor="let d of verificationForm.value.secretaries; let i = index">
 			<nz-descriptions-item [nzTitle]="'Nama Setiausaha Syarikat ' + (i + 1)">
 				{{ d.name || "-" }}
 			</nz-descriptions-item>
@@ -706,28 +519,21 @@
 				{{ d.position || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Alamat">
-				{{ d.directorAddress || "-" }}
+				{{ d.address || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Warganegara">
 				{{ d.nationality || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="No. Kad Pengenalan">
-				{{ d.icNo || "-" }}
+				{{ d.ic_no || "-" }}
 			</nz-descriptions-item>
 		</ng-container>
 	</nz-descriptions>
 
 	<!-- Shareholders -->
-	<nz-descriptions
-		nzTitle="Shareholders"
-		[nzLayout]="'horizontal'"
-		nzBordered
-		[nzColumn]="1"
-		*ngIf="verificationForm.value.shareholder?.length && (roleId === 'admin' || roleId === 'approver')"
-	>
-		<ng-container
-			*ngFor="let s of verificationForm.value.shareholder; let i = index"
-		>
+	<nz-descriptions nzTitle="Shareholders" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1"
+		*ngIf="verificationForm.value.shareholders?.length && (roleId === 'admin' || roleId === '3')">
+		<ng-container *ngFor="let s of verificationForm.value.shareholders; let i = index">
 			<nz-descriptions-item [nzTitle]="'Shareholder ' + (i + 1) + ' Name'">
 				{{ s.name || "-" }}
 			</nz-descriptions-item>
@@ -735,19 +541,17 @@
 				{{ s.nationality || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Total Share">
-				{{ s.totalShare || "-" }}
+				{{ s.total_share || "-" }}
 			</nz-descriptions-item>
 		</ng-container>
 	</nz-descriptions>
 
-	<div
-		style="
+	<div style="
 			margin-top: 24px;
 			gap: 12px;
 			display: flex;
 			justify-content: flex-end;
-		"
-	>
+		">
 
 		<button nz-button nzType="default" (click)="prevStep()">Kembali</button>
 		<button *ngIf="roleId === 'agency'" nz-button nzType="primary" (click)="saveDraft()">Simpan Draf</button>
@@ -756,44 +560,28 @@
 </div>
 
 <div class="form-container" *ngIf="step === 3">
-	<form
-		*ngIf="roleId === 'agency'"
-		[formGroup]="verificationForm"
-		nz-form
-		nzLayout="horizontal"
-	>
+	<form *ngIf="roleId === 'agency'" [formGroup]="verificationForm" nz-form nzLayout="horizontal">
 		<legend>Seksyen 3: Klien dan Bajet</legend>
 
 		<!-- Klien dan Bajet -->
-		<fieldset formArrayName="clientBudget">
+		<fieldset formArrayName="clients">
 			<legend>Maklumat Klien dan Bajet</legend>
 
-			<div
-				*ngFor="let client of clientBudgetFormArray.controls; let i = index"
-				[formGroupName]="i"
-			>
+			<div *ngFor="let client of clientBudgetFormArray.controls; let i = index" [formGroupName]="i">
 				<div nz-row nzGap="small" style="margin-bottom: 12px">
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Nama</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="name"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="name" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Jumlah Belanjawan Setahun</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="annualBudget"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="annual_budget"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -803,12 +591,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Jumlah Anggaran yang Dibenarkan melalui RTM</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="spentBudget"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="spent_budget"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -821,12 +605,7 @@
 			</div>
 
 			<div class="button-wrapper">
-				<button
-					nz-button
-					nzType="primary"
-					[ngStyle]="{ margin: '0 auto' }"
-					(click)="addClient()"
-				>
+				<button nz-button nzType="primary" [ngStyle]="{ margin: '0 auto' }" (click)="addClient()">
 					<span nz-icon nzType="plus"></span>
 					Tambah
 				</button>
@@ -835,36 +614,27 @@
 	</form>
 
 	<!-- Klien dan Bajet -->
-	<nz-descriptions
-		nzTitle="Klien dan Bajet"
-		[nzLayout]="'horizontal'"
-		nzBordered
-		[nzColumn]="1"
-		*ngIf="verificationForm.value.clientBudget?.length && (roleId === 'admin' || roleId === 'approver')"
-	>
-		<ng-container
-			*ngFor="let c of verificationForm.value.clientBudget; let i = index"
-		>
+	<nz-descriptions nzTitle="Klien dan Bajet" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1"
+		*ngIf="verificationForm.value.clients?.length && (roleId === 'admin' || roleId === '3')">
+		<ng-container *ngFor="let c of verificationForm.value.clients; let i = index">
 			<nz-descriptions-item [nzTitle]="'Nama Klien ' + (i + 1)">
 				{{ c.name || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Jumlah Belanjawan Setahun">
-				{{ c.annualBudget || "-" }}
+				{{ c.annual_budget || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Jumlah Belanjawan yang Dibelanjakan melalui RTM">
-				{{ c.spentBudget || "-" }}
+				{{ c.spent_budget || "-" }}
 			</nz-descriptions-item>
 		</ng-container>
 	</nz-descriptions>
 
-	<div
-		style="
+	<div style="
 			margin-top: 24px;
 			gap: 12px;
 			display: flex;
 			justify-content: flex-end;
-		"
-	>
+		">
 
 		<button nz-button nzType="default" (click)="prevStep()">Kembali</button>
 		<button *ngIf="roleId === 'agency'" nz-button nzType="primary" (click)="saveDraft()">Simpan Draf</button>
@@ -873,12 +643,7 @@
 </div>
 
 <div class="form-container" *ngIf="step === 4">
-	<form
-		*ngIf="roleId === 'agency'"
-		[formGroup]="verificationForm"
-		nz-form
-		nzLayout="horizontal"
-	>
+	<form *ngIf="roleId === 'agency'" [formGroup]="verificationForm" nz-form nzLayout="horizontal">
 		<legend>Seksyen 4: Kakitangan</legend>
 
 		<fieldset formGroupName="personnel">
@@ -889,24 +654,16 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Waganegara Malaysia</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.management.citizen"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="citizen" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warga Negara Asing</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.management.foreigner"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="foreigner"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -915,12 +672,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warganegara Malaysia Bumiputera</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.management.bumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="bumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -929,12 +682,8 @@
 							Bilangan Warganegara Malaysia Bukan Bumiputera
 						</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.management.nonBumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nonBumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -948,24 +697,16 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Waganegara Malaysia</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.executive.citizen"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="citizen" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warga Negara Asing</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.executive.foreigner"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="foreigner"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -974,12 +715,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warganegara Malaysia Bumiputera</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.executive.bumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="bumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -988,12 +725,8 @@
 							Bilangan Warganegara Malaysia Bukan Bumiputera
 						</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.executive.nonBumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nonBumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -1001,30 +734,22 @@
 			</fieldset>
 
 			<!-- Eksekutif Rendah -->
-			<fieldset formGroupName="jrExecutive">
+			<fieldset formGroupName="jr_executive">
 				<legend>c) Kumpulan Eksekutif Rendah</legend>
 				<div nz-row nzGap="small" style="margin-bottom: 12px">
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Waganegara Malaysia</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.jrExecutive.citizen"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="citizen" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warga Negara Asing</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.jrExecutive.foreigner"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="foreigner"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -1033,12 +758,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warganegara Malaysia Bumiputera</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.jrExecutive.bumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="bumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -1047,12 +768,8 @@
 							Bilangan Warganegara Malaysia Bukan Bumiputera
 						</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.jrExecutive.nonBumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nonBumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -1066,24 +783,16 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Waganegara Malaysia</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.clerical.citizen"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="citizen" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warga Negara Asing</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.clerical.foreigner"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="foreigner"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -1092,12 +801,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warganegara Malaysia Bumiputera</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.clerical.bumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="bumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
@@ -1105,42 +810,30 @@
 							Bilangan Warganegara Malaysia Bukan Bumiputera
 						</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.clerical.nonBumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nonBumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 						</div>
 					</div>
 				</div>
 			</fieldset>
 
 			<!-- Kakitangan Rendah -->
-			<fieldset formGroupName="lowStaff">
+			<fieldset formGroupName="low_staff">
 				<legend>e) Kumpulan Kakitangan Rendah</legend>
 				<div nz-row nzGap="small" style="margin-bottom: 12px">
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Waganegara Malaysia</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.lowStaff.citizen"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="citizen" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warga Negara Asing</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.lowStaff.foreigner"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="foreigner"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -1149,12 +842,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warganegara Malaysia Bumiputera</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.lowStaff.bumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="bumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -1163,12 +852,8 @@
 							Bilangan Warganegara Malaysia Bukan Bumiputera
 						</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.lowStaff.nonBumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nonBumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -1178,12 +863,8 @@
 	</form>
 
 	<!-- Personnel: Management -->
-	<nz-descriptions
-		*ngIf="roleId === 'admin' || roleId === 'approver'"
-		nzTitle="a) Kumpulan Pengurusan Ikhtisas"
-		nzBordered
-		[nzColumn]="1"
-	>
+	<nz-descriptions *ngIf="roleId === 'admin' || roleId === '3'" nzTitle="a) Kumpulan Pengurusan Ikhtisas" nzBordered
+		[nzColumn]="1">
 		<nz-descriptions-item nzTitle="Bilangan Waganegara Malaysia">
 			{{ verificationForm.value.personnel?.management?.citizen ?? '-' }}
 		</nz-descriptions-item>
@@ -1199,13 +880,8 @@
 	</nz-descriptions>
 
 	<!-- Personnel: Executive -->
-	<nz-descriptions
-		*ngIf="roleId === 'admin' || roleId === 'approver'"
-		nzTitle="b) Kumpulan Eksekutif"
-		nzBordered
-		[nzColumn]="1"
-		class="mt-3"
-	>
+	<nz-descriptions *ngIf="roleId === 'admin' || roleId === '3'" nzTitle="b) Kumpulan Eksekutif" nzBordered
+		[nzColumn]="1" class="mt-3">
 		<nz-descriptions-item nzTitle="Bilangan Waganegara Malaysia">
 			{{ verificationForm.value.personnel?.executive?.citizen ?? '-' }}
 		</nz-descriptions-item>
@@ -1221,35 +897,25 @@
 	</nz-descriptions>
 
 	<!-- Personnel: Junior Executive -->
-	<nz-descriptions
-		*ngIf="roleId === 'admin' || roleId === 'approver'"
-		nzTitle="c) Kumpulan Eksekutif Rendah"
-		nzBordered
-		[nzColumn]="1"
-		class="mt-3"
-	>
+	<nz-descriptions *ngIf="roleId === 'admin' || roleId === '3'" nzTitle="c) Kumpulan Eksekutif Rendah" nzBordered
+		[nzColumn]="1" class="mt-3">
 		<nz-descriptions-item nzTitle="Bilangan Waganegara Malaysia">
-			{{ verificationForm.value.personnel?.jrExecutive?.citizen ?? '-' }}
+			{{ verificationForm.value.personnel?.jr_executive?.citizen ?? '-' }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Bilangan Warga Negara Asing">
-			{{ verificationForm.value.personnel?.jrExecutive?.foreigner ?? '-' }}
+			{{ verificationForm.value.personnel?.jr_executive?.foreigner ?? '-' }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Bilangan Warganegara Malaysia Bumiputera">
-			{{ verificationForm.value.personnel?.jrExecutive?.bumiputera ?? '-' }}
+			{{ verificationForm.value.personnel?.jr_executive?.bumiputera ?? '-' }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Bilangan Warganegara Malaysia Bukan Bumiputera">
-			{{ verificationForm.value.personnel?.jrExecutive?.nonBumiputera ?? '-' }}
+			{{ verificationForm.value.personnel?.jr_executive?.nonBumiputera ?? '-' }}
 		</nz-descriptions-item>
 	</nz-descriptions>
 
 	<!-- Personnel: Clerical -->
-	<nz-descriptions
-		*ngIf="roleId === 'admin' || roleId === 'approver'"
-		nzTitle="d) Kumpulan Perkeranian"
-		nzBordered
-		[nzColumn]="1"
-		class="mt-3"
-	>
+	<nz-descriptions *ngIf="roleId === 'admin' || roleId === '3'" nzTitle="d) Kumpulan Perkeranian" nzBordered
+		[nzColumn]="1" class="mt-3">
 		<nz-descriptions-item nzTitle="Bilangan Waganegara Malaysia">
 			{{ verificationForm.value.personnel?.clerical?.citizen ?? '-' }}
 		</nz-descriptions-item>
@@ -1265,24 +931,19 @@
 	</nz-descriptions>
 
 	<!-- Personnel: Low Staff -->
-	<nz-descriptions
-		*ngIf="roleId === 'admin' || roleId === 'approver'"
-		nzTitle="e) Kumpulan Kakitangan Rendah"
-		nzBordered
-		[nzColumn]="1"
-		class="mt-3"
-	>
+	<nz-descriptions *ngIf="roleId === 'admin' || roleId === '3'" nzTitle="e) Kumpulan Kakitangan Rendah" nzBordered
+		[nzColumn]="1" class="mt-3">
 		<nz-descriptions-item nzTitle="Bilangan Waganegara Malaysia">
-			{{ verificationForm.value.personnel?.lowStaff?.citizen ?? '-' }}
+			{{ verificationForm.value.personnel?.low_staff?.citizen ?? '-' }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Bilangan Warga Negara Asing">
-			{{ verificationForm.value.personnel?.lowStaff?.foreigner ?? '-' }}
+			{{ verificationForm.value.personnel?.low_staff?.foreigner ?? '-' }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Bilangan Warganegara Malaysia Bumiputera">
-			{{ verificationForm.value.personnel?.lowStaff?.bumiputera ?? '-' }}
+			{{ verificationForm.value.personnel?.low_staff?.bumiputera ?? '-' }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Bilangan Warganegara Malaysia Bukan Bumiputera">
-			{{ verificationForm.value.personnel?.lowStaff?.nonBumiputera ?? '-' }}
+			{{ verificationForm.value.personnel?.low_staff?.nonBumiputera ?? '-' }}
 		</nz-descriptions-item>
 	</nz-descriptions>
 
@@ -1294,109 +955,94 @@
 </div>
 
 <div class="form-container" *ngIf="step === 5">
-	<form
-		*ngIf="roleId === 'agency'"
-		[formGroup]="verificationForm"
-		nz-form
-		nzLayout="horizontal"
-	>
+	<form *ngIf="roleId === 'agency'" [formGroup]="verificationForm" nz-form nzLayout="horizontal">
 		<legend>Seksyen 5: Dokumen Sokongan</legend>
 		<legend>Sila muat naik dokumen yang diperlukan di bawah</legend>
 
 		<!-- Dokumen Sokongan -->
 		<fieldset formGroupName="documents">
-			<div nz-row nzGap="small" style="margin-bottom: 12px">
-				<div nz-form-item nz-col nzSpan="24">
+			<div nz-row nzGap="24px" style="margin-bottom: 12px; gap: 24px 0;">
+				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Sijil Pendaftaram SSM</div>
-					<div nz-form-control>
-            <nz-upload
+					<div nz-form-control>						
+						<div class="upload-container">
+							<nz-upload [nzDisabled]="roleId !== 'agency'" (nzChange)="uploadChange($event, 'ssm')" [nzShowUploadList]="false"
+								[nzAccept]="['.pdf', '.docx', '.doc']" class="custom-upload">
 
-              [nzDisabled]="roleId !== 'agency'"
-              *ngIf="roleId === 'agency'"
-              nzAction="https://httpbin.org/post"
-              [nzHeaders]="{ authorization: 'authorization-text' }"
-              [nzFileList]="verificationForm.get('ssm')?.value || []"
-              (nzChange)="uploadChange($event, 'ssm')"
-              nzLimit="1"
-              nzAccept=".pdf,.png,.jpg,.jpeg"
-              [nzShowUploadList]="true"
-            >
-              <button nz-button>
-                <span nz-icon nzType="upload"></span>
-                Click to Upload
-              </button>
-            </nz-upload>
-						<input
-						  *ngIf="roleId === 'admin' || roleId === 'approver'"
-							nz-input
-							[value]="formData.documents.ssm"
-							style="width: 75%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'ssm')"
-							>
+								<div class="upload-area"
+									[class.has-file]="verificationForm.get(['documents', 'ssm'])?.value?.length > 0">
+									<div class="upload-content">
+										<div class="upload-text">
+											<span class="upload-hint">
+												<ng-container
+													*ngIf="verificationForm.get(['documents', 'ssm'])?.value?.length > 0; else hint">
+													{{ getFileName('ssm') }}
+												</ng-container>
+												<ng-template #hint>
+													Sila muat naik fail pdf/jpg (max 2 mb)
+												</ng-template>
+											</span>
+										</div>
+										<button nz-button type="button" nzType="primary" class="upload-button">Pilih
+											Fail</button>
+									</div>
+								</div>
+							</nz-upload>
+						</div>
+
+						<input *ngIf="roleId === 'admin' || roleId === '3'" nz-input formControlName="ssm"
+							style="width: 75%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link" (click)="handleAttachment('preview', 'ssm')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('download', 'ssm')"
-							>
+							<button nz-button nzType="link" (click)="handleAttachment('download', 'ssm')">
 								Download
 							</button>
 
 						</ng-container>
 					</div>
 				</div>
-			</div>
-			<div nz-row nzGap="small" style="margin-bottom: 12px">
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>
 						Salinan Sijil Akaun Pendaftaran Syarikat daripada Kementerian
 						Kewangan di bawah kod bidang: 222001
 					</div>
-					<div nz-form-control>
-            <nz-upload
-
-              [nzDisabled]="roleId !== 'agency'"
-              *ngIf="roleId === 'agency'"
-              nzAction="https://httpbin.org/post"
-              [nzHeaders]="{ authorization: 'authorization-text' }"
-              [nzFileList]="verificationForm.get('registeredAccountCert')?.value || []"
-              (nzChange)="uploadChange($event, 'registeredAccountCert')"
-              nzLimit="1"
-              nzAccept=".pdf,.png,.jpg,.jpeg"
-              [nzShowUploadList]="true"
-            >
-              <button nz-button>
-                <span nz-icon nzType="upload"></span>
-                Click to Upload
-              </button>
-            </nz-upload>
-						<input
-							nz-input
-              *ngIf="roleId === 'admin' || roleId === 'approver'"
-							[value]="formData.documents.registeredAccountCert"
-							style="width: 50%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'registeredAccountCert')"
-							>
+					<div nz-form-control>						
+						<div class="upload-container">
+							<nz-upload [nzDisabled]="roleId !== 'agency'" (nzChange)="uploadChange($event, 'registered_account_cert')" [nzShowUploadList]="false"
+								[nzAccept]="['.pdf', '.docx', '.doc']" class="custom-upload">
+	
+								<div class="upload-area"
+									[class.has-file]="verificationForm.get(['documents', 'registered_account_cert'])?.value?.length > 0">
+									<div class="upload-content">
+										<div class="upload-text">
+											<span class="upload-hint">
+												<ng-container
+													*ngIf="verificationForm.get(['documents', 'registered_account_cert'])?.value?.length > 0; else hint">
+													{{ getFileName('registered_account_cert') }}
+												</ng-container>
+												<ng-template #hint>
+													Sila muat naik fail pdf/jpg (max 2 mb)
+												</ng-template>
+											</span>
+										</div>
+										<button nz-button type="button" nzType="primary" class="upload-button">Pilih
+											Fail</button>
+									</div>
+								</div>
+							</nz-upload>
+						</div>
+						<input nz-input *ngIf="roleId === 'admin' || roleId === '3'"
+							formControlName="registered_account_cert" style="width: 50%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link"
+								(click)="handleAttachment('preview', 'registered_account_cert')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="
-                    handleAttachment('download', 'registeredAccountCert')
-                  "
-							>
+							<button nz-button nzType="link" (click)="
+					handleAttachment('download', 'registered_account_cert')
+				  ">
 								Download
 							</button>
 						</ng-container>
@@ -1406,189 +1052,168 @@
 					<div nz-form-label>
 						Salinan Maklumat Alamat Perniagaan / Borang 44
 					</div>
-					<div nz-form-control>
-            <nz-upload
-
-              [nzDisabled]="roleId !== 'agency'"
-              *ngIf="roleId === 'agency'"
-              nzAction="https://httpbin.org/post"
-              [nzHeaders]="{ authorization: 'authorization-text' }"
-              [nzFileList]="verificationForm.get('businessAddressInfo')?.value || []"
-              (nzChange)="uploadChange($event, 'businessAddressInfo')"
-              nzLimit="1"
-              nzAccept=".pdf,.png,.jpg,.jpeg"
-              [nzShowUploadList]="true"
-            >
-              <button nz-button>
-                <span nz-icon nzType="upload"></span>
-                Click to Upload
-              </button>
-            </nz-upload>
-						<input
-							*ngIf="roleId === 'admin' || roleId === 'approver'"
-							nz-input
-							[value]="formData.documents.businessAddressInfo"
-							style="width: 50%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'registeredAccountCert')"
-							>
+					<div nz-form-control>						
+						<div class="upload-container">
+							<nz-upload [nzDisabled]="roleId !== 'agency'" (nzChange)="uploadChange($event, 'business_address_info')" [nzShowUploadList]="false"
+								[nzAccept]="['.pdf', '.docx', '.doc']" class="custom-upload">
+	
+								<div class="upload-area"
+									[class.has-file]="verificationForm.get(['documents', 'business_address_info'])?.value?.length > 0">
+									<div class="upload-content">
+										<div class="upload-text">
+											<span class="upload-hint">
+												<ng-container
+													*ngIf="verificationForm.get(['documents', 'business_address_info'])?.value?.length > 0; else hint">
+													{{ getFileName('business_address_info') }}
+												</ng-container>
+												<ng-template #hint>
+													Sila muat naik fail pdf/jpg (max 2 mb)
+												</ng-template>
+											</span>
+										</div>
+										<button nz-button type="button" nzType="primary" class="upload-button">Pilih
+											Fail</button>
+									</div>
+								</div>
+							</nz-upload>
+						</div>
+						<input *ngIf="roleId === 'admin' || roleId === '3'" nz-input
+							formControlName="business_address_info" style="width: 50%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link"
+								(click)="handleAttachment('preview', 'registered_account_cert')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="
-                    handleAttachment('download', 'registeredAccountCert')
-                  "
-							>
+							<button nz-button nzType="link" (click)="
+					handleAttachment('download', 'registered_account_cert')
+				  ">
 								Download
 							</button>
 						</ng-container>
 					</div>
 				</div>
-			</div>
-			<div nz-row nzGap="small" style="margin-bottom: 12px">
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Salinan Maklumat Pengarah / Borang 49</div>
 					<div nz-form-control>
-            <nz-upload
-
-              [nzDisabled]="roleId !== 'agency'"
-              *ngIf="roleId === 'agency'"
-              nzAction="https://httpbin.org/post"
-              [nzHeaders]="{ authorization: 'authorization-text' }"
-              [nzFileList]="verificationForm.get('directorInfo')?.value || []"
-              (nzChange)="uploadChange($event, 'directorInfo')"
-              nzLimit="1"
-              nzAccept=".pdf,.png,.jpg,.jpeg"
-              [nzShowUploadList]="true"
-            >
-              <button nz-button>
-                <span nz-icon nzType="upload"></span>
-                Click to Upload
-              </button>
-            </nz-upload>
-						<input
-							*ngIf="roleId === 'admin' || roleId === 'approver'"
-							nz-input
-							[value]="formData.documents.directorInfo"
-							style="width: 50%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'directorInfo')"
-							>
+						
+						<div class="upload-container">
+							<nz-upload [nzDisabled]="roleId !== 'agency'" (nzChange)="uploadChange($event, 'director_info')" [nzShowUploadList]="false"
+								[nzAccept]="['.pdf', '.docx', '.doc']" class="custom-upload">
+	
+								<div class="upload-area"
+									[class.has-file]="verificationForm.get(['documents', 'director_info'])?.value?.length > 0">
+									<div class="upload-content">
+										<div class="upload-text">
+											<span class="upload-hint">
+												<ng-container
+													*ngIf="verificationForm.get(['documents', 'director_info'])?.value?.length > 0; else hint">
+													{{ getFileName('director_info') }}
+												</ng-container>
+												<ng-template #hint>
+													Sila muat naik fail pdf/jpg (max 2 mb)
+												</ng-template>
+											</span>
+										</div>
+										<button nz-button type="button" nzType="primary" class="upload-button">Pilih
+											Fail</button>
+									</div>
+								</div>
+							</nz-upload>
+						</div>
+						<input *ngIf="roleId === 'admin' || roleId === '3'" nz-input formControlName="director_info"
+							style="width: 50%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link" (click)="handleAttachment('preview', 'director_info')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('download', 'directorInfo')"
-							>
+							<button nz-button nzType="link" (click)="handleAttachment('download', 'director_info')">
 								Download
 							</button>
-
+	
 						</ng-container>
 					</div>
 				</div>
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Salinan Maklumat Pemegang Saham / Borang 24</div>
-					<div nz-form-control>
-            <nz-upload
-
-              [nzDisabled]="roleId !== 'agency'"
-              *ngIf="roleId === 'agency'"
-              nzAction="https://httpbin.org/post"
-              [nzHeaders]="{ authorization: 'authorization-text' }"
-              [nzFileList]="verificationForm.get('shareholderInfo')?.value || []"
-              (nzChange)="uploadChange($event, 'shareholderInfo')"
-              nzLimit="1"
-              nzAccept=".pdf,.png,.jpg,.jpeg"
-              [nzShowUploadList]="true"
-            >
-              <button nz-button>
-                <span nz-icon nzType="upload"></span>
-                Click to Upload
-              </button>
-            </nz-upload>
-						<input
-							*ngIf="roleId === 'admin' || roleId === 'approver'"
-							nz-input
-							[value]="formData.documents.shareholderInfo"
-							style="width: 50%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'shareholderInfo')"
-							>
+					<div nz-form-control>						
+						<div class="upload-container">
+							<nz-upload [nzDisabled]="roleId !== 'agency'" (nzChange)="uploadChange($event, 'shareholder_info')" [nzShowUploadList]="false"
+								[nzAccept]="['.pdf', '.docx', '.doc']" class="custom-upload">
+	
+								<div class="upload-area"
+									[class.has-file]="verificationForm.get(['documents', 'shareholder_info'])?.value?.length > 0">
+									<div class="upload-content">
+										<div class="upload-text">
+											<span class="upload-hint">
+												<ng-container
+													*ngIf="verificationForm.get(['documents', 'shareholder_info'])?.value?.length > 0; else hint">
+													{{ getFileName('shareholder_info') }}
+												</ng-container>
+												<ng-template #hint>
+													Sila muat naik fail pdf/jpg (max 2 mb)
+												</ng-template>
+											</span>
+										</div>
+										<button nz-button type="button" nzType="primary" class="upload-button">Pilih
+											Fail</button>
+									</div>
+								</div>
+							</nz-upload>
+						</div>
+						<input *ngIf="roleId === 'admin' || roleId === '3'" nz-input formControlName="shareholder_info"
+							style="width: 50%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link" (click)="handleAttachment('preview', 'shareholder_info')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('download', 'shareholderInfo')"
-							>
+							<button nz-button nzType="link" (click)="handleAttachment('download', 'shareholder_info')">
 								Download
 							</button>
-
+	
 						</ng-container>
 					</div>
 				</div>
-			</div>
-			<div nz-row nzGap="small" style="margin-bottom: 12px">
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>
 						Salinan Dokumen di bawah Akta Syarikat 2016 (Seksyen 46(3), Seksyen
 						51, Seksyen 58, Seksyen 78 dan Seksyen 105)
 					</div>
 					<div nz-form-control>
-            <nz-upload
-
-              [nzDisabled]="roleId !== 'agency'"
-              *ngIf="roleId === 'agency'"
-              nzAction="https://httpbin.org/post"
-              [nzHeaders]="{ authorization: 'authorization-text' }"
-              [nzFileList]="verificationForm.get('companyAct')?.value || []"
-              (nzChange)="uploadChange($event, 'companyAct')"
-              nzLimit="1"
-              nzAccept=".pdf,.png,.jpg,.jpeg"
-              [nzShowUploadList]="true"
-            >
-              <button nz-button>
-                <span nz-icon nzType="upload"></span>
-                Click to Upload
-              </button>
-            </nz-upload>
-						<input
-              *ngIf="roleId === 'admin' || roleId === 'approver'"
-							nz-input
-							[value]="formData.documents.companyAct"
-							style="width: 50%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'companyAct')"
-							>
+						
+						<div class="upload-container">
+							<nz-upload [nzDisabled]="roleId !== 'agency'" (nzChange)="uploadChange($event, 'company_act')" [nzShowUploadList]="false"
+								[nzAccept]="['.pdf', '.docx', '.doc']" class="custom-upload">
+	
+								<div class="upload-area"
+									[class.has-file]="verificationForm.get(['documents', 'company_act'])?.value?.length > 0">
+									<div class="upload-content">
+										<div class="upload-text">
+											<span class="upload-hint">
+												<ng-container
+													*ngIf="verificationForm.get(['documents', 'company_act'])?.value?.length > 0; else hint">
+													{{ getFileName('company_act') }}
+												</ng-container>
+												<ng-template #hint>
+													Sila muat naik fail pdf/jpg (max 2 mb)
+												</ng-template>
+											</span>
+										</div>
+										<button nz-button type="button" nzType="primary" class="upload-button">Pilih
+											Fail</button>
+									</div>
+								</div>
+							</nz-upload>
+						</div>
+						<input *ngIf="roleId === 'admin' || roleId === '3'" nz-input formControlName="company_act"
+							style="width: 50%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link" (click)="handleAttachment('preview', 'company_act')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('download', 'companyAct')"
-							>
+							<button nz-button nzType="link" (click)="handleAttachment('download', 'company_act')">
 								Download
 							</button>
-
+	
 						</ng-container>
 					</div>
 				</div>
@@ -1596,92 +1221,83 @@
 					<div nz-form-label>
 						(SST) daripada Jabatan Kastam Diraja Malaysia
 					</div>
-					<div nz-form-control>
-            <nz-upload
-
-              [nzDisabled]="roleId !== 'agency'"
-              *ngIf="roleId === 'agency'"
-              nzAction="https://httpbin.org/post"
-              [nzHeaders]="{ authorization: 'authorization-text' }"
-              [nzFileList]="verificationForm.get('sstApprovalLetter')?.value || []"
-              (nzChange)="uploadChange($event, 'sstApprovalLetter')"
-              nzLimit="1"
-              nzAccept=".pdf,.png,.jpg,.jpeg"
-              [nzShowUploadList]="true"
-            >
-              <button nz-button>
-                <span nz-icon nzType="upload"></span>
-                Click to Upload
-              </button>
-            </nz-upload>
-						<input
-						  *ngIf="roleId === 'admin' || roleId === 'approver'"
-							nz-input
-							[value]="formData.documents.sstApprovalLetter"
-							style="width: 50%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'sstApprovalLetter')"
-							>
+					<div nz-form-control>					
+						<div class="upload-container">
+							<nz-upload [nzDisabled]="roleId !== 'agency'" (nzChange)="uploadChange($event, 'sst_approval_letter')" [nzShowUploadList]="false"
+								[nzAccept]="['.pdf', '.docx', '.doc']" class="custom-upload">
+	
+								<div class="upload-area"
+									[class.has-file]="verificationForm.get(['documents', 'sst_approval_letter'])?.value?.length > 0">
+									<div class="upload-content">
+										<div class="upload-text">
+											<span class="upload-hint">
+												<ng-container
+													*ngIf="verificationForm.get(['documents', 'sst_approval_letter'])?.value?.length > 0; else hint">
+													{{ getFileName('sst_approval_letter') }}
+												</ng-container>
+												<ng-template #hint>
+													Sila muat naik fail pdf/jpg (max 2 mb)
+												</ng-template>
+											</span>
+										</div>
+										<button nz-button type="button" nzType="primary" class="upload-button">Pilih
+											Fail</button>
+									</div>
+								</div>
+							</nz-upload>
+						</div>
+						<input *ngIf="roleId === 'admin' || roleId === '3'" nz-input
+							formControlName="sst_approval_letter" style="width: 50%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link"
+								(click)="handleAttachment('preview', 'sst_approval_letter')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('download', 'sstApprovalLetter')"
-							>
+							<button nz-button nzType="link"
+								(click)="handleAttachment('download', 'sst_approval_letter')">
 								Download
 							</button>
 						</ng-container>
 					</div>
 				</div>
-			</div>
-			<div nz-row nzGap="small" style="margin-bottom: 12px">
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>
 						Salinan Surat Pelantikan Syarikat sebagai Agensi Pengiklanan oleh
 						Klien <br />
 					</div>
-					<div nz-form-control>
-            <nz-upload
-
-              [nzDisabled]="roleId !== 'agency'"
-              *ngIf="roleId === 'agency'"
-              nzAction="https://httpbin.org/post"
-              [nzHeaders]="{ authorization: 'authorization-text' }"
-              [nzFileList]="verificationForm.get('appointmentLetter')?.value || []"
-              (nzChange)="uploadChange($event, 'appointmentLetter')"
-              nzLimit="1"
-              nzAccept=".pdf,.png,.jpg,.jpeg"
-              [nzShowUploadList]="true"
-            >
-              <button nz-button>
-                <span nz-icon nzType="upload"></span>
-                Click to Upload
-              </button>
-            </nz-upload>
-						<input
-						  *ngIf="roleId === 'admin' || roleId === 'approver'"
-							nz-input
-							[value]="formData.documents.appointmentLetter"
-							style="width: 50%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'appointmentLetter')"
-							>
+					<div nz-form-control>						
+						<div class="upload-container">
+							<nz-upload [nzDisabled]="roleId !== 'agency'" (nzChange)="uploadChange($event, 'appointment_letter')" [nzShowUploadList]="false"
+								[nzAccept]="['.pdf', '.docx', '.doc']" class="custom-upload" >
+	
+								<div class="upload-area"
+									[class.has-file]="verificationForm.get(['documents', 'appointment_letter'])?.value?.length > 0">
+									<div class="upload-content">
+										<div class="upload-text">
+											<span class="upload-hint">
+												<ng-container
+													*ngIf="verificationForm.get(['documents', 'appointment_letter'])?.value?.length > 0; else hint">
+													{{ getFileName('appointment_letter') }}
+												</ng-container>
+												<ng-template #hint>
+													Sila muat naik fail pdf/jpg (max 2 mb)
+												</ng-template>
+											</span>
+										</div>
+										<button nz-button type="button" nzType="primary" class="upload-button">Pilih
+											Fail</button>
+									</div>
+								</div>
+							</nz-upload>
+						</div>
+						<input *ngIf="roleId === 'admin' || roleId === '3'" nz-input
+							formControlName="appointment_letter" style="width: 50%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link" (click)="handleAttachment('preview', 'appointment_letter')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('download', 'appointmentLetter')"
-							>
+							<button nz-button nzType="link"
+								(click)="handleAttachment('download', 'appointment_letter')">
 								Download
 							</button>
 						</ng-container>
@@ -1692,40 +1308,41 @@
 	</form>
 
 	<!-- Documents -->
-	<nz-descriptions *ngIf="roleId === 'admin' || roleId === 'approver'" nzTitle="Dokumen Sokongan" nzBordered [nzLayout]="'horizontal'" nzBordered [nzColumn]="1">
+	<nz-descriptions *ngIf="roleId === 'admin' || roleId === '3'" nzTitle="Dokumen Sokongan" nzBordered
+		[nzLayout]="'horizontal'" nzBordered [nzColumn]="1">
 		<nz-descriptions-item nzTitle="Sijil Pendaftaram SSM">
-			{{ verificationForm.value.companyProfile.companyName || "-" }}
+			{{ verificationForm.value.information.companyName || "-" }}
 		</nz-descriptions-item>
-		<nz-descriptions-item nzTitle="Salinan Sijil Akaun Pendaftaran Syarikat daripada Kementerian Kewangan di bawah kod bidang: 222001">
-			{{ verificationForm.value.companyProfile.ssmNo || "-" }}
+		<nz-descriptions-item
+			nzTitle="Salinan Sijil Akaun Pendaftaran Syarikat daripada Kementerian Kewangan di bawah kod bidang: 222001">
+			{{ verificationForm.value.information.ssmNo || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Salinan Maklumat Alamat Perniagaan / Borang 44">
-			{{ verificationForm.value.companyProfile.picName || "-" }}
+			{{ verificationForm.value.information.picName || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Salinan Maklumat Pengarah / Borang 49">
-			{{ verificationForm.value.companyProfile.email || "-" }}
+			{{ verificationForm.value.information.email || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Salinan Maklumat Pemegang Saham / Borang 24">
-			{{ verificationForm.value.companyProfile.phoneNumber || "-" }}
+			{{ verificationForm.value.information.phoneNumber || "-" }}
 		</nz-descriptions-item>
-		<nz-descriptions-item nzTitle="Salinan Dokumen di bawah Akta Syarikat 2016 (Seksyen 46(3), Seksyen 51, Seksyen 58, Seksyen 78 dan Seksyen 105">
-			{{ verificationForm.value.companyProfile.businessEndDate || "-" }}
+		<nz-descriptions-item
+			nzTitle="Salinan Dokumen di bawah Akta Syarikat 2016 (Seksyen 46(3), Seksyen 51, Seksyen 58, Seksyen 78 dan Seksyen 105">
+			{{ verificationForm.value.information.businessEndDate || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle=">(SST) daripada Jabatan Kastam Diraja Malaysia">
-			{{ verificationForm.value.companyProfile.registrationNo || "-" }}
+			{{ verificationForm.value.information.registration_no || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Salinan Surat Pelantikan Syarikat sebagai Agensi Pengiklanan oleh Klien">
-			{{ verificationForm.value.companyProfile.companyEstablishedDate || "-" }}
+			{{ verificationForm.value.information.company_established_date || "-" }}
 		</nz-descriptions-item>
 	</nz-descriptions>
-	<div
-		style="
+	<div style="
 			margin-top: 24px;
 			gap: 12px;
 			display: flex;
 			justify-content: flex-end;
-		"
-	>
+		">
 
 		<button nz-button nzType="default" (click)="prevStep()">Kembali</button>
 		<button *ngIf="roleId === 'agency'" nz-button nzType="primary" (click)="saveDraft()">Simpan Draf</button>
@@ -1737,77 +1354,47 @@
 	<!-- Pengesahan -->
 	<form *ngIf="roleId === 'agency'" [formGroup]="verificationForm" nz-form nzLayout="horizontal">
 		<legend>
-      Seksyen 1: Profil Syarikat
-      <span class="edit-icon" nz-icon nzType="edit" nzTheme="outline" (click)="goToStep(1)"></span>
-    </legend>
+			Seksyen 1: Profil Syarikat
+			<span class="edit-icon" nz-icon nzType="edit" nzTheme="outline" (click)="goToStep(1)"></span>
+		</legend>
 
-		<fieldset formGroupName="companyProfile">
+		<fieldset formGroupName="information">
 			<div nz-row nzGap="small" style="margin-bottom: 12px">
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Nama Syarikat</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.companyName"
-							[disabled]="true"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="companyName" [disabled]="true" style="width: 90%" />
 					</div>
 				</div>
-				<div
-					nz-form-item
-					nz-col
-					nzSpan="12"
-					*ngIf="user_type_id === 'agency'"
-				>
+				<div nz-form-item nz-col nzSpan="12" *ngIf="user_type_id === 'agency'">
 					<div nz-form-label>No. SSM</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.ssmNo"
-							[disabled]="true"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="ssmNo" [disabled]="true" style="width: 90%" />
 					</div>
 				</div>
-				<div
-					nz-form-item
-					nz-col
-					nzSpan="12"
-					*ngIf="user_type_id === '4'"
-				>
+				<div nz-form-item nz-col nzSpan="12" *ngIf="user_type_id === '4'">
 					<div nz-form-label>No. Pendaftaran Perniagaan</div>
-					<div nz-form-control>
+					<!-- <div nz-form-control>
 						<input
 							nz-input
-							[value]="formData.companyProfile.businessRegistrationNo"
+							formControlName="businessRegistrationNo"							
 							[disabled]="true"
 							style="width: 90%"
 						/>
-					</div>
+					</div> -->
 				</div>
 			</div>
 			<div nz-row nzGap="small" style="margin-bottom: 12px">
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Nama Penuh Pegawai (PIC)</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.picName"
-							[disabled]="true"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="picName" [disabled]="true" style="width: 90%" />
 					</div>
 				</div>
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Emel Rasmi</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.email"
-							[disabled]="true"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="email" [disabled]="true" style="width: 90%" />
 					</div>
 				</div>
 			</div>
@@ -1815,27 +1402,14 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>No. Telefon</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.phoneNumber"
-							[disabled]="true"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="phoneNumber" [disabled]="true" style="width: 90%" />
 					</div>
 				</div>
-				<div
-					nz-form-item
-					nz-col
-					nzSpan="12"
-					*ngIf="formData.companyProfile.user_type_id?.value === '4'"
-				>
+				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Tarikh Tamat Perniagaan</div>
 					<div nz-form-control>
-						<nz-date-picker
-							nzFormat="dd/MM/yyyy"
-							formControlName="businessEndDate"
-							style="width: 90%"
-						></nz-date-picker>
+						<nz-date-picker nzFormat="dd/MM/yyyy" formControlName="businessEndDate"
+							style="width: 90%"></nz-date-picker>
 					</div>
 				</div>
 			</div>
@@ -1843,12 +1417,8 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>No. Rujukan Pendaftaran (MOF)</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.registrationNo"
-							style="width: 90%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
+						<input nz-input formControlName="registration_no" style="width: 90%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
 
 						</ng-container>
 					</div>
@@ -1856,18 +1426,11 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Tempoh Sah Laku Sijil MOF</div>
 					<div nz-form-control>
-						<nz-date-picker
-							nzFormat="dd/MM/yyyy"
-							formControlName="mofStartDate"
-							style="width: calc(45% - 6px)"
-							[ngStyle]="{ 'margin-right': '12px' }"
-						></nz-date-picker>
-						<nz-date-picker
-							nzFormat="dd/MM/yyyy"
-							formControlName="mofEndDate"
-							style="width: calc(45% - 6px)"
-						></nz-date-picker>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
+						<nz-date-picker nzFormat="dd/MM/yyyy" formControlName="mof_start_date"
+							style="width: calc(45% - 6px)" [ngStyle]="{ 'margin-right': '12px' }"></nz-date-picker>
+						<nz-date-picker nzFormat="dd/MM/yyyy" formControlName="mof_end_date"
+							style="width: calc(45% - 6px)"></nz-date-picker>
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
 
 						</ng-container>
 					</div>
@@ -1876,21 +1439,14 @@
 			<div nz-row nzGap="small" style="margin-bottom: 12px">
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.cpRegistrationNo"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="cp_registration_no" style="width: 90%" />
 					</div>
 				</div>
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Tarikh Penubuhan Syarikat</div>
 					<div nz-form-control>
-						<nz-date-picker
-							nzFormat="dd/MM/yyyy"
-							formControlName="companyEstablishedDate"
-							style="width: 90%"
-						></nz-date-picker>
+						<nz-date-picker nzFormat="dd/MM/yyyy" formControlName="company_established_date"
+							style="width: 90%"></nz-date-picker>
 					</div>
 				</div>
 			</div>
@@ -1898,22 +1454,14 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Modal yang Dibenarkan (RM)</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.authorizedCapital"
-							style="width: 90%"
-						/>
+						<input nz-input formControlName="authorized_capital" style="width: 90%" />
 					</div>
 				</div>
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Modal yang Dikeluarkan (RM)</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.issuedCapital"
-							style="width: 90%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
+						<input nz-input formControlName="issued_capital" style="width: 90%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
 
 						</ng-container>
 					</div>
@@ -1923,12 +1471,8 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Alamat Pejabat Terkini</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.companyProfile.officeAddress"
-							style="width: 90%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
+						<input nz-input formControlName="office_address" style="width: 90%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
 
 						</ng-container>
 					</div>
@@ -1937,42 +1481,31 @@
 		</fieldset>
 
 		<legend>
-      Seksyen 2: Maklumat Pengarah dan Pemegang Syer
-      <span class="edit-icon" nz-icon nzType="edit" nzTheme="outline" (click)="goToStep(2)"></span>
-    </legend>
+			Seksyen 2: Maklumat Pengarah dan Pemegang Syer
+			<span class="edit-icon" nz-icon nzType="edit" nzTheme="outline" (click)="goToStep(2)"></span>
+		</legend>
 		<legend>Maklumat Pengarah, Pengarah Urusan dan Setiausaha Syarikat</legend>
 
 		<!-- Pengarah -->
-		<fieldset formArrayName="director">
+		<fieldset formArrayName="directors">
 
 			<legend>Maklumat Pengarah</legend>
 
-			<div
-				*ngFor="let director of directorFormArray.controls; let i = index"
-				[formGroupName]="i"
-			>
+			<div *ngFor="let directors of directorFormArray.controls; let i = index" [formGroupName]="i">
 				<div nz-row nzGap="small" style="margin-bottom: 12px">
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Nama</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="name"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="name" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Jawatan</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="position"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="position" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
@@ -1982,23 +1515,15 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Alamat</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="directorAddress"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="address" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Warganegara</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="nationality"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nationality"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2008,12 +1533,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>No. Kad Pengenalan</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="icNo"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="ic_no" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
@@ -2026,12 +1547,7 @@
 			</div>
 
 			<div class="button-wrapper">
-				<button
-					nz-button
-					nzType="primary"
-					[ngStyle]="{ margin: '0 auto' }"
-					(click)="addDirector()"
-				>
+				<button nz-button nzType="primary" [ngStyle]="{ margin: '0 auto' }" (click)="addDirector()">
 					<span nz-icon nzType="plus"></span>
 					Tambah
 				</button>
@@ -2039,36 +1555,25 @@
 		</fieldset>
 
 		<!-- Pengarah Urusan -->
-		<fieldset formArrayName="managingDirector">
+		<fieldset formArrayName="managing_directors">
 
 			<legend>Maklumat Pengarah Urusan</legend>
 
-			<div
-				*ngFor="let director of managingDirectorFormArray.controls; let i = index"
-				[formGroupName]="i"
-			>
+			<div *ngFor="let directors of managingDirectorFormArray.controls; let i = index" [formGroupName]="i">
 				<div nz-row nzGap="small" style="margin-bottom: 12px">
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Nama</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="name"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="name" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Jawatan</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="position"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="position" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
@@ -2078,23 +1583,15 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Alamat</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="directorAddress"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="address" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Warganegara</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="nationality"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nationality"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2104,12 +1601,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>No. Kad Pengenalan</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="icNo"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="ic_no" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
@@ -2122,12 +1615,7 @@
 			</div>
 
 			<div class="button-wrapper">
-				<button
-					nz-button
-					nzType="primary"
-					[ngStyle]="{ margin: '0 auto' }"
-					(click)="addManagingDirector()"
-				>
+				<button nz-button nzType="primary" [ngStyle]="{ margin: '0 auto' }" (click)="addManagingDirector()">
 					<span nz-icon nzType="plus"></span>
 					Tambah
 				</button>
@@ -2135,36 +1623,25 @@
 		</fieldset>
 
 		<!-- Setiausaha Syarikat -->
-		<fieldset formArrayName="secretary">
+		<fieldset formArrayName="secretaries">
 
 			<legend>Maklumat Setiausaha Syarikat</legend>
 
-			<div
-				*ngFor="let secretary of secretaryFormArray.controls; let i = index"
-				[formGroupName]="i"
-			>
+			<div *ngFor="let secretaries of secretaryFormArray.controls; let i = index" [formGroupName]="i">
 				<div nz-row nzGap="small" style="margin-bottom: 12px">
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Nama</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="name"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="name" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Jawatan</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="position"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="position" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
@@ -2174,23 +1651,15 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Alamat</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="directorAddress"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="address" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Warganegara</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="nationality"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nationality"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2200,12 +1669,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>No. Kad Pengenalan</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="icNo"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="ic_no" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
@@ -2218,12 +1683,7 @@
 			</div>
 
 			<div class="button-wrapper">
-				<button
-					nz-button
-					nzType="primary"
-					[ngStyle]="{ margin: '0 auto' }"
-					(click)="addSecretary()"
-				>
+				<button nz-button nzType="primary" [ngStyle]="{ margin: '0 auto' }" (click)="addSecretary()">
 					<span nz-icon nzType="plus"></span>
 					Tambah
 				</button>
@@ -2231,38 +1691,27 @@
 		</fieldset>
 
 		<!-- Pemegang Syer -->
-		<fieldset formArrayName="shareholder">
+		<fieldset formArrayName="shareholders">
 			<legend>Maklumat Pemegang Syer</legend>
 
-			<div
-				*ngFor="
-            let shareholder of shareholderFormArray.controls;
+			<div *ngFor="
+            let shareholders of shareholderFormArray.controls;
             let i = index
-          "
-				[formGroupName]="i"
-			>
+          " [formGroupName]="i">
 				<div nz-row nzGap="small" style="margin-bottom: 12px">
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Nama</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="name"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="name" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Warganegara</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="nationality"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nationality"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2272,12 +1721,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Syer</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="totalShare"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="total_share"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2290,12 +1735,7 @@
 			</div>
 
 			<div class="button-wrapper">
-				<button
-					nz-button
-					nzType="primary"
-					[ngStyle]="{ margin: '0 auto' }"
-					(click)="addShareholder()"
-				>
+				<button nz-button nzType="primary" [ngStyle]="{ margin: '0 auto' }" (click)="addShareholder()">
 					<span nz-icon nzType="plus"></span>
 					Tambah
 				</button>
@@ -2303,40 +1743,29 @@
 		</fieldset>
 
 		<legend>
-      Seksyen 3: Klien dan Bajet
-      <span class="edit-icon" nz-icon nzType="edit" nzTheme="outline" (click)="goToStep(3)"></span>
-    </legend>
+			Seksyen 3: Klien dan Bajet
+			<span class="edit-icon" nz-icon nzType="edit" nzTheme="outline" (click)="goToStep(3)"></span>
+		</legend>
 
 		<!-- Klien dan Bajet -->
-		<fieldset formArrayName="clientBudget">
+		<fieldset formArrayName="clients">
 			<legend>Maklumat Klien dan Bajet</legend>
 
-			<div
-				*ngFor="let client of clientBudgetFormArray.controls; let i = index"
-				[formGroupName]="i"
-			>
+			<div *ngFor="let client of clientBudgetFormArray.controls; let i = index" [formGroupName]="i">
 				<div nz-row nzGap="small" style="margin-bottom: 12px">
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Nama</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="name"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="name" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Jumlah Belanjawan Setahun</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="annualBudget"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="annual_budget"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2346,12 +1775,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Jumlah Anggaran yang Dibenarkan melalui RTM</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								formControlName="spentBudget"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="spent_budget"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2364,12 +1789,7 @@
 			</div>
 
 			<div class="button-wrapper">
-				<button
-					nz-button
-					nzType="primary"
-					[ngStyle]="{ margin: '0 auto' }"
-					(click)="addClient()"
-				>
+				<button nz-button nzType="primary" [ngStyle]="{ margin: '0 auto' }" (click)="addClient()">
 					<span nz-icon nzType="plus"></span>
 					Tambah
 				</button>
@@ -2377,9 +1797,9 @@
 		</fieldset>
 
 		<legend>
-      Seksyen 4: Kakitangan
-      <span class="edit-icon" nz-icon nzType="edit" nzTheme="outline" (click)="goToStep(4)"></span>
-    </legend>
+			Seksyen 4: Kakitangan
+			<span class="edit-icon" nz-icon nzType="edit" nzTheme="outline" (click)="goToStep(4)"></span>
+		</legend>
 
 		<fieldset formGroupName="personnel">
 			<!-- Pengurusan Ikhtisas -->
@@ -2389,24 +1809,16 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Waganegara Malaysia</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.management.citizen"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="citizen" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warga Negara Asing</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.management.foreigner"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="foreigner"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2415,12 +1827,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warganegara Malaysia Bumiputera</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.management.bumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="bumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2429,12 +1837,8 @@
 							Bilangan Warganegara Malaysia Bukan Bumiputera
 						</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.management.nonBumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nonBumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2448,24 +1852,16 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Waganegara Malaysia</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.executive.citizen"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="citizen" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warga Negara Asing</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.executive.foreigner"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="foreigner"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2474,12 +1870,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warganegara Malaysia Bumiputera</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.executive.bumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="bumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2488,12 +1880,8 @@
 							Bilangan Warganegara Malaysia Bukan Bumiputera
 						</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.executive.nonBumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nonBumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2501,30 +1889,22 @@
 			</fieldset>
 
 			<!-- Eksekutif Rendah -->
-			<fieldset formGroupName="jrExecutive">
+			<fieldset formGroupName="jr_executive">
 				<legend>c) Kumpulan Eksekutif Rendah</legend>
 				<div nz-row nzGap="small" style="margin-bottom: 12px">
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Waganegara Malaysia</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.jrExecutive.citizen"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="citizen" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warga Negara Asing</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.jrExecutive.foreigner"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="foreigner"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2533,24 +1913,16 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warganegara Malaysia Bumiputera</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.jrExecutive.bumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="bumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warganegara Malaysia Bukan Bumiputera</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.jrExecutive.nonBumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nonBumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2564,24 +1936,16 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Waganegara Malaysia</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.clerical.citizen"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="citizen" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warga Negara Asing</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.clerical.foreigner"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="foreigner"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2590,12 +1954,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warganegara Malaysia Bumiputera</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.clerical.bumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="bumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2604,12 +1964,8 @@
 							Bilangan Warganegara Malaysia Bukan Bumiputera
 						</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.clerical.nonBumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nonBumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2617,30 +1973,22 @@
 			</fieldset>
 
 			<!-- Kakitangan Rendah -->
-			<fieldset formGroupName="lowStaff">
+			<fieldset formGroupName="low_staff">
 				<legend>a) Kumpulan Kakitangan Rendah</legend>
 				<div nz-row nzGap="small" style="margin-bottom: 12px">
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Waganegara Malaysia</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.lowStaff.citizen"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="citizen" [disabled]="roleId === 'admin' || roleId === '3'"
+								style="width: 90%" />
 
 						</div>
 					</div>
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warga Negara Asing</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.lowStaff.foreigner"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="foreigner"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2649,12 +1997,8 @@
 					<div nz-form-item nz-col nzSpan="12">
 						<div nz-form-label>Bilangan Warganegara Malaysia Bumiputera</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.lowStaff.bumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="bumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2663,12 +2007,8 @@
 							Bilangan Warganegara Malaysia Bukan Bumiputera
 						</div>
 						<div nz-form-control>
-							<input
-								nz-input
-								[value]="formData.personnel.lowStaff.nonBumiputera"
-								[disabled]="roleId === 'admin' || roleId === 'approver'"
-								style="width: 90%"
-							/>
+							<input nz-input formControlName="nonBumiputera"
+								[disabled]="roleId === 'admin' || roleId === '3'" style="width: 90%" />
 
 						</div>
 					</div>
@@ -2677,9 +2017,9 @@
 		</fieldset>
 
 		<legend>
-      Seksyen 5: Dokumen Sokongan
-      <span class="edit-icon" nz-icon nzType="edit" nzTheme="outline" (click)="goToStep(5)"></span>
-    </legend>
+			Seksyen 5: Dokumen Sokongan
+			<span class="edit-icon" nz-icon nzType="edit" nzTheme="outline" (click)="goToStep(5)"></span>
+		</legend>
 		<legend>Sila muat naik dokumen yang diperlukan di bawah</legend>
 
 		<!-- Dokumen Sokongan -->
@@ -2688,25 +2028,13 @@
 				<div nz-form-item nz-col nzSpan="24">
 					<div nz-form-label>Sijil Pendaftaram SSM</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.documents.ssm"
-							[disabled]="roleId === 'admin' || roleId === 'approver'"
-							style="width: 75%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'ssm')"
-							>
+						<input nz-input formControlName="ssm" [disabled]="roleId === 'admin' || roleId === '3'"
+							style="width: 75%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link" (click)="handleAttachment('preview', 'ssm')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('download', 'ssm')"
-							>
+							<button nz-button nzType="link" (click)="handleAttachment('download', 'ssm')">
 								Download
 							</button>
 
@@ -2716,29 +2044,19 @@
 			</div>
 			<div nz-row nzGap="small" style="margin-bottom: 12px">
 				<div nz-form-item nz-col nzSpan="12">
-					<div nz-form-label>Salinan Sijil Akaun Pendaftaran Syarikat daripada Kementerian Kewangan di bawah kod bidang: 222001</div>
+					<div nz-form-label>Salinan Sijil Akaun Pendaftaran Syarikat daripada Kementerian Kewangan di bawah
+						kod bidang: 222001</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.documents.registeredAccountCert"
-							[disabled]="roleId === 'admin' || roleId === 'approver'"
-							style="width: 50%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'registeredAccountCert')"
-							>
+						<input nz-input formControlName="registered_account_cert"
+							[disabled]="roleId === 'admin' || roleId === '3'" style="width: 50%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link"
+								(click)="handleAttachment('preview', 'registered_account_cert')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="
-                    handleAttachment('download', 'registeredAccountCert')
-                  "
-							>
+							<button nz-button nzType="link" (click)="
+                    handleAttachment('download', 'registered_account_cert')
+                  ">
 								Download
 							</button>
 						</ng-container>
@@ -2747,27 +2065,16 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Salinan Maklumat Alamat Perniagaan / Borang 44</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.documents.businessAddressInfo"
-							[disabled]="roleId === 'admin' || roleId === 'approver'"
-							style="width: 50%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'registeredAccountCert')"
-							>
+						<input nz-input formControlName="business_address_info"
+							[disabled]="roleId === 'admin' || roleId === '3'" style="width: 50%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link"
+								(click)="handleAttachment('preview', 'registered_account_cert')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="
-                    handleAttachment('download', 'registeredAccountCert')
-                  "
-							>
+							<button nz-button nzType="link" (click)="
+                    handleAttachment('download', 'registered_account_cert')
+                  ">
 								Download
 							</button>
 						</ng-container>
@@ -2778,25 +2085,13 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Salinan Maklumat Pengarah / Borang 49</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.documents.directorInfo"
-							[disabled]="roleId === 'admin' || roleId === 'approver'"
-							style="width: 50%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'directorInfo')"
-							>
+						<input nz-input formControlName="director_info"
+							[disabled]="roleId === 'admin' || roleId === '3'" style="width: 50%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link" (click)="handleAttachment('preview', 'director_info')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('download', 'directorInfo')"
-							>
+							<button nz-button nzType="link" (click)="handleAttachment('download', 'director_info')">
 								Download
 							</button>
 
@@ -2806,25 +2101,13 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>Salinan Maklumat Pemegang Saham / Borang 24</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.documents.shareholderInfo"
-							[disabled]="roleId === 'admin' || roleId === 'approver'"
-							style="width: 50%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'shareholderInfo')"
-							>
+						<input nz-input formControlName="shareholder_info"
+							[disabled]="roleId === 'admin' || roleId === '3'" style="width: 50%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link" (click)="handleAttachment('preview', 'shareholder_info')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('download', 'shareholderInfo')"
-							>
+							<button nz-button nzType="link" (click)="handleAttachment('download', 'shareholder_info')">
 								Download
 							</button>
 
@@ -2834,27 +2117,16 @@
 			</div>
 			<div nz-row nzGap="small" style="margin-bottom: 12px">
 				<div nz-form-item nz-col nzSpan="12">
-					<div nz-form-label>Salinan Dokumen di bawah Akta Syarikat 2016 (Seksyen 46(3), Seksyen 51, Seksyen 58, Seksyen 78 dan Seksyen 105)</div>
+					<div nz-form-label>Salinan Dokumen di bawah Akta Syarikat 2016 (Seksyen 46(3), Seksyen 51, Seksyen
+						58, Seksyen 78 dan Seksyen 105)</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.documents.companyAct"
-							[disabled]="roleId === 'admin' || roleId === 'approver'"
-							style="width: 50%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'companyAct')"
-							>
+						<input nz-input formControlName="company_act" [disabled]="roleId === 'admin' || roleId === '3'"
+							style="width: 50%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link" (click)="handleAttachment('preview', 'company_act')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('download', 'companyAct')"
-							>
+							<button nz-button nzType="link" (click)="handleAttachment('download', 'company_act')">
 								Download
 							</button>
 
@@ -2864,25 +2136,15 @@
 				<div nz-form-item nz-col nzSpan="12">
 					<div nz-form-label>(SST) daripada Jabatan Kastam Diraja Malaysia</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.documents.sstApprovalLetter"
-							[disabled]="roleId === 'admin' || roleId === 'approver'"
-							style="width: 50%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'sstApprovalLetter')"
-							>
+						<input nz-input formControlName="sst_approval_letter"
+							[disabled]="roleId === 'admin' || roleId === '3'" style="width: 50%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link"
+								(click)="handleAttachment('preview', 'sst_approval_letter')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('download', 'sstApprovalLetter')"
-							>
+							<button nz-button nzType="link"
+								(click)="handleAttachment('download', 'sst_approval_letter')">
 								Download
 							</button>
 						</ng-container>
@@ -2891,27 +2153,17 @@
 			</div>
 			<div nz-row nzGap="small" style="margin-bottom: 12px">
 				<div nz-form-item nz-col nzSpan="12">
-					<div nz-form-label>Salinan Surat Pelantikan Syarikat sebagai Agensi Pengiklanan oleh Klien <br /></div>
+					<div nz-form-label>Salinan Surat Pelantikan Syarikat sebagai Agensi Pengiklanan oleh Klien <br />
+					</div>
 					<div nz-form-control>
-						<input
-							nz-input
-							[value]="formData.documents.appointmentLetter"
-							[disabled]="roleId === 'admin' || roleId === 'approver'"
-							style="width: 50%"
-						/>
-						<ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('preview', 'appointmentLetter')"
-							>
+						<input nz-input formControlName="appointment_letter"
+							[disabled]="roleId === 'admin' || roleId === '3'" style="width: 50%" />
+						<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+							<button nz-button nzType="link" (click)="handleAttachment('preview', 'appointment_letter')">
 								Preview
 							</button>
-							<button
-								nz-button
-								nzType="link"
-								(click)="handleAttachment('download', 'appointmentLetter')"
-							>
+							<button nz-button nzType="link"
+								(click)="handleAttachment('download', 'appointment_letter')">
 								Download
 							</button>
 						</ng-container>
@@ -2921,55 +2173,59 @@
 		</fieldset>
 	</form>
 
-  <!-- Company Profile -->
-	<nz-descriptions *ngIf="roleId === 'admin' || roleId === 'approver'" nzTitle="Company Profile" nzBordered [nzLayout]="'horizontal'" nzBordered [nzColumn]="1">
+	<!-- Company Profile -->
+	<nz-descriptions *ngIf="roleId === 'admin' || roleId === '3'" nzTitle="Company Profile" nzBordered
+		[nzLayout]="'horizontal'" nzBordered [nzColumn]="1">
 		<nz-descriptions-item nzTitle="Nama Syarikat">
-			{{ verificationForm.value.companyProfile.companyName || "-" }}
+			{{ verificationForm.value.information.companyName || "-" }}
 		</nz-descriptions-item>
-		<nz-descriptions-item nzTitle="No. SSM" *ngIf="formData.companyProfile.user_type_id?.value === 'agency'">
-			{{ verificationForm.value.companyProfile.ssmNo || "-" }}
+		<nz-descriptions-item nzTitle="No. SSM" *ngIf="formData.information.user_type_id?.value === 'agency'">
+			{{ verificationForm.value.information.ssmNo || "-" }}
 		</nz-descriptions-item>
-		<nz-descriptions-item nzTitle="No. Pendaftaran Perniagaan" *ngIf="formData.companyProfile.user_type_id?.value === 'agency'">
-			{{ verificationForm.value.companyProfile.businessRegistrationNo || "-" }}
+		<nz-descriptions-item nzTitle="No. Pendaftaran Perniagaan"
+			*ngIf="formData.information.user_type_id?.value === 'agency'">
+			{{ verificationForm.value.information.businessRegistrationNo || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Nama Penuh Pegawai (PIC)">
-			{{ verificationForm.value.companyProfile.picName || "-" }}
+			{{ verificationForm.value.information.picName || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Emel Rasmi">
-			{{ verificationForm.value.companyProfile.email || "-" }}
+			{{ verificationForm.value.information.email || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="No. Telefon">
-			{{ verificationForm.value.companyProfile.phoneNumber || "-" }}
+			{{ verificationForm.value.information.phoneNumber || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Tarikh Tamat Perniagaan">
-			{{ verificationForm.value.companyProfile.businessEndDate || "-" }}
+			{{ verificationForm.value.information.businessEndDate || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="No. Rujukan Pendaftaran (MOF)">
-			{{ verificationForm.value.companyProfile.registrationNo || "-" }}
+			{{ verificationForm.value.information.registration_no || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Tempoh Sah Laku Sijil MOF">
-      {{ verificationForm.value.companyProfile.mofStartDate || "-" }} - {{ verificationForm.value.companyProfile.mofEndDate || "-" }}
+			{{ verificationForm.value.information.mof_start_date || "-" }} - {{
+			verificationForm.value.information.mof_end_date || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="No. Daftar CP (No. Kelulusan Pendaftaran SST)">
-			{{ verificationForm.value.companyProfile.cpRegistrationNo || "-" }}
+			{{ verificationForm.value.information.cp_registration_no || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Tarikh Penubuhan Syarikat">
-			{{ verificationForm.value.companyProfile.companyEstablishedDate || "-" }}
+			{{ verificationForm.value.information.company_established_date || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Modal yang Dibenarkan (RM)">
-      {{ verificationForm.value.companyProfile.authorizedCapital || "-" }}
-    </nz-descriptions-item>
+			{{ verificationForm.value.information.authorized_capital || "-" }}
+		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Modal yang Dikeluarkan (RM)">
-      {{ verificationForm.value.companyProfile.issuedCapital || "-" }}
-    </nz-descriptions-item>
+			{{ verificationForm.value.information.issued_capital || "-" }}
+		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Alamat Pejabat Terkini">
-      {{ verificationForm.value.companyProfile.officeAddress || "-" }}
-    </nz-descriptions-item>
+			{{ verificationForm.value.information.office_address || "-" }}
+		</nz-descriptions-item>
 	</nz-descriptions>
 
 	<!-- Directors -->
-	<nz-descriptions nzTitle="Maklumat Pengarah" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1" *ngIf="verificationForm.value.director?.length && (roleId === 'admin' || roleId === 'approver')">
-		<ng-container *ngFor="let d of verificationForm.value.director; let i = index" >
+	<nz-descriptions nzTitle="Maklumat Pengarah" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1"
+		*ngIf="verificationForm.value.directors?.length && (roleId === 'admin' || roleId === '3')">
+		<ng-container *ngFor="let d of verificationForm.value.directors; let i = index">
 			<nz-descriptions-item [nzTitle]="'Nama Pengarah ' + (i + 1)">
 				{{ d.name || "-" }}
 			</nz-descriptions-item>
@@ -2977,20 +2233,21 @@
 				{{ d.position || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Alamat">
-				{{ d.directorAddress || "-" }}
+				{{ d.address || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Warganegara">
 				{{ d.nationality || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="No. Kad Pengenalan">
-				{{ d.icNo || "-" }}
+				{{ d.ic_no || "-" }}
 			</nz-descriptions-item>
 		</ng-container>
 	</nz-descriptions>
 
-  <!-- Pengarah Urusan -->
-	<nz-descriptions nzTitle="Maklumat Pengarah Urusan" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1" *ngIf="verificationForm.value.managingDirector?.length && (roleId === 'admin' || roleId === 'approver')">
-		<ng-container *ngFor="let d of verificationForm.value.managingDirector; let i = index" >
+	<!-- Pengarah Urusan -->
+	<nz-descriptions nzTitle="Maklumat Pengarah Urusan" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1"
+		*ngIf="verificationForm.value.managing_directors?.length && (roleId === 'admin' || roleId === '3')">
+		<ng-container *ngFor="let d of verificationForm.value.managing_directors; let i = index">
 			<nz-descriptions-item [nzTitle]="'Nama Pengarah Urusan ' + (i + 1)">
 				{{ d.name || "-" }}
 			</nz-descriptions-item>
@@ -2998,20 +2255,21 @@
 				{{ d.position || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Alamat">
-				{{ d.directorAddress || "-" }}
+				{{ d.address || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Warganegara">
 				{{ d.nationality || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="No. Kad Pengenalan">
-				{{ d.icNo || "-" }}
+				{{ d.ic_no || "-" }}
 			</nz-descriptions-item>
 		</ng-container>
 	</nz-descriptions>
 
-  <!-- Setiausaha Syarikat -->
-	<nz-descriptions nzTitle="Maklumat Setiausaha Syarikat" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1" *ngIf="verificationForm.value.secretary?.length && (roleId === 'admin' || roleId === 'approver')">
-		<ng-container *ngFor="let d of verificationForm.value.secretary; let i = index" >
+	<!-- Setiausaha Syarikat -->
+	<nz-descriptions nzTitle="Maklumat Setiausaha Syarikat" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1"
+		*ngIf="verificationForm.value.secretaries?.length && (roleId === 'admin' || roleId === '3')">
+		<ng-container *ngFor="let d of verificationForm.value.secretaries; let i = index">
 			<nz-descriptions-item [nzTitle]="'Nama Setiausaha Syarikat ' + (i + 1)">
 				{{ d.name || "-" }}
 			</nz-descriptions-item>
@@ -3019,28 +2277,21 @@
 				{{ d.position || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Alamat">
-				{{ d.directorAddress || "-" }}
+				{{ d.address || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Warganegara">
 				{{ d.nationality || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="No. Kad Pengenalan">
-				{{ d.icNo || "-" }}
+				{{ d.ic_no || "-" }}
 			</nz-descriptions-item>
 		</ng-container>
 	</nz-descriptions>
 
 	<!-- Shareholders -->
-	<nz-descriptions
-		nzTitle="Pemegang Syer"
-		[nzLayout]="'horizontal'"
-		nzBordered
-		[nzColumn]="1"
-		*ngIf="verificationForm.value.shareholder?.length && (roleId === 'admin' || roleId === 'approver')"
-	>
-		<ng-container
-			*ngFor="let s of verificationForm.value.shareholder; let i = index"
-		>
+	<nz-descriptions nzTitle="Pemegang Syer" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1"
+		*ngIf="verificationForm.value.shareholders?.length && (roleId === 'admin' || roleId === '3')">
+		<ng-container *ngFor="let s of verificationForm.value.shareholders; let i = index">
 			<nz-descriptions-item [nzTitle]="'Name Pemegang Syer ' + (i + 1)">
 				{{ s.name || "-" }}
 			</nz-descriptions-item>
@@ -3048,41 +2299,30 @@
 				{{ s.nationality || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Bilangan Syer">
-				{{ s.totalShare || "-" }}
+				{{ s.total_share || "-" }}
 			</nz-descriptions-item>
 		</ng-container>
 	</nz-descriptions>
 
 	<!-- Klien & Bajet -->
-	<nz-descriptions
-		nzTitle="Klien & Bajet"
-		[nzLayout]="'horizontal'"
-		nzBordered
-		[nzColumn]="1"
-		*ngIf="verificationForm.value.clientBudget?.length && (roleId === 'admin' || roleId === 'approver')"
-	>
-		<ng-container
-			*ngFor="let c of verificationForm.value.clientBudget; let i = index"
-		>
+	<nz-descriptions nzTitle="Klien & Bajet" [nzLayout]="'horizontal'" nzBordered [nzColumn]="1"
+		*ngIf="verificationForm.value.clients?.length && (roleId === 'admin' || roleId === '3')">
+		<ng-container *ngFor="let c of verificationForm.value.clients; let i = index">
 			<nz-descriptions-item [nzTitle]="'Klien ' + (i + 1) + ' Nama'">
 				{{ c.name || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Jumlah Belanjawan Setahun">
-				{{ c.annualBudget || "-" }}
+				{{ c.annual_budget || "-" }}
 			</nz-descriptions-item>
 			<nz-descriptions-item nzTitle="Jumlah Belanjawan yang Dibelanjakan melalui RTM">
-				{{ c.spentBudget || "-" }}
+				{{ c.spent_budget || "-" }}
 			</nz-descriptions-item>
 		</ng-container>
 	</nz-descriptions>
 
 	<!-- Personnel: Management -->
-	<nz-descriptions
-		*ngIf="roleId === 'admin' || roleId === 'approver'"
-		nzTitle="e) Kumpulan Pengurusan Ikhtisas"
-		nzBordered
-		[nzColumn]="1"
-	>
+	<nz-descriptions *ngIf="roleId === 'admin' || roleId === '3'" nzTitle="e) Kumpulan Pengurusan Ikhtisas" nzBordered
+		[nzColumn]="1">
 		<nz-descriptions-item nzTitle="Bilangan Waganegara Malaysia">
 			{{ verificationForm.value.personnel?.management?.citizen ?? '-' }}
 		</nz-descriptions-item>
@@ -3098,13 +2338,8 @@
 	</nz-descriptions>
 
 	<!-- Personnel: Executive -->
-	<nz-descriptions
-		*ngIf="roleId === 'admin' || roleId === 'approver'"
-		nzTitle="b) Kumpulan Eksekutif"
-		nzBordered
-		[nzColumn]="1"
-		class="mt-3"
-	>
+	<nz-descriptions *ngIf="roleId === 'admin' || roleId === '3'" nzTitle="b) Kumpulan Eksekutif" nzBordered
+		[nzColumn]="1" class="mt-3">
 		<nz-descriptions-item nzTitle="Bilangan Waganegara Malaysia">
 			{{ verificationForm.value.personnel?.executive?.citizen ?? '-' }}
 		</nz-descriptions-item>
@@ -3120,35 +2355,25 @@
 	</nz-descriptions>
 
 	<!-- Personnel: Junior Executive -->
-	<nz-descriptions
-		*ngIf="roleId === 'admin' || roleId === 'approver'"
-		nzTitle="c) Kumpulan Eksekutif Rendah"
-		nzBordered
-		[nzColumn]="1"
-		class="mt-3"
-	>
+	<nz-descriptions *ngIf="roleId === 'admin' || roleId === '3'" nzTitle="c) Kumpulan Eksekutif Rendah" nzBordered
+		[nzColumn]="1" class="mt-3">
 		<nz-descriptions-item nzTitle="Bilangan Waganegara Malaysia">
-			{{ verificationForm.value.personnel?.jrExecutive?.citizen ?? '-' }}
+			{{ verificationForm.value.personnel?.jr_executive?.citizen ?? '-' }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Bilangan Warga Negara Asing">
-			{{ verificationForm.value.personnel?.jrExecutive?.foreigner ?? '-' }}
+			{{ verificationForm.value.personnel?.jr_executive?.foreigner ?? '-' }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Bilangan Warganegara Malaysia Bumiputera">
-			{{ verificationForm.value.personnel?.jrExecutive?.bumiputera ?? '-' }}
+			{{ verificationForm.value.personnel?.jr_executive?.bumiputera ?? '-' }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Bilangan Warganegara Malaysia Bukan Bumiputera">
-			{{ verificationForm.value.personnel?.jrExecutive?.nonBumiputera ?? '-' }}
+			{{ verificationForm.value.personnel?.jr_executive?.nonBumiputera ?? '-' }}
 		</nz-descriptions-item>
 	</nz-descriptions>
 
 	<!-- Personnel: Clerical -->
-	<nz-descriptions
-		*ngIf="roleId === 'admin' || roleId === 'approver'"
-		nzTitle="d) Kumpulan Perkeranian"
-		nzBordered
-		[nzColumn]="1"
-		class="mt-3"
-	>
+	<nz-descriptions *ngIf="roleId === 'admin' || roleId === '3'" nzTitle="d) Kumpulan Perkeranian" nzBordered
+		[nzColumn]="1" class="mt-3">
 		<nz-descriptions-item nzTitle="Bilangan Waganegara Malaysia">
 			{{ verificationForm.value.personnel?.clerical?.citizen ?? '-' }}
 		</nz-descriptions-item>
@@ -3164,52 +2389,50 @@
 	</nz-descriptions>
 
 	<!-- Personnel: Low Staff -->
-	<nz-descriptions
-		*ngIf="roleId === 'admin' || roleId === 'approver'"
-		nzTitle="e) Kumpulan Kakitangan Rendah"
-		nzBordered
-		[nzColumn]="1"
-		class="mt-3"
-	>
+	<nz-descriptions *ngIf="roleId === 'admin' || roleId === '3'" nzTitle="e) Kumpulan Kakitangan Rendah" nzBordered
+		[nzColumn]="1" class="mt-3">
 		<nz-descriptions-item nzTitle="Bilangan Waganegara Malaysia">
-			{{ verificationForm.value.personnel?.lowStaff?.citizen ?? '-' }}
+			{{ verificationForm.value.personnel?.low_staff?.citizen ?? '-' }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Bilangan Warga Negara Asing">
-			{{ verificationForm.value.personnel?.lowStaff?.foreigner ?? '-' }}
+			{{ verificationForm.value.personnel?.low_staff?.foreigner ?? '-' }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Bilangan Warganegara Malaysia Bumiputera">
-			{{ verificationForm.value.personnel?.lowStaff?.bumiputera ?? '-' }}
+			{{ verificationForm.value.personnel?.low_staff?.bumiputera ?? '-' }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Bilangan Warganegara Malaysia Bukan Bumiputera">
-			{{ verificationForm.value.personnel?.lowStaff?.nonBumiputera ?? '-' }}
+			{{ verificationForm.value.personnel?.low_staff?.nonBumiputera ?? '-' }}
 		</nz-descriptions-item>
 	</nz-descriptions>
 
 	<!-- Documents -->
-	<nz-descriptions *ngIf="roleId === 'admin' || roleId === 'approver'" nzTitle="Dokumen Sokongan" nzBordered [nzLayout]="'horizontal'" nzBordered [nzColumn]="1">
+	<nz-descriptions *ngIf="roleId === 'admin' || roleId === '3'" nzTitle="Dokumen Sokongan" nzBordered
+		[nzLayout]="'horizontal'" nzBordered [nzColumn]="1">
 		<nz-descriptions-item nzTitle="Sijil Pendaftaram SSM">
-			{{ verificationForm.value.companyProfile.companyName || "-" }}
+			{{ verificationForm.value.information.companyName || "-" }}
 		</nz-descriptions-item>
-		<nz-descriptions-item nzTitle="Salinan Sijil Akaun Pendaftaran Syarikat daripada Kementerian Kewangan di bawah kod bidang: 222001">
-			{{ verificationForm.value.companyProfile.ssmNo || "-" }}
+		<nz-descriptions-item
+			nzTitle="Salinan Sijil Akaun Pendaftaran Syarikat daripada Kementerian Kewangan di bawah kod bidang: 222001">
+			{{ verificationForm.value.information.ssmNo || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Salinan Maklumat Alamat Perniagaan / Borang 44">
-			{{ verificationForm.value.companyProfile.picName || "-" }}
+			{{ verificationForm.value.information.picName || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Salinan Maklumat Pengarah / Borang 49">
-			{{ verificationForm.value.companyProfile.email || "-" }}
+			{{ verificationForm.value.information.email || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Salinan Maklumat Pemegang Saham / Borang 24">
-			{{ verificationForm.value.companyProfile.phoneNumber || "-" }}
+			{{ verificationForm.value.information.phoneNumber || "-" }}
 		</nz-descriptions-item>
-		<nz-descriptions-item nzTitle="Salinan Dokumen di bawah Akta Syarikat 2016 (Seksyen 46(3), Seksyen 51, Seksyen 58, Seksyen 78 dan Seksyen 105">
-			{{ verificationForm.value.companyProfile.businessEndDate || "-" }}
+		<nz-descriptions-item
+			nzTitle="Salinan Dokumen di bawah Akta Syarikat 2016 (Seksyen 46(3), Seksyen 51, Seksyen 58, Seksyen 78 dan Seksyen 105">
+			{{ verificationForm.value.information.businessEndDate || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle=">(SST) daripada Jabatan Kastam Diraja Malaysia">
-			{{ verificationForm.value.companyProfile.registrationNo || "-" }}
+			{{ verificationForm.value.information.registration_no || "-" }}
 		</nz-descriptions-item>
 		<nz-descriptions-item nzTitle="Salinan Surat Pelantikan Syarikat sebagai Agensi Pengiklanan oleh Klien">
-			{{ verificationForm.value.companyProfile.companyEstablishedDate || "-" }}
+			{{ verificationForm.value.information.company_established_date || "-" }}
 		</nz-descriptions-item>
 	</nz-descriptions>
 
@@ -3217,94 +2440,105 @@
 		<button *ngIf="roleId === 'agency'" nz-button nzType="default" (click)="prevStep()">Kembali</button>
 		<button *ngIf="roleId === 'agency'" nz-button nzType="primary" (click)="saveDraft()">Simpan Draf</button>
 		<button *ngIf="roleId === 'agency'" nz-button nzType="primary" (click)="nextStep()">Seterusnya</button>
-		<button *ngIf="roleId === 'admin' || roleId === 'approver'" nz-button nzType="default" (click)="reject()">Tidak Disahkan (Kuiri/Pindaan)</button>
-		<button *ngIf="roleId === 'admin' || roleId === 'approver'" nz-button nzType="primary" (click)="confirm()">Disahkan</button>
+		<button *ngIf="roleId === 'admin' || roleId === '3'" nz-button nzType="default" (click)="reject()">Tidak
+			Disahkan (Kuiri/Pindaan)</button>
+		<button *ngIf="roleId === 'admin' || roleId === '3'" nz-button nzType="primary"
+			(click)="confirm()">Disahkan</button>
 	</div>
 </div>
 
 <div class="form-container" *ngIf="step === 7">
-  <ng-container *ngIf="roleId === 'agency'">
-    <blockquote>
-      “Saya/Kami dengan ini memohon untuk mendapatkan pentauliahan/membaharui
-      pentauliahan sebagai agensi yang bertindak untuk dan bagi klien-klien
-      pengliklanan menurut prosedur, terma dan syarat mengenai pentauliahan
-      sebagaimana yang dinyatakan dalam Jadual Kedua Peraturan-Peraturan
-      Komunikasiradio (Pengiklanan) 1985. Jika tuan memberi pentauliahan,
-      saya/kami bersetuju mematuhi dan terikat dengan apa-apa terma dan syarat
-      pentauliahan itu dalam segala seginya. Maklumat yang dikehendaki untuk
-      menyokong permohonan ini adalah seperti yang dinyatakan di bawah ini dan
-      dengan ini adalah diakui bahawa makumat itu adalah benar dan betul dalam
-      segala segi sepanjang yang saya/kami ketahui”
-    </blockquote>
+	<ng-container *ngIf="roleId === 'agency'">
+		<blockquote>
+			“Saya/Kami dengan ini memohon untuk mendapatkan pentauliahan/membaharui
+			pentauliahan sebagai agensi yang bertindak untuk dan bagi klien-klien
+			pengliklanan menurut prosedur, terma dan syarat mengenai pentauliahan
+			sebagaimana yang dinyatakan dalam Jadual Kedua Peraturan-Peraturan
+			Komunikasiradio (Pengiklanan) 1985. Jika tuan memberi pentauliahan,
+			saya/kami bersetuju mematuhi dan terikat dengan apa-apa terma dan syarat
+			pentauliahan itu dalam segala seginya. Maklumat yang dikehendaki untuk
+			menyokong permohonan ini adalah seperti yang dinyatakan di bawah ini dan
+			dengan ini adalah diakui bahawa makumat itu adalah benar dan betul dalam
+			segala segi sepanjang yang saya/kami ketahui”
+		</blockquote>
 
-    <div style=" margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
-      <button nz-button nzType="default" (click)="showSebabModal = true">Tidak</button>
-      <button nz-button nzType="primary" (click)="onSubmit(roleId)">Setuju</button>
-    </div>
-  </ng-container>
+		<div style=" margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
+			<button nz-button nzType="default" (click)="showSebabModal = true">Tidak</button>
+			<button nz-button nzType="primary" (click)="onSubmit(roleId)">Setuju</button>
+		</div>
+	</ng-container>
 
-  <ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
-    <form [formGroup]="verificationForm" nz-form nzLayout="horizontal">
-      <fieldset formGroupName="confirmation">
-        <div nz-row nzGap="small" style="margin-bottom: 12px">
-          <div nz-form-item nz-col nzSpan="24">
-            <div nz-form-label>Sila Pilih</div>
-            <div nz-form-control>
-              <nz-radio-group formControlName="type">
-                <label *ngFor="let type of confirmationType" nz-radio [nzValue]="type.value">
-                  {{ type.label }}
-                </label>
-              </nz-radio-group>
-            </div>
-          </div>
+	<ng-container *ngIf="roleId === 'admin' || roleId === '3'">
+		<form [formGroup]="verificationForm" nz-form nzLayout="horizontal">
+			<fieldset formGroupName="confirmation">
+				<div nz-row nzGap="small" style="margin-bottom: 12px">
+					<div nz-form-item nz-col nzSpan="24">
+						<div nz-form-label>Sila Pilih</div>
+						<div nz-form-control>
+							<nz-radio-group formControlName="type">
+								<label *ngFor="let type of confirmationType" nz-radio [nzValue]="type.value">
+									{{ type.label }}
+								</label>
+							</nz-radio-group>
+						</div>
+					</div>
 
-          <!-- Maklumat Data -->
-          <legend *ngIf="selectedType === 'admin' || selectedType === 'approver'" [ngStyle]="{ marginTop: '24px' }">Maklumat Data</legend>
-          <div *ngIf="selectedType === 'admin' || selectedType === 'approver'" [ngStyle]="{ width: '100%' }">
-            <div nz-form-label>Data yang perlu dipinda</div>
-            <div formArrayName="dataInfo" *ngFor="let group of confirmationDataArray.controls; let i = index" nz-form-item nz-col nzSpan="24" [ngStyle]="{ marginBottom: '8px' }">
-              <div [formGroupName]="i" nz-form-control>
-                <nz-select formControlName="field" nzPlaceHolder="Sila Pilih Soalan" [ngStyle]="{ width: '100%' }">
-                  <nz-option nzValue="Q1" nzLabel="Soalan 1"></nz-option>
-                  <nz-option nzValue="Q2" nzLabel="Soalan 2"></nz-option>
-                </nz-select>
-              </div>
-            </div>
-            <button nz-button nzType="primary" (click)="addConfirmationData()">
-              <span nz-icon nzType="plus"></span> Tambah
-            </button>
-          </div>
+					<!-- Maklumat Data -->
+					<legend *ngIf="selectedType === 'admin' || selectedType === '3'" [ngStyle]="{ marginTop: '24px' }">
+						Maklumat Data</legend>
+					<div *ngIf="selectedType === 'admin' || selectedType === '3'" [ngStyle]="{ width: '100%' }">
+						<div nz-form-label>Data yang perlu dipinda</div>
+						<div formArrayName="dataInfo"
+							*ngFor="let group of confirmationDataArray.controls; let i = index" nz-form-item nz-col
+							nzSpan="24" [ngStyle]="{ marginBottom: '8px' }">
+							<div [formGroupName]="i" nz-form-control>
+								<nz-select formControlName="field" nzPlaceHolder="Sila Pilih Soalan"
+									[ngStyle]="{ width: '100%' }">
+									<nz-option nzValue="Q1" nzLabel="Soalan 1"></nz-option>
+									<nz-option nzValue="Q2" nzLabel="Soalan 2"></nz-option>
+								</nz-select>
+							</div>
+						</div>
+						<button nz-button nzType="primary" (click)="addConfirmationData()">
+							<span nz-icon nzType="plus"></span> Tambah
+						</button>
+					</div>
 
-          <!-- Dokumen Sokongan -->
-          <legend *ngIf="selectedType === 'agency' || selectedType === 'approver'" [ngStyle]="{ marginTop: '24px' }">Dokumen Sokongan</legend>
-          <div *ngIf="selectedType === 'agency' || selectedType === 'approver'" [ngStyle]="{ width: '100%' }">
-            <div nz-form-label>Dokumen yang perlu dipinda</div>
-            <div formArrayName="documentInfo" *ngFor="let group of confirmationDocumentArray.controls; let j = index" nz-form-item nz-col nzSpan="24" [ngStyle]="{ marginBottom: '8px' }">
-              <div [formGroupName]="j" nz-form-control>
-                <nz-select formControlName="field" nzPlaceHolder="Sila Pilih Dokumen" [ngStyle]="{ width: '100%' }">
-                  <nz-option nzValue="D1" nzLabel="Dokumen 1"></nz-option>
-                  <nz-option nzValue="D2" nzLabel="Dokumen 2"></nz-option>
-                </nz-select>
-              </div>
-            </div>
-            <button nz-button nzType="primary" (click)="addConfirmationDocument()">
-              <span nz-icon nzType="plus"></span> Tambah
-            </button>
-          </div>
+					<!-- Dokumen Sokongan -->
+					<legend *ngIf="selectedType === 'agency' || selectedType === '3'" [ngStyle]="{ marginTop: '24px' }">
+						Dokumen Sokongan</legend>
+					<div *ngIf="selectedType === 'agency' || selectedType === '3'" [ngStyle]="{ width: '100%' }">
+						<div nz-form-label>Dokumen yang perlu dipinda</div>
+						<div formArrayName="documentInfo"
+							*ngFor="let group of confirmationDocumentArray.controls; let j = index" nz-form-item nz-col
+							nzSpan="24" [ngStyle]="{ marginBottom: '8px' }">
+							<div [formGroupName]="j" nz-form-control>
+								<nz-select formControlName="field" nzPlaceHolder="Sila Pilih Dokumen"
+									[ngStyle]="{ width: '100%' }">
+									<nz-option nzValue="D1" nzLabel="Dokumen 1"></nz-option>
+									<nz-option nzValue="D2" nzLabel="Dokumen 2"></nz-option>
+								</nz-select>
+							</div>
+						</div>
+						<button nz-button nzType="primary" (click)="addConfirmationDocument()">
+							<span nz-icon nzType="plus"></span> Tambah
+						</button>
+					</div>
 
-          <!-- Ulasan -->
-          <div nz-form-item nz-col nzSpan="24" [ngStyle]="{ marginTop: '24px' }">
-            <div nz-form-label>Ulasan</div>
-            <div nz-form-control>
-              <textarea nz-input formControlName="comment" placeholder="Sila Masukkan Ulasan Anda" style="width: 100%"></textarea>
-            </div>
-          </div>
-        </div>
-      </fieldset>
-    </form>
+					<!-- Ulasan -->
+					<div nz-form-item nz-col nzSpan="24" [ngStyle]="{ marginTop: '24px' }">
+						<div nz-form-label>Ulasan</div>
+						<div nz-form-control>
+							<textarea nz-input formControlName="comment" placeholder="Sila Masukkan Ulasan Anda"
+								style="width: 100%"></textarea>
+						</div>
+					</div>
+				</div>
+			</fieldset>
+		</form>
 
-    <div style=" margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
-      <button nz-button nzType="primary" (click)="onSubmit(roleId)">Hantar</button>
-    </div>
-  </ng-container>
+		<div style=" margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
+			<button nz-button nzType="primary" (click)="onSubmit(roleId)">Hantar</button>
+		</div>
+	</ng-container>
 </div>
