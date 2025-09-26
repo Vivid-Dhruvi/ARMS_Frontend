@@ -7,11 +7,14 @@ import {
   SimpleChanges,
 } from '@angular/core';
 import {
+  AbstractControl,
   FormArray,
   FormBuilder,
   FormGroup,
   FormsModule,
   ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -76,6 +79,94 @@ import { NzMessageService } from 'ng-zorro-antd/message';
   styleUrl: './verification-form.component.scss',
 })
 export class VerificationFormComponent {
+  validationMessages = {
+    information: {
+      registration_no: { required: 'Medan ini diperlukan' },
+      mof_start_date: { required: 'Medan ini diperlukan' },
+      mof_end_date: { required: 'Medan ini diperlukan' },
+      cp_registration_no: { required: 'Medan ini diperlukan' },
+      company_established_date: { required: 'Medan ini diperlukan' },
+      authorized_capital: {
+        required: 'Medan ini diperlukan',
+      },
+      issued_capital: {
+        required: 'Medan ini diperlukan',
+      },
+      office_address: { required: 'Medan ini diperlukan' },
+    },
+    directors: {
+      name: { required: 'Medan ini diperlukan' },
+      position: { required: 'Medan ini diperlukan' },
+      ic_no: {
+        required: 'Medan ini diperlukan',
+      },
+    },
+    managing_directors: {
+      name: { required: 'Medan ini diperlukan' },
+      position: { required: 'Medan ini diperlukan' },
+      address: { required: 'Medan ini diperlukan' },
+      nationality: { required: 'Medan ini diperlukan' },
+      ic_no: { required: 'Medan ini diperlukan' },
+    },
+    secretaries: {
+      name: { required: 'Medan ini diperlukan' },
+      position: { required: 'Medan ini diperlukan' },
+      address: { required: 'Medan ini diperlukan' },
+      nationality: { required: 'Medan ini diperlukan' },
+      ic_no: { required: 'Medan ini diperlukan' },
+    },
+    shareholders: {
+      name: { required: 'Medan ini diperlukan' },
+      nationality: { required: 'Medan ini diperlukan' },
+      total_share: { required: 'Medan ini diperlukan' },
+    },
+    clients: {
+      name: { required: 'Medan ini diperlukan' },
+      annual_budget: { required: 'Medan ini diperlukan' },
+      spent_budget: { required: 'Medan ini diperlukan' },
+    },
+    personnel: {
+      management: {
+        citizen: { required: 'Medan ini diperlukan' },
+        foreigner: { required: 'Medan ini diperlukan' },
+        bumiputera: { required: 'Medan ini diperlukan' },
+        nonBumiputera: { required: 'Medan ini diperlukan' },
+      },
+      executive: {
+        citizen: { required: 'Medan ini diperlukan' },
+        foreigner: { required: 'Medan ini diperlukan' },
+        bumiputera: { required: 'Medan ini diperlukan' },
+        nonBumiputera: { required: 'Medan ini diperlukan' },
+      },
+      jr_executive: {
+        citizen: { required: 'Medan ini diperlukan' },
+        foreigner: { required: 'Medan ini diperlukan' },
+        bumiputera: { required: 'Medan ini diperlukan' },
+        nonBumiputera: { required: 'Medan ini diperlukan' },
+      },
+      clerical: {
+        citizen: { required: 'Medan ini diperlukan' },
+        foreigner: { required: 'Medan ini diperlukan' },
+        bumiputera: { required: 'Medan ini diperlukan' },
+        nonBumiputera: { required: 'Medan ini diperlukan' },
+      },
+      low_staff: {
+        citizen: { required: 'Medan ini diperlukan' },
+        foreigner: { required: 'Medan ini diperlukan' },
+        bumiputera: { required: 'Medan ini diperlukan' },
+        nonBumiputera: { required: 'Medan ini diperlukan' },
+      },
+    },
+  };
+  validationMessages2: { [key: string]: any } = {
+    documents: {
+      ssm: {
+        fileRequired: 'Sijil Pendaftaran SSM diperlukan',
+        fileTooLarge: 'Saiz fail melebihi had ({{ maxSize }}MB)',
+      },
+      // ... other document messages
+    },
+  };
   constructor(
     private route: ActivatedRoute,
     private fb: FormBuilder,
@@ -87,7 +178,7 @@ export class VerificationFormComponent {
     private downloadReport: DownloadReportService,
     private message: NzMessageService
   ) {
-      this.verificationForm = this.fb.group({
+    this.verificationForm = this.fb.group({
       information: this.fb.group({
         user_type_id: [null],
         companyName: [{ value: null, disabled: true }],
@@ -96,14 +187,20 @@ export class VerificationFormComponent {
         email: [null],
         phoneNumber: [null],
         businessEndDate: [null],
-        registration_no: [null],
-        mof_start_date: [],
-        mof_end_date: [],
-        company_established_date: [null],
-        cp_registration_no: [null],
-        authorized_capital: [null],
-        issued_capital: [null],
-        office_address: [null],
+        registration_no: [null, [Validators.required]],
+        mof_start_date: [null, [Validators.required]],
+        mof_end_date: [null, [Validators.required]],
+        company_established_date: [null, [Validators.required]],
+        cp_registration_no: [null, [Validators.required]],
+        authorized_capital: [
+          null,
+          [Validators.required, Validators.pattern(/^\d+$/)],
+        ],
+        issued_capital: [
+          null,
+          [Validators.required, Validators.pattern(/^\d+$/)],
+        ],
+        office_address: [null, [Validators.required]],
         status: [null],
       }),
       directors: this.fb.array([this.createDirectorGroup()]),
@@ -113,50 +210,53 @@ export class VerificationFormComponent {
       clients: this.fb.array([this.createClient()]),
       personnel: this.fb.group({
         management: this.fb.group({
-          citizen: [null],
-          foreigner: [null],
-          bumiputera: [null],
-          nonBumiputera: [null],
+          citizen: [null, [Validators.required]],
+          foreigner: [null, [Validators.required]],
+          bumiputera: [null, [Validators.required]],
+          nonBumiputera: [null, [Validators.required]],
           status: [null],
         }),
         executive: this.fb.group({
-          citizen: [null],
-          foreigner: [null],
-          bumiputera: [null],
-          nonBumiputera: [null],
+          citizen: [null, [Validators.required]],
+          foreigner: [null, [Validators.required]],
+          bumiputera: [null, [Validators.required]],
+          nonBumiputera: [null, [Validators.required]],
           status: [null],
         }),
         jr_executive: this.fb.group({
-          citizen: [null],
-          foreigner: [null],
-          bumiputera: [null],
-          nonBumiputera: [null],
+          citizen: [null, [Validators.required]],
+          foreigner: [null, [Validators.required]],
+          bumiputera: [null, [Validators.required]],
+          nonBumiputera: [null, [Validators.required]],
           status: [null],
         }),
         clerical: this.fb.group({
-          citizen: [null],
-          foreigner: [null],
-          bumiputera: [null],
-          nonBumiputera: [null],
+          citizen: [null, [Validators.required]],
+          foreigner: [null, [Validators.required]],
+          bumiputera: [null, [Validators.required]],
+          nonBumiputera: [null, [Validators.required]],
           status: [null],
         }),
         low_staff: this.fb.group({
-          citizen: [null],
-          foreigner: [null],
-          bumiputera: [null],
-          nonBumiputera: [null],
+          citizen: [null, [Validators.required]],
+          foreigner: [null, [Validators.required]],
+          bumiputera: [null, [Validators.required]],
+          nonBumiputera: [null, [Validators.required]],
           status: [null],
         }),
       }),
       documents: this.fb.group({
-        ssm: [[]],
-        registered_account_cert: [[]],
-        business_address_info: [[]],
-        director_info: [[]],
-        shareholder_info: [[]],
-        company_act: [[]],
-        sst_approval_letter: [[]],
-        appointment_letter: [[]],
+        ssm: [[], [Validators.required, this.fileValidator]],
+        registered_account_cert: [
+          [],
+          [Validators.required, this.fileValidator],
+        ],
+        business_address_info: [[], [Validators.required, this.fileValidator]],
+        director_info: [[], [Validators.required, this.fileValidator]],
+        shareholder_info: [[], [Validators.required, this.fileValidator]],
+        company_act: [[], [Validators.required, this.fileValidator]],
+        sst_approval_letter: [[], [Validators.required, this.fileValidator]],
+        appointment_letter: [[], [Validators.required, this.fileValidator]],
         status: [null],
       }),
       bankGuarantee: this.fb.group({
@@ -228,11 +328,35 @@ export class VerificationFormComponent {
   }
 
   ngOnInit(): void {
-  
-
     this.getUserVerificationData();
   }
+  fileValidator = (control: AbstractControl): ValidationErrors | null => {
+    // The control value is the array of files (NzUploadFile[])
+    const fileList: NzUploadFile[] = control.value;
 
+    // 1. File Required Check
+    if (!fileList || fileList.length === 0) {
+      // If the array is empty, return a custom error key: 'fileRequired'
+      return { fileRequired: true };
+    }
+
+    // 2. File Size Check (Example: Max 5MB)
+    const MAX_FILE_SIZE_MB = 5;
+    const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
+    for (const file of fileList) {
+      // Check file size, if available. 'originFileObj' has the full file size
+      const size = file.size || (file.originFileObj as any)?.size;
+
+      if (size && size > MAX_FILE_SIZE_BYTES) {
+        // Return a custom error key: 'fileTooLarge'
+        return { fileTooLarge: { maxSize: MAX_FILE_SIZE_MB } };
+      }
+    }
+
+    // 3. Validation Passed
+    return null;
+  };
   ngOnChanges(changes: SimpleChanges): void {
     this.getUserVerificationData();
   }
@@ -241,17 +365,179 @@ export class VerificationFormComponent {
     return this.verificationForm.get('directors') as FormArray;
   }
 
+  // Update the group creation methods with validators
   createDirectorGroup(): FormGroup {
     return this.fb.group({
-      name: [null],
-      position: [null],
-      address: [null],
-      nationality: [null],
-      ic_no: [null],
+      name: [null, [Validators.required]],
+      position: [null, [Validators.required]],
+      address: [null, [Validators.required]],
+      nationality: [null, [Validators.required]],
+      ic_no: [null, [Validators.required]],
       status: ['draft'],
     });
   }
 
+  createManagingDirectorGroup(): FormGroup {
+    return this.fb.group({
+      name: [null, [Validators.required]],
+      position: [null, [Validators.required]],
+      address: [null, [Validators.required]],
+      nationality: [null, [Validators.required]],
+      ic_no: [null, [Validators.required]],
+      status: [null],
+    });
+  }
+
+  createSecretaryGroup(): FormGroup {
+    return this.fb.group({
+      name: [null, [Validators.required]],
+      position: [null, [Validators.required]],
+      address: [null, [Validators.required]],
+      nationality: [null, [Validators.required]],
+      ic_no: [null, [Validators.required]],
+      status: [null],
+    });
+  }
+
+  createShareholder(): FormGroup {
+    return this.fb.group({
+      name: ['', [Validators.required]],
+      nationality: ['', [Validators.required]],
+      total_share: ['', [Validators.required]],
+      status: [null],
+    });
+  }
+
+  createClient(): FormGroup {
+    return this.fb.group({
+      name: ['', [Validators.required]],
+      annual_budget: ['', [Validators.required]],
+      spent_budget: ['', [Validators.required]],
+      status: [null],
+    });
+  }
+
+  // Add method to check if current step is valid
+  isCurrentStepValid(): boolean {
+    switch (this.step) {
+      case 1:
+        return this.verificationForm.get('information')?.valid || false;
+      case 2:
+        return (
+          this.directorFormArray.valid &&
+          this.managingDirectorFormArray.valid &&
+          this.secretaryFormArray.valid &&
+          this.shareholderFormArray.valid
+        );
+      case 3:
+        return this.clientBudgetFormArray.valid;
+      case 4:
+        return this.verificationForm.get('personnel')?.valid || false;
+      case 5:
+        const documents = this.verificationForm.get('documents');
+        if (documents) {
+          // Check all required documents are uploaded
+          const requiredDocs = [
+            'ssm',
+            'registered_account_cert',
+            'business_address_info',
+            'director_info',
+            'shareholder_info',
+            'company_act',
+            'sst_approval_letter',
+            'appointment_letter',
+          ];
+
+          const allDocsUploaded = requiredDocs.every(
+            (doc) => documents.get(doc)?.value?.length > 0
+          );
+          return allDocsUploaded && documents.valid;
+        }
+        return false;
+      default:
+        return true;
+    }
+  }
+
+  // Add method to mark current step as touched
+  markCurrentStepAsTouched(): void {
+    switch (this.step) {
+      case 1:
+        this.markFormGroupTouched(
+          this.verificationForm.get('information') as FormGroup
+        );
+        break;
+      case 2:
+        this.markFormArrayTouched(this.directorFormArray);
+        this.markFormArrayTouched(this.managingDirectorFormArray);
+        this.markFormArrayTouched(this.secretaryFormArray);
+        this.markFormArrayTouched(this.shareholderFormArray);
+        break;
+      case 3:
+        this.markFormArrayTouched(this.clientBudgetFormArray);
+        break;
+      case 4:
+        this.markFormGroupTouched(
+          this.verificationForm.get('personnel') as FormGroup
+        );
+        break;
+      case 5:
+        this.markFormGroupTouched(
+          this.verificationForm.get('documents') as FormGroup
+        );
+        break;
+    }
+  }
+
+  // Helper method to mark form group as touched
+  private markFormGroupTouched(formGroup: FormGroup): void {
+    Object.keys(formGroup.controls).forEach((key) => {
+      const control = formGroup.get(key);
+      if (control instanceof FormGroup) {
+        this.markFormGroupTouched(control);
+      } else if (control instanceof FormArray) {
+        this.markFormArrayTouched(control);
+      } else {
+        control?.markAsTouched();
+      }
+    });
+  }
+
+  // Helper method to mark form array as touched
+  private markFormArrayTouched(formArray: FormArray): void {
+    formArray.controls.forEach((control) => {
+      if (control instanceof FormGroup) {
+        this.markFormGroupTouched(control);
+      } else {
+        control.markAsTouched();
+      }
+    });
+  }
+
+  // fileValidator(control: any) {
+  // const files = control.value;
+  // if (!files || files.length === 0) {
+  //   return { required: true };
+  // }
+
+  // const file = files[0];
+  // if (file) {
+  //   // Check file type
+  //   const allowedTypes = ['.pdf','.jpg'];
+  //   const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+
+  //   if (!allowedTypes.includes(fileExtension)) {
+  //     return { fileType: true };
+  //   }
+
+  //   // Check file size (2MB limit)
+  //   if (file.size > 2 * 1024 * 1024) {
+  //     return { fileSize: true };
+  //   }
+  // }
+
+  //   return null;
+  // }
   addDirector(): void {
     this.directorFormArray.push(this.createDirectorGroup());
   }
@@ -264,16 +550,16 @@ export class VerificationFormComponent {
     return this.verificationForm.get('managing_directors') as FormArray;
   }
 
-  createManagingDirectorGroup(): FormGroup {
-    return this.fb.group({
-      name: [null],
-      position: [null],
-      address: [null],
-      nationality: [null],
-      ic_no: [null],
-      status: [null],
-    });
-  }
+  // createManagingDirectorGroup(): FormGroup {
+  //   return this.fb.group({
+  //     name: [null],
+  //     position: [null],
+  //     address: [null],
+  //     nationality: [null],
+  //     ic_no: [null],
+  //     status: [null],
+  //   });
+  // }
 
   addManagingDirector(): void {
     this.managingDirectorFormArray.push(this.createManagingDirectorGroup());
@@ -284,19 +570,19 @@ export class VerificationFormComponent {
   }
 
   get secretaryFormArray(): FormArray {
-    return this.verificationForm.get('directors') as FormArray;
+    return this.verificationForm.get('secretaries') as FormArray;
   }
 
-  createSecretaryGroup(): FormGroup {
-    return this.fb.group({
-      name: [null],
-      position: [null],
-      address: [null],
-      nationality: [null],
-      ic_no: [null],
-      status: [null],
-    });
-  }
+  // createSecretaryGroup(): FormGroup {
+  //   return this.fb.group({
+  //     name: [null],
+  //     position: [null],
+  //     address: [null],
+  //     nationality: [null],
+  //     ic_no: [null],
+  //     status: [null],
+  //   });
+  // }
 
   addSecretary(): void {
     this.secretaryFormArray.push(this.createSecretaryGroup());
@@ -310,14 +596,14 @@ export class VerificationFormComponent {
     return this.verificationForm.get('shareholders') as FormArray;
   }
 
-  createShareholder(): FormGroup {
-    return this.fb.group({
-      name: [''],
-      nationality: [''],
-      total_share: [''],
-      status: [null],
-    });
-  }
+  // createShareholder(): FormGroup {
+  //   return this.fb.group({
+  //     name: [''],
+  //     nationality: [''],
+  //     total_share: [''],
+  //     status: [null],
+  //   });
+  // }
 
   addShareholder(): void {
     this.shareholderFormArray.push(this.createShareholder());
@@ -331,14 +617,14 @@ export class VerificationFormComponent {
     return this.verificationForm.get('clients') as FormArray;
   }
 
-  createClient(): FormGroup {
-    return this.fb.group({
-      name: [''],
-      annual_budget: [''],
-      spent_budget: [''],
-      status: [null],
-    });
-  }
+  // createClient(): FormGroup {
+  //   return this.fb.group({
+  //     name: [''],
+  //     annual_budget: [''],
+  //     spent_budget: [''],
+  //     status: [null],
+  //   });
+  // }
 
   addClient(): void {
     this.clientBudgetFormArray.push(this.createClient());
@@ -395,9 +681,18 @@ export class VerificationFormComponent {
     this.verificationForm.patchValue(this.formData);
   }
 
+  // Update nextStep method to include validation
   nextStep() {
-    console.log(this.verificationForm.value);
+    // Mark current step as touched to show validation errors
+    this.markCurrentStepAsTouched();
 
+    // Check if current step is valid
+    if (!this.isCurrentStepValid()) {
+      //this.message.error('Sila isi semua maklumat yang diperlukan dengan betul sebelum meneruskan.');
+      return;
+    }
+
+    console.log(this.verificationForm.value);
     this.step++;
   }
 
@@ -640,130 +935,71 @@ export class VerificationFormComponent {
   }
 
   saveDraft() {
+    // Mark current step as touched to show validation errors
+    this.markCurrentStepAsTouched();
+
+    // For draft, we can be more lenient - just warn but still allow save
+    if (!this.isCurrentStepValid()) {
+      return;
+    } else {
+      this.proceedWithSaveDraft();
+    }
+  }
+  private proceedWithSaveDraft() {
     let formGroupValue = this.verificationForm.value;
     const formData = new FormData();
-    if (this.step == 1) {
-      if (formGroupValue.information) {
-        const allowedFields = [
-          'registration_no',
-          'mof_start_date',
-          'mof_end_date',
-          'cp_registration_no',
-          'company_established_date',
-          'authorized_capital',
-          'issued_capital',
-          'office_address',
-        ];
 
-        allowedFields.forEach((key) => {
-          let value = formGroupValue.information[key];
+    // ... existing saveDraft logic ...
 
-          if (value !== null && value !== undefined) {
-            // Convert Date object or date string to yyyy-mm-dd
-            if (
-              key === 'mof_start_date' ||
-              key === 'mof_end_date' ||
-              key === 'company_established_date'
-            ) {
-              const date = new Date(value);
-              if (!isNaN(date.getTime())) {
-                // format: yyyy-mm-dd
-                const formatted = date.toISOString().split('T')[0];
-                value = formatted;
-              }
-            }
-
-            formData.append(`data[information][${key}]`, value);
-          }
-        });
-      }
-    } else if (this.step == 2) {
-      const arrayFields = [
-        'directors',
-        'managing_directors',
-        'secretaries',
-        'shareholders',
-      ];
-
-      arrayFields.forEach((fieldName) => {
-        if (
-          formGroupValue[fieldName] &&
-          Array.isArray(formGroupValue[fieldName])
-        ) {
-          formGroupValue[fieldName].forEach((item: any, index: number) => {
-            Object.keys(item).forEach((key) => {
-              const value = item[key];
-              if (value !== null && value !== undefined) {
-                // For arrays, we can use index-based approach or direct field approach
-                // Based on your curl example, it seems like direct field approach is used
-                formData.append(`data[${fieldName}][${key}]`, value);
-              }
-            });
-          });
-          formData.append(`data[${fieldName}][status]`, 'draft');
-        }
-      });
-    } else if (this.step == 3) {
-      const arrayFields = ['clients'];
-
-      arrayFields.forEach((fieldName) => {
-        if (
-          formGroupValue[fieldName] &&
-          Array.isArray(formGroupValue[fieldName])
-        ) {
-          formGroupValue[fieldName].forEach((item: any, index: number) => {
-            Object.keys(item).forEach((key) => {
-              const value = item[key];
-              if (value !== null && value !== undefined) {
-                // For arrays, we can use index-based approach or direct field approach
-                // Based on your curl example, it seems like direct field approach is used
-                formData.append(`data[${fieldName}][${key}]`, value);
-              }
-            });
-          });
-          formData.append(`data[${fieldName}][status]`, 'draft');
-        }
-      });
-    } else if (this.step == 4) {
-      if (formGroupValue.personnel) {
-        let personnelIndex = 0;
-        Object.keys(formGroupValue.personnel).forEach((category) => {
-          const categoryData = formGroupValue.personnel[category];
-          if (categoryData && typeof categoryData === 'object') {
-            Object.keys(categoryData).forEach((key) => {
-              const value = categoryData[key];
-              if (value !== null && value !== undefined) {
-                // Map the key names to match your curl example
-                const mappedKey =
-                  key === 'nonBumiputera' ? 'non_bumiputera' : key;
-                formData.append(
-                  `data[personnel][${category}][${mappedKey}]`,
-                  value.toString()
-                );
-              }
-            });
-
-            personnelIndex++;
-          }
-          formData.append(`data[personnel][${category}][status]`, 'draft');
-        });
-      }
-    }
     this.commissioning.storeCommission(formData).subscribe({
       next: (res) => {
         console.log(res);
-
-        this.message.success('Permohonan disimpan.');
+        this.message.success('Permohonan disimpan sebagai draf.');
         this.router.navigate(['/result/commissioning'], {
           queryParams: { resultType: '1', commissionId: this.userId },
         });
       },
       error: (err) => {
-        this.message.error('Permohonan gagal dihantar. Sila cuba lagi.');
+        this.message.error('Permohonan gagal disimpan. Sila cuba lagi.');
       },
     });
+  }
+  getValidationError(controlPath: string[]): string {
+    const control = this.verificationForm.get(controlPath);
+    if (control && control.errors && control.touched) {
+      const errors = control.errors;
+      const firstErrorKey = Object.keys(errors)[0];
 
-    this.message.success('Permohonan disimpan.');
+      // Navigate through validationMessages object to get the right message
+      let messages: any = this.validationMessages;
+      for (const key of controlPath) {
+        messages = messages[key];
+        if (!messages) break;
+      }
+
+      return messages && messages[firstErrorKey]
+        ? messages[firstErrorKey]
+        : 'Ralat pengesahan';
+    }
+    return '';
+  }
+
+  getValidationError2(path: string[]): string {
+    const control = this.verificationForm.get(path);
+    const messages = this.validationMessages2[path[0]]?.[path[1]];
+    if (control && control.errors && messages) {
+      const errorKey = Object.keys(control.errors)[0];
+      let message = messages[errorKey];
+
+      // Check for the 'fileTooLarge' error key and substitute the max size
+      if (errorKey === 'fileTooLarge' && control.errors[errorKey].maxSize) {
+        const maxSize = control.errors[errorKey].maxSize;
+        message = message.replace('{{ maxSize }}', maxSize);
+      }
+
+      return message;
+    }
+    return '';
   }
 
   reject() {

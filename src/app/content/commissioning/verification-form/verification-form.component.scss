@@ -107,3 +107,16 @@ $heading-color: #285689;
   }
 
 }
+.error-message {
+  color: #ff4d4f;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.ng-invalid.ng-touched {
+  border-color: #ff4d4f !important;
+}
+
+.upload-area.invalid {
+  border-color: #ff4d4f !important;
+}
