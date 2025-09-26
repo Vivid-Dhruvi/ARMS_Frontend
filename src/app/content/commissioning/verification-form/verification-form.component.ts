@@ -86,62 +86,8 @@ export class VerificationFormComponent {
     private activatedRoute: ActivatedRoute,
     private downloadReport: DownloadReportService,
     private message: NzMessageService
-  ) {}
-
-  @Input() roleId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
-  @Input() formData: any;
-  @Input() verificationForm!: FormGroup;
-  @Input() showSebabModal: boolean = false;
-  @Input() filterData: any;
-  @Input() userId: any;
-  @Output() submit = new EventEmitter<any>();
-  @Output() attachment = new EventEmitter<{ action: string; field: string }>();
-  @Output() sebabCancel = new EventEmitter<void>();
-  @Output() sebabSubmit = new EventEmitter<void>();
-
-  user_type_id: any = localStorage.getItem('user_type');
-
-  confirmationType = [
-    { value: '1', label: 'Maklumat Data' },
-    { value: '2', label: 'Dokumen Sokongan' },
-    { value: '3', label: 'Maklumat Data dan Dokumen Sokongan' },
-  ];
-
-  step: number = 1;
-
-  commissioningStatus = 1;
-
-  stepsConfig: StepsProperties = {
-    // type: 'default',
-    currentStep: this.step - 1, // Adjust to 0-based index
-    direction: 'horizontal',
-    size: 'default',
-    labelPlacement: 'vertical',
-    data: [
-      { label: 'Profil Syarikat' },
-      { label: 'Maklumat Pengharah dan Pemegang Syer' },
-      { label: 'Klien dan Bajet' },
-      { label: 'Kakitangan' },
-      { label: 'Dokumen Sokongan' },
-      { label: 'Pengesahan' },
-    ],
-    // stepIcons: ['user', 'solution', 'check'],
-    onFinish: () => {
-      alert('All steps completed!');
-    },
-  };
-
-  onStepChange(index: number) {
-    console.log('Step changed to', index);
-    this.step = index + 1; // Adjust step to match 1-based index
-  }
-
-  goToStep(index: number) {
-    this.step = index; // Adjust step to match 1-based index
-  }
-
-  ngOnInit(): void {
-    this.verificationForm = this.fb.group({
+  ) {
+      this.verificationForm = this.fb.group({
       information: this.fb.group({
         user_type_id: [null],
         companyName: [{ value: null, disabled: true }],
@@ -226,6 +172,63 @@ export class VerificationFormComponent {
         comment: [null],
       }),
     });
+  }
+
+  @Input() roleId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
+  @Input() formData: any;
+  @Input() verificationForm!: FormGroup;
+  @Input() showSebabModal: boolean = false;
+  @Input() filterData: any;
+  @Input() userId: any;
+  @Output() submit = new EventEmitter<any>();
+  @Output() attachment = new EventEmitter<{ action: string; field: string }>();
+  @Output() sebabCancel = new EventEmitter<void>();
+  @Output() sebabSubmit = new EventEmitter<void>();
+
+  user_type_id: any = localStorage.getItem('user_type');
+  application_no: any;
+
+  confirmationType = [
+    { value: '1', label: 'Maklumat Data' },
+    { value: '2', label: 'Dokumen Sokongan' },
+    { value: '3', label: 'Maklumat Data dan Dokumen Sokongan' },
+  ];
+
+  step: number = 1;
+
+  commissioningStatus = 1;
+
+  stepsConfig: StepsProperties = {
+    // type: 'default',
+    currentStep: this.step - 1, // Adjust to 0-based index
+    direction: 'horizontal',
+    size: 'default',
+    labelPlacement: 'vertical',
+    data: [
+      { label: 'Profil Syarikat' },
+      { label: 'Maklumat Pengharah dan Pemegang Syer' },
+      { label: 'Klien dan Bajet' },
+      { label: 'Kakitangan' },
+      { label: 'Dokumen Sokongan' },
+      { label: 'Pengesahan' },
+    ],
+    // stepIcons: ['user', 'solution', 'check'],
+    onFinish: () => {
+      alert('All steps completed!');
+    },
+  };
+
+  onStepChange(index: number) {
+    console.log('Step changed to', index);
+    this.step = index + 1; // Adjust step to match 1-based index
+  }
+
+  goToStep(index: number) {
+    this.step = index; // Adjust step to match 1-based index
+  }
+
+  ngOnInit(): void {
+  
 
     this.getUserVerificationData();
   }
@@ -245,7 +248,7 @@ export class VerificationFormComponent {
       address: [null],
       nationality: [null],
       ic_no: [null],
-      status: [null],
+      status: ['draft'],
     });
   }
 
@@ -417,7 +420,6 @@ export class VerificationFormComponent {
           this.commissioning.storeCommission(formData).subscribe({
             next: (res) => {
               console.log(res);
-
               this.message.success('Permohonan berjaya dihantar.');
               this.router.navigate(['/result/commissioning'], {
                 queryParams: { resultType: '1', commissionId: this.userId },
@@ -461,7 +463,7 @@ export class VerificationFormComponent {
 
   convertToFormData(formGroupValue: any): FormData {
     const formData = new FormData();
-
+    formData.append('company_id', '1');
     // Handle information object
     if (formGroupValue.information) {
       const allowedFields = [
@@ -470,14 +472,29 @@ export class VerificationFormComponent {
         'mof_end_date',
         'cp_registration_no',
         'company_established_date',
-        'authorized_capital', 
+        'authorized_capital',
         'issued_capital',
         'office_address',
       ];
 
       allowedFields.forEach((key) => {
-        const value = formGroupValue.information[key];
+        let value = formGroupValue.information[key];
+
         if (value !== null && value !== undefined) {
+          // Convert Date object or date string to yyyy-mm-dd
+          if (
+            key === 'mof_start_date' ||
+            key === 'mof_end_date' ||
+            key === 'company_established_date'
+          ) {
+            const date = new Date(value);
+            if (!isNaN(date.getTime())) {
+              // format: yyyy-mm-dd
+              const formatted = date.toISOString().split('T')[0];
+              value = formatted;
+            }
+          }
+
           formData.append(`data[information][${key}]`, value);
         }
       });
@@ -507,6 +524,7 @@ export class VerificationFormComponent {
             }
           });
         });
+        formData.append(`data[${fieldName}][status]`, 'complete');
       }
     });
 
@@ -516,11 +534,6 @@ export class VerificationFormComponent {
       Object.keys(formGroupValue.personnel).forEach((category) => {
         const categoryData = formGroupValue.personnel[category];
         if (categoryData && typeof categoryData === 'object') {
-          formData.append(
-            `data[personnel][${personnelIndex}][category]`,
-            category
-          );
-
           Object.keys(categoryData).forEach((key) => {
             const value = categoryData[key];
             if (value !== null && value !== undefined) {
@@ -528,20 +541,19 @@ export class VerificationFormComponent {
               const mappedKey =
                 key === 'nonBumiputera' ? 'non_bumiputera' : key;
               formData.append(
-                `data[personnel][${personnelIndex}][${mappedKey}]`,
+                `data[personnel][${category}][${mappedKey}]`,
                 value.toString()
               );
             }
           });
-
           personnelIndex++;
         }
+        formData.append(`data[personnel][${category}]['status]`, 'complete');
       });
     }
 
     // Handle documents (file uploads)
     if (formGroupValue.documents) {
-      console.log('Documents:', formGroupValue.documents);
       Object.keys(formGroupValue.documents).forEach((key) => {
         const value = formGroupValue.documents[key];
 
@@ -644,12 +656,26 @@ export class VerificationFormComponent {
         ];
 
         allowedFields.forEach((key) => {
-          const value = formGroupValue.information[key];
+          let value = formGroupValue.information[key];
+
           if (value !== null && value !== undefined) {
+            // Convert Date object or date string to yyyy-mm-dd
+            if (
+              key === 'mof_start_date' ||
+              key === 'mof_end_date' ||
+              key === 'company_established_date'
+            ) {
+              const date = new Date(value);
+              if (!isNaN(date.getTime())) {
+                // format: yyyy-mm-dd
+                const formatted = date.toISOString().split('T')[0];
+                value = formatted;
+              }
+            }
+
             formData.append(`data[information][${key}]`, value);
           }
         });
-        formData.append('data[information][status]', 'draft');
       }
     } else if (this.step == 2) {
       const arrayFields = [
@@ -657,7 +683,6 @@ export class VerificationFormComponent {
         'managing_directors',
         'secretaries',
         'shareholders',
-        'clients',
       ];
 
       arrayFields.forEach((fieldName) => {
@@ -672,10 +697,10 @@ export class VerificationFormComponent {
                 // For arrays, we can use index-based approach or direct field approach
                 // Based on your curl example, it seems like direct field approach is used
                 formData.append(`data[${fieldName}][${key}]`, value);
-                formData.append(`data[${fieldName}][status]`, 'draft');
               }
             });
           });
+          formData.append(`data[${fieldName}][status]`, 'draft');
         }
       });
     } else if (this.step == 3) {
@@ -693,10 +718,10 @@ export class VerificationFormComponent {
                 // For arrays, we can use index-based approach or direct field approach
                 // Based on your curl example, it seems like direct field approach is used
                 formData.append(`data[${fieldName}][${key}]`, value);
-                formData.append(`data[${fieldName}][status]`, 'draft');
               }
             });
           });
+          formData.append(`data[${fieldName}][status]`, 'draft');
         }
       });
     } else if (this.step == 4) {
@@ -705,11 +730,6 @@ export class VerificationFormComponent {
         Object.keys(formGroupValue.personnel).forEach((category) => {
           const categoryData = formGroupValue.personnel[category];
           if (categoryData && typeof categoryData === 'object') {
-            formData.append(
-              `data[personnel][${personnelIndex}][category]`,
-              category
-            );
-
             Object.keys(categoryData).forEach((key) => {
               const value = categoryData[key];
               if (value !== null && value !== undefined) {
@@ -717,18 +737,15 @@ export class VerificationFormComponent {
                 const mappedKey =
                   key === 'nonBumiputera' ? 'non_bumiputera' : key;
                 formData.append(
-                  `data[personnel][${personnelIndex}][${mappedKey}]`,
+                  `data[personnel][${category}][${mappedKey}]`,
                   value.toString()
-                );
-                formData.append(
-                  `data[personnel][${personnelIndex}][status]`,
-                  'draft'
                 );
               }
             });
 
             personnelIndex++;
           }
+          formData.append(`data[personnel][${category}][status]`, 'draft');
         });
       }
     }
