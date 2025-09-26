@@ -79,7 +79,27 @@ export class ListCancelpackageComponent {
 
   roleId: any = localStorage.getItem('user_role'); // 1: Admin, 2: Client, 3: Staff
   userTypeId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
+  role = 1;
 
+  initializeUserType() {
+    if (this.userTypeId == 'admin') {
+      this.role = 1;
+    } else if (this.userTypeId == 'rtm') {
+      this.role = 4;
+    } else if (
+      this.userTypeId == 'government' ||
+      this.userTypeId == 'company' ||
+      this.userTypeId == 'user'
+    ) {
+      this.role = 3;
+    } else if (this.userTypeId == 'agency') {
+      this.role = 2;
+    } else if (this.userTypeId == 'approver') {
+      this.role = 5;
+    } else {
+      this.role = 3;
+    }
+  }
   formData: any = {};
   verificationForm!: FormGroup;
   showSebabModal: boolean = false;
@@ -232,8 +252,10 @@ export class ListCancelpackageComponent {
   };
 
   async ngOnInit() {
+  this.initializeUserType();
    this.selectedGroup = this.listGroup[0].label;
     await this.getMediaTypes();
+    this.getClientsList();
     await this.getAdvertisingList();
     
     this.route.paramMap.subscribe((params) => {
@@ -262,7 +284,7 @@ export class ListCancelpackageComponent {
 
     // Include filter values
     if (values.mediaType) params.media_name = values.mediaType;
-    if (values.clientNo) params.client_no = values.clientNo;
+    if (values.clientNo) params.client_name = values.clientNo;
     if (values.clientName) params.client_name = values.clientName;
 
     console.log('Built API Params:', params);
@@ -307,6 +329,22 @@ export class ListCancelpackageComponent {
     });
   }
 
+getClientsList() {
+  this.advertising.getClients().subscribe({
+    next: (res: any) => {
+      if (res?.status && Array.isArray(res.data)) {
+        this.clientsList = res.data.map((client: any) => ({
+          id: client.id,
+          value: client.name,       // or client.code if API returns that
+          label: client.name,     // adjust to actual field name
+        }));
+      }
+    },
+    error: (err) => {
+      console.error('Error fetching clients:', err);
+    },
+  });
+}
   onGroupChange(value: any | null) {
     this.selectedGroup = value;
     this.filterData.pageNumber = 1;
@@ -433,8 +471,11 @@ export class ListCancelpackageComponent {
   }
 
   onStatusClick(row: any) {
-    if (row?.statusDesc?.toUpperCase() === 'SEMAK') {
-      this.router.navigate(['/dashboard/credit_adjustment/new_cancellation']);
+    if (row?.statusDesc?.toUpperCase() === 'SEMAK' &&
+    (this.role === 1 || this.role === 5)) {
+      this.router.navigate(['/dashboard/credit_adjustment/new_cancellation'], {
+      state: { packageData: row } // ✅ pass whole object
+    });
     }
   }
 

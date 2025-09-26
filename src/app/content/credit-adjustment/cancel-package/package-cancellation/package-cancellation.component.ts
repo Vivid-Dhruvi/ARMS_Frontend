@@ -33,6 +33,8 @@ import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzStepsModule } from 'ng-zorro-antd/steps';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
+import { PackageApiService } from '../../../../services/packageApi/package-api.service';
+import { NzMessageComponent, NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
   selector: 'app-package-cancellation',
@@ -76,42 +78,56 @@ export class PackageCancellationComponent implements OnInit {
     { value: 'client5', label: 'Kementerian Komunikasi' },
   ];
 
-  // Flow state management
+  // Flow state
   currentStep: number = 1;
   contractNumber: string = '';
   packageData: any = null;
   cancellationReason: string = '';
 
-  // New properties for user-specific flows
-  userTypeId: number = 1; // 1: Client, 2: Provider, 3: Approver
+  // Roles
+  userTypeId = localStorage.getItem('user_type');
+  userId = localStorage.getItem('userId');
+  role = 1;
+
+  initializeUserType() {
+    if (this.userTypeId == 'admin') {
+      this.role = 1;
+    } else if (this.userTypeId == 'rtm') {
+      this.role = 4;
+    } else if (
+      this.userTypeId == 'government' ||
+      this.userTypeId == 'company' ||
+      this.userTypeId == 'user'
+    ) {
+      this.role = 3;
+    } else if (this.userTypeId == 'agency') {
+      this.role = 2;
+    } else if (this.userTypeId == 'approver') {
+      this.role = 5;
+    } else {
+      this.role = 3;
+    }
+  }
+
   showApproverForm: boolean = false;
+  selectedStatus: 'agree' | 'disagree' | null = null;
   @Input() advertisingId!: string;
-  
-  
-  // Steps configuration (we'll only use this for userTypeId 1)
+
   steps = [
-    {
-      title: 'Masukkan No. Kontrak',
-      description: 'Cari pakej iklan',
-    },
-    {
-      title: 'Maklumat Pakej',
-      description: 'Semak maklumat pakej',
-    },
-    {
-      title: 'Sebab Pembatalan',
-      description: 'Nyatakan sebab pembatalan',
-    },
+    { title: 'Masukkan No. Kontrak', description: 'Cari pakej iklan' },
+    { title: 'Maklumat Pakej', description: 'Semak maklumat pakej' },
+    { title: 'Sebab Pembatalan', description: 'Nyatakan sebab pembatalan' },
   ];
 
   constructor(
     private route: ActivatedRoute,
     private fb: FormBuilder,
     private router: Router,
-    private advertising: AdvertisingApiService,
+    private packageApi: PackageApiService,
     private modal: NzModalService,
     private image: NzImageService,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private message: NzMessageService
   ) {
     this.filterForm = this.fb.group({
       mediaType: [null],
@@ -121,27 +137,69 @@ export class PackageCancellationComponent implements OnInit {
 
     this.cancellationForm = this.fb.group({
       contractNumber: ['', Validators.required],
-      cancellationReason: [''],
-      approverReason: [''], // New field for the approver's reason
+      cancellationReason: ['',Validators.required],
+      approverReason: [''],
     });
   }
 
-  ngOnInit(): void {
-    // Determine the user type. In a real app, this would come from an authentication service.
-    // For this example, let's mock it using a query parameter.
-    // E.g., URL: /cancellation?user=2
-    this.activatedRoute.queryParams.subscribe(params => {
-      if (params['user']) {
-        this.userTypeId = parseInt(params['user'], 10);
-      }
-      this.initializeFlowBasedOnUserType();
-    });
+ngOnInit(): void {
+  this.initializeUserType();
+  if (this.role === 2 || this.role === 3) {
+    this.cancellationForm.get('cancellationReason')?.setValidators([Validators.required]);
+    this.cancellationForm.get('cancellationReason')?.updateValueAndValidity();
   }
+
+  if (this.role === 5) {
+    this.cancellationForm.get('approverReason')?.setValidators([Validators.required]);
+    this.cancellationForm.get('approverReason')?.updateValueAndValidity();
+  }
+  // ✅ Check if packageData is passed via router state
+  const nav = history.state;
+  if (nav && nav.packageData) {
+    debugger
+        this.packageApi.getPackage(nav.packageData?.contractNo, 28).subscribe({
+      next: (res) => {
+        debugger;
+        if (res?.status) {
+          this.packageData = res.data;  // ✅ store API response in packageData
+          this.currentStep = 2;
+        } else {
+          this.packageData = null;
+          this.message.error('Kontrak tidak ditemui.');
+        }
+      },
+      error: (err) => {
+        console.error('Error fetching contract:', err);
+        this.message.error(err?.error?.message || 'Ralat semasa memanggil API kontrak.');
+      }
+    });
+    this.currentStep = 2; // skip search
+  }
+
+  // this.activatedRoute.queryParams.subscribe((params) => {
+  //   if (params['user']) {
+  //     this.userTypeId = params['user'];
+  //   }
+  //   if (!this.packageData) {
+  //     this.initializeFlowBasedOnUserType(); // fallback only if not from SEMAK
+  //   }
+  // });
+}
+getCancellationError(): string | undefined {
+  const control = this.cancellationForm.get('cancellationReason');
+  if (control?.invalid && control.touched) {
+    if (control.errors?.['required']) {
+      return 'Sila masukkan ulasan sebab pembatalan.';
+    }
+  }
+  return undefined; // <-- changed from null
+}
+
+
 
   initializeFlowBasedOnUserType() {
-    if (this.userTypeId !== 1) {
-      // For providers and approvers, we can mock the package data directly
-      // as they don't need to search for it.
+    if (!(this.role === 2 || this.role === 3)) {
+      // Provider or Approver → skip search
       this.packageData = {
         contractNo: 'RTM/KL/2025/001',
         clientName: 'Media Kreatif Sdn.Bhd',
@@ -150,77 +208,134 @@ export class PackageCancellationComponent implements OnInit {
         packageDocument: 'Pakejiklan.pdf',
         claimLetter: 'Surattuntutan.pdf',
         paymentProof: 'Resit.pdf',
-        cancellationReason: 'Pembatalan disebabkan oleh perubahan strategi pemasaran klien.' // Mocked reason from the client
+        cancellationReason:
+          'Pembatalan disebabkan oleh perubahan strategi pemasaran klien.',
       };
-      // They skip steps 1 and 2 and go straight to the details
       this.currentStep = 2;
     }
   }
 
-  // --- Methods for Client (userTypeId = 1) ---
+  // --- Client Methods (role = 2 or 3) ---
 
   searchContract() {
-    if (this.cancellationForm.get('contractNumber')?.valid) {
-      this.contractNumber = this.cancellationForm.get('contractNumber')?.value;
+    const contractNo = this.cancellationForm.get('contractNumber')?.value;
 
-      setTimeout(() => {
-        this.packageData = {
-          contractNo: this.contractNumber,
-          clientName: 'Media Kreatif Sdn.Bhd',
-          clientCode: 'A-2345',
-          mediaType: 'Radio',
-          packageDocument: 'Pakejiklan.pdf',
-          claimLetter: 'Surattuntutan.pdf',
-          paymentProof: 'Resit.pdf',
-        };
-        this.currentStep = 2;
-      }, 500);
+    if (!contractNo) {
+      return;
     }
+
+    this.packageApi.getPackage(contractNo, this.userId).subscribe({
+      next: (res) => {
+        debugger;
+        if (res?.status) {
+          this.packageData = res.data;  // ✅ store API response in packageData
+          this.currentStep = 2;
+        } else {
+          this.packageData = null;
+          this.message.error('Kontrak tidak ditemui.');
+        }
+      },
+      error: (err) => {
+        this.packageData = null;
+        console.error('Error fetching contract:', err);
+        this.message.error(err?.error?.message || 'Ralat semasa memanggil API kontrak.');
+      }
+    });
   }
+
 
   proceedToReason() {
     this.currentStep = 3;
   }
 
+  // submitCancellation() {
+  //   this.cancellationReason =
+  //     this.cancellationForm.get('cancellationReason')?.value;
+
+  //   this.modal.confirm({
+  //     nzTitle: 'Adakah anda pasti?',
+  //     nzContent: 'Adakah anda pasti ingin batal pakej iklan ini ?',
+  //     nzOkText: 'Ya',
+  //     nzOkType: 'primary',
+  //     nzOnOk: () => this.confirmCancellation(),
+  //     nzCancelText: 'Tidak',
+  //   });
+  // }
+
+  // confirmCancellation() {
+  //   let resultType = 0;
+  //   if (this.role === 2 || this.role === 3) resultType = 7; // ✅ Client
+  //   else if (this.role === 4) resultType = 8; // ✅ Provider
+  //   else if (this.role === 5) resultType = 9; // ✅ Approver
+
+  //   console.log('Cancelling package from Client:', {
+  //     contractNumber: this.contractNumber,
+  //     reason: this.cancellationReason,
+  //   });
+
+  //   this.router.navigate(['/result/advertisement_material'], {
+  //     queryParams: { resultType, advertisementId: this.advertisingId || null },
+  //   });
+  // }
+
   submitCancellation() {
-    this.cancellationReason = this.cancellationForm.get('cancellationReason')?.value;
+  if (this.cancellationForm.invalid) {
+    // Mark all controls as touched to trigger nzErrorTip
+    this.cancellationForm.markAllAsTouched();
+    //this.message.error('Sila isi semua maklumat yang diperlukan.');
+    return;
+  }
+  this.cancellationReason = this.cancellationForm.get('cancellationReason')?.value;
 
-    this.modal.confirm({
-      nzTitle: 'Adakah anda pasti?',
-      nzContent: 'Adakah anda pasti ingin batal pakej iklan ini ?',
-      nzOkText: 'Ya',
-      nzOkType: 'primary',
-      nzOnOk: () => this.confirmCancellation(),
-      nzCancelText: 'Tidak',
-      nzOnCancel: () => console.log('Cancellation cancelled'),
-    });
+  if (!this.cancellationReason || this.cancellationReason.trim() === '') {
+    this.message.error('Sila isi ulasan sebab pembatalan.');
+    return;
   }
 
-  confirmCancellation() {
-         let resultType = 0;
-    if(this.userTypeId == 1)
-      resultType = 7;
-    else if(this.userTypeId == 2)
-      resultType = 8;
-    else if(this.userTypeId == 3)
-      resultType = 9;
-    console.log('Cancelling package from Client:', {
-      contractNumber: this.contractNumber,
-      reason: this.cancellationReason,
-    });
-    // This goes to the Provider for review (you might have a different result type here)
-    this.router.navigate(['/result/advertisement_material'], {
+  this.modal.confirm({
+    nzTitle: 'Adakah anda pasti?',
+    nzContent: 'Adakah anda pasti ingin batal pakej iklan ini?',
+    nzOkText: 'Ya',
+    nzOkType: 'primary',
+    nzOnOk: () => this.confirmCancellation(),
+    nzCancelText: 'Tidak',
+  });
+}
+
+confirmCancellation() {
+  let resultType = 0;
+  if (this.role === 2 || this.role === 3) resultType = 7; // ✅ Client
+  else if (this.role === 4) resultType = 8; // ✅ Provider
+  else if (this.role === 5) resultType = 9; // ✅ Approver
+debugger;
+  const payload = {
+    package_id: this.packageData?.id,
+    reason: this.cancellationReason,
+    user_id: this.userId,
+  };
+
+  console.log('Cancelling package:', payload);
+
+  this.packageApi.submitCancellation(payload).subscribe({
+    next: (res: any) => {
+      debugger
+      if (res?.status) {
+        this.message.success('Pembatalan berjaya dihantar.');
+        this.router.navigate(['/result/advertisement_material'], {
           queryParams: { resultType, advertisementId: this.advertisingId || null },
-        }).then(success => {
-          console.log('Navigation success:', success);
-          // Optionally, save form data to the server
-          // this.advertising.saveAdvertisingDetails(this.verificationForm.value);
-        }).catch(err => {
-          console.error('Navigation error:', err);
         });
-  }
+      } else {
+        this.message.error(res.message || 'Pembatalan gagal.');
+      }
+    },
+    error: (err: any) => {
+      this.message.error(err?.error?.message || 'Ralat semasa menghantar pembatalan.');
+    }
+  });
+}
 
-  // --- Methods for Provider (userTypeId = 2) ---
+
+  // --- Provider Methods (role = 4) ---
 
   submitToApprover() {
     this.modal.confirm({
@@ -230,97 +345,84 @@ export class PackageCancellationComponent implements OnInit {
       nzOkType: 'primary',
       nzOnOk: () => this.confirmSubmission(),
       nzCancelText: 'Tidak',
-      nzOnCancel: () => console.log('Submission to approver cancelled'),
     });
   }
 
   confirmSubmission() {
     let resultType = 0;
-    if(this.userTypeId == 1)
-      resultType = 7;
-    else if(this.userTypeId == 2)
-      resultType = 8;
-    else if(this.userTypeId == 3)
-      resultType = 9;
+    if (this.role === 2 || this.role === 3) resultType = 7;
+    else if (this.role === 1) resultType = 8;
+    else if (this.role === 5) resultType = 9;
 
     console.log('Submitting to Approver:', {
       contractNumber: this.packageData.contractNo,
     });
-    // Navigating to the success page
+
     this.router.navigate(['/result/advertisement_material'], {
-          queryParams: { resultType, advertisementId: this.advertisingId || null },
-        }).then(success => {
-          console.log('Navigation success:', success);
-          // Optionally, save form data to the server
-          // this.advertising.saveAdvertisingDetails(this.verificationForm.value);
-        }).catch(err => {
-          console.error('Navigation error:', err);
-        });
+      queryParams: { resultType, advertisementId: this.advertisingId || null },
+    });
   }
 
-  // --- Methods for Approver (userTypeId = 3) ---
+  // --- Approver Methods (role = 5) ---
 
   approveCancellation() {
+    this.selectedStatus = 'agree';
     this.showApproverForm = true;
-    this.cancellationForm.get('approverReason')?.setValidators([Validators.required]);
-    this.cancellationForm.get('approverReason')?.updateValueAndValidity();
+    this.cancellationForm.get('approverReason')?.setValue('');
   }
 
+  // Approver clicks "Tidak Setuju"
   disapproveCancellation() {
-    this.modal.confirm({
-      nzTitle: 'Tolak Permohonan?',
-      nzContent: 'Anda pasti ingin menolak permohonan pembatalan ini?',
-      nzOkText: 'Ya, Tolak',
-      nzOnOk: () => {
-        console.log('Disapproving cancellation');
-        // Handle disapproval logic, maybe navigate to a different result page
-        this.router.navigate(['/result/advertisement_material']);
-      },
-      nzCancelText: 'Tidak',
-      nzOnCancel: () => console.log('Disapproval cancelled'),
-    });
+    this.selectedStatus = 'disagree';
+    this.showApproverForm = true;
+    this.cancellationForm.get('approverReason')?.setValue('');
   }
 
   submitApproval() {
     if (this.cancellationForm.get('approverReason')?.valid) {
       this.modal.confirm({
         nzTitle: 'Adakah anda pasti?',
-        nzContent: 'Adakah anda pasti ingin hantar maklumat pembatalan pakej iklan ini ?',
+        nzContent:
+          'Adakah anda pasti ingin hantar maklumat pembatalan pakej iklan ini ?',
         nzOkText: 'Ya',
         nzOkType: 'primary',
         nzOnOk: () => this.confirmApproval(),
         nzCancelText: 'Tidak',
-        nzOnCancel: () => console.log('Approval cancelled'),
       });
     }
   }
 
-  confirmApproval() {
-     let resultType = 0;
-    if(this.userTypeId == 1)
-      resultType = 7;
-    else if(this.userTypeId == 2)
-      resultType = 8;
-    else if(this.userTypeId == 3)
-      resultType = 9;
-    console.log('Approving cancellation:', {
-      contractNumber: this.packageData.contractNo,
-      clientReason: this.packageData.cancellationReason,
-      approverReason: this.cancellationForm.get('approverReason')?.value,
-    });
-    // Final success, navigate to the result page
-    this.router.navigate(['/result/advertisement_material'], {
-          queryParams: { resultType, advertisementId: this.advertisingId || null },
-        }).then(success => {
-          console.log('Navigation success:', success);
-          // Optionally, save form data to the server
-          // this.advertising.saveAdvertisingDetails(this.verificationForm.value);
-        }).catch(err => {
-          console.error('Navigation error:', err);
-        });
+confirmApproval() {
+  const reason = this.cancellationForm.get('approverReason')?.value;
+
+  if (!this.selectedStatus) {
+    this.message.error('Sila pilih Setuju atau Tidak Setuju terlebih dahulu.');
+    return;
   }
 
-  // Common method
+  const payload = {
+    reason: reason,
+    ad_package_id: this.packageData.ad_package_id,
+    checked: this.selectedStatus as 'agree' | 'disagree', // 👈 cast her
+    user_id: null
+  };
+
+  // Call service instead of direct HTTP
+  this.packageApi.approveCancellation(payload).subscribe({
+    next: (res) => {
+      this.message.success('Maklumat berjaya dihantar.');
+      this.showApproverForm = false;
+      this.cancellationForm.get('approverReason')?.reset();
+      this.selectedStatus = null;
+    },
+    error: (err: any) => {
+      this.message.error('Ralat semasa menghantar maklumat.');
+      console.error(err);
+    },
+  });
+}
+
+  // --- Common ---
   goBack() {
     this.router.navigate(['/dashboard/credit_adjustment/cancellation']);
   }

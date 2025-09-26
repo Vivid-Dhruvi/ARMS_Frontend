@@ -52,6 +52,11 @@ export class AdvertisingApiService {
     return this.http.get<any>(`${this.apiUrl}/creditadjustment/media/fetch`);
   }
 
+  getClients(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/creditadjustment/fetch/agency`);
+  }
+
+
   getAdvertisingDummy() {
     return {
       content: [

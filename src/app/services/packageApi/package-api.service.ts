@@ -17,13 +17,46 @@ interface filterData {
 })
 export class PackageApiService {
 
-  private apiUrl = `${environment.apiUrl}/advertising`;
+  private apiUrl = `${environment.apiUrl}`;
 
   constructor(private http: HttpClient) {}
 
   getPackageData(params?: filterData): Observable<any> {
     return this.http.post<any>(this.apiUrl, params);
   }
+
+  getPackage(contractNo: string, user_id?: any): Observable<any> {
+    let query = `?contract_no=${contractNo}`;
+    if(user_id)
+      query = `?contract_no=${contractNo}&user_id=${user_id}`; 
+    return this.http.get<any>(
+      `${this.apiUrl}/creditadjustment/fetch/contract${query}`
+    );
+  }
+
+submitCancellation(payload: {
+  package_id: any;
+  reason: any;
+  user_id?: any | null;
+}): Observable<any> {
+  return this.http.post<any>(
+    `${this.apiUrl}/creditadjustment/ad-package/reason`,
+    payload
+  );
+}
+
+  approveCancellation(payload: {
+    reason?: any;
+    ad_package_id?: any;
+    checked?: 'agree' | 'disagree';
+    user_id?: any | null;
+  }): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}/creditadjustment/status/check`,
+      payload
+    );
+  }
+
 
   getPackageDataDummy(): Observable<any> {
     return new Observable((observer) => {
