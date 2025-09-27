@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import {
   Component,
   EventEmitter,
@@ -29,6 +29,12 @@ import { FormsModule } from '@angular/forms';
 import { NzDescriptionsModule, NzDescriptionsItemComponent } from 'ng-zorro-antd/descriptions';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { NzOptionComponent, NzSelectComponent, NzSelectModule } from 'ng-zorro-antd/select';
+import { NzUploadComponent } from "ng-zorro-antd/upload";
+import {
+  NzUploadChangeParam,
+  NzUploadFile,
+  NzUploadModule,
+} from 'ng-zorro-antd/upload';
 
 @Component({
   selector: 'commissioning-bank-guarantee',
@@ -51,8 +57,9 @@ import { NzOptionComponent, NzSelectComponent, NzSelectModule } from 'ng-zorro-a
     NzDescriptionsModule,
     NzDescriptionsItemComponent,
     NzRadioModule,
-    NzSelectModule
-  ],
+    NzSelectModule,
+    NzUploadComponent
+],
   templateUrl: './bank-guarantee.component.html',
   styleUrl: './bank-guarantee.component.scss',
 })
@@ -65,10 +72,11 @@ export class BankGuaranteeComponent {
     private modal: NzModalService,
     private image: NzImageService,
     private activatedRoute: ActivatedRoute,
-    private downloadReport: DownloadReportService
+    private downloadReport: DownloadReportService,
+    public datePipe :DatePipe
   ) {}
 
-  @Input() roleId: any = localStorage.getItem('user_role'); // 1: Admin, 2: Client, 3: Staff
+  @Input() roleId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
   @Input() formData: any;
   @Input() verificationForm!: FormGroup;
   @Input() filterData: any;
@@ -107,16 +115,21 @@ export class BankGuaranteeComponent {
     });
     this.verificationForm = this.fb.group({
       bankGuarantee: this.fb.group({
-        bankName: [null],
-        bankGuaranteeNumber: [null],
-        bankGuaranteeAmount: [null],
-        bankGuaranteeDate: [null],
-        bankGuaranteeStartDate: [null],
-        bankGuaranteeEndDate: [null],
-        claimPeriodDuration: [null],
+        bank_name: [null],
+        reference_no: [null],
+        amount: [null],
+        issued_date: [null],
+        initial_date: [null],
+        deadline_date: [null],
+        expiry_date: [null],
         companyName: [null],
         registrationNo: [null],
         appointmentLetter: [null],
+      }),
+      documents: this.fb.group({
+        guarantee_doc: [[]],
+        stamp_certificate :[[]]
+       
       }),
       confirmation: this.fb.group({
         type: [null],
@@ -314,4 +327,21 @@ onSubmit(type: any) {
         },
       });
   }
+
+   uploadChange(info: NzUploadChangeParam, controlName: string) {
+      let fileList: NzUploadFile[] = [...info.fileList];
+  
+      // Keep only one file if needed
+      if (fileList.length > 1) {
+        fileList = fileList.slice(-1);
+      }
+  
+      this.verificationForm.get(['documents', controlName])?.setValue(fileList);
+    }
+    getFileName(controlName: string): string | null {
+      const files = this.verificationForm.get(['documents', controlName])
+        ?.value as NzUploadFile[];
+      console.log('getFileName files:', files[0].name);
+      return files && files.length ? files[0].name : null;
+    }
 }

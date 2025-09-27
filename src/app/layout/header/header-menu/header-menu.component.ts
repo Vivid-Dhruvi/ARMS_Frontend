@@ -77,8 +77,7 @@ export class HeaderMenuComponent implements OnInit {
     console.log('Notification clicked');
   }
 
-  onDropdownOpenChange(open: any): void {
-    console.log('Dropdown open state changed:', open);
+  onDropdownOpenChange(open: any): void {    
     this.isDropdownOpen = open;
   }
 
@@ -88,9 +87,7 @@ export class HeaderMenuComponent implements OnInit {
     this.router.navigate(['/login']);
   }
 
-  getNotifications() {
-    console.log('getNotifications', localStorage.getItem('user_role'))
-
+  getNotifications() {    
     this.notificationList = []
 
     this.filterData.sortBy = 'created_at'

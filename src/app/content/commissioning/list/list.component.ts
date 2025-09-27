@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -19,6 +19,8 @@ import { NzTableQueryParams } from 'ng-zorro-antd/table';
 import { UsersApiService } from '../../../services/usersApi/users-api.service';
 import { VerificationFormComponent } from '../verification-form/verification-form.component';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
+import { CommissioningApiService } from '../../../services/commissioningApi/commissioning-api.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
   selector: 'app-list',
@@ -50,7 +52,10 @@ export class ListComponent {
     private users: UsersApiService,
     private modal: NzModalService,
     private image: NzImageService,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private commissioning: CommissioningApiService,
+    private message: NzMessageService,
+    private datePipe :DatePipe
   ) {
   }
 
@@ -75,15 +80,12 @@ export class ListComponent {
   statusHeaders: TableHeader[] = [
     {
       title: 'No.',
-      key: 'index',
-      sortable: true,
+      key: 'id',      
       width: '50px'
     },
     {
       title: 'Jenis Pentauliahan',
-      key: 'commissioning_type',
-      sortable: true,
-      filterable: true,
+      key: 'application_type',      
       filterOptions: [
         { text: 'Baharu', value: 'new' },
         { text: 'Pembaharuan', value: 'renew' },
@@ -91,7 +93,7 @@ export class ListComponent {
     },
     {
       title: 'Tarikh Permohonan',
-      key: 'application_date',
+      key: 'date_of_applying',
       sortable: true,
     },
     {
@@ -271,6 +273,7 @@ export class ListComponent {
         'Lulus': '#1C6552',
         'Hantar': '#477DBB',
         'Kuiri': '#FF8C00',
+        'Draf' : '#ffff'
       },
     },
     chipsBackground: {
@@ -281,6 +284,7 @@ export class ListComponent {
         'Lulus': '#E1F8EE',
         'Hantar': '#D6E1EF',
         'Kuiri': '#FFE5C5',
+        'Draf' : '#d76363'
       },
     },
     total: 6,
@@ -396,60 +400,28 @@ export class ListComponent {
         icon: 'eye',
         callback: (row: any) => this.setUserId(row.id),
       }
-    ]
+    ]  
 
-    this.statusList = [
-      {
-        index: '1.',
-        id: 1,
-        commissioning_type: 'renew',
-        application_date: '24 Jul 2025',
-        statusId: 1,
-        status: this.getStatusClassNames(1),
+    await this.commissioning.getCommissionings().subscribe({
+      next:(res)=>{
+        console.log(res.data);
+        this.statusList =this.mapdateValue(res.data) 
+        
+      }, error: (err) => {
+        this.message.error('Permohonan gagal dihantar. Sila cuba lagi.');
       },
-      {
-        index: '2.',
-        id: 2,
-        commissioning_type: 'new',
-        application_date: '22 Jul 2025',
-        statusId: 2,
-        status: this.getStatusClassNames(2),
-      },
-      {
-        index: '3.',
-        id: 3,
-        commissioning_type: 'renew',
-        application_date: '24 Jul 2025',
-        statusId: 3,
-        status: this.getStatusClassNames(3),
-      },
-      {
-        index: '4.',
-        id: 4,
-        commissioning_type: 'new',
-        application_date: '22 Jul 2025',
-        statusId: 4,
-        status: this.getStatusClassNames(4),
-      },
-      {
-        index: '5.',
-        id: 5,
-        commissioning_type: 'renew',
-        application_date: '24 Jul 2025',
-        statusId: 5,
-        status: this.getStatusClassNames(5),
-      },
-      {
-        index: '6.',
-        id: 6,
-        commissioning_type: 'new',
-        application_date: '22 Jul 2025',
-        statusId: 6,
-        status: this.getStatusClassNames(6),
-      },
-    ]
+    })
 
     this.loadingState = false;
+  }
+
+  mapdateValue(data:any[]){
+      return data.map((user: any) => ({
+          id: user.id,
+          application_type:  user.application_type,
+          status :this.getStatusClassNames(user.status) ,          
+          date_of_applying: this.datePipe.transform(user.date_of_applying,'dd/MM/yyyy'),          
+        }));
   }
 
   async getDocumentList() {
@@ -525,7 +497,9 @@ export class ListComponent {
         return 'Hantar';
       case 6:
         return 'Kuiri';
-      default:
+       case 'draft':
+        return 'Draf' 
+      default:        
         return '';
     }
   }

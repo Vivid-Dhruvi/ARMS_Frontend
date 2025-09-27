@@ -16,12 +16,12 @@ interface filterData {
   providedIn: 'root',
 })
 export class CommissioningApiService {
-  private apiUrl = `${environment.apiUrl}/commissioning`;
+  private apiUrl = `${environment.apiUrl}/commision`;
 
   constructor(private http: HttpClient) {}
 
   getCommissionings(params?: filterData): Observable<any> {
-    return this.http.post<any>(this.apiUrl, params);
+    return this.http.get<any>(this.apiUrl);
   }
 
   getCommissioningDummy() {
@@ -127,7 +127,7 @@ export class CommissioningApiService {
       observer.next({
         id: 1,
         status: 1, // 1 = draft, 2 = under review, 3 = updating, 4 = passed, 5 = submitted, 6 = query
-        process: 1, // 1 = commissioning form, 2 = bank guarantee
+        process: 2, // 1 = commissioning form, 2 = bank guarantee
         commissioningType: 1, // 1 = new, 2 = renewal
       });
       observer.complete();

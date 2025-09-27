@@ -45,6 +45,7 @@ export class AuthenticationService {
                 userType = 'client_individual';
               else if (response.user.user_staff)
                 userType = 'user_staff';              
+              
               localStorage.setItem('user',JSON.stringify(response?.user ?? ''))
               localStorage.setItem('user_type',response.user.type ?? '')
               localStorage.setItem('userId',JSON.stringify(response.user.id ?? ''))
