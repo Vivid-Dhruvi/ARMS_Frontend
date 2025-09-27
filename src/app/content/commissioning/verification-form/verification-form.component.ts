@@ -97,9 +97,9 @@ export class VerificationFormComponent {
     directors: {
       name: { required: 'Medan ini diperlukan' },
       position: { required: 'Medan ini diperlukan' },
-      ic_no: {
-        required: 'Medan ini diperlukan',
-      },
+    address: { required: 'Medan ini diperlukan' },
+    nationality: { required: 'Medan ini diperlukan' },
+    ic_no: { required: 'Medan ini diperlukan' },
     },
     managing_directors: {
       name: { required: 'Medan ini diperlukan' },
@@ -167,6 +167,31 @@ export class VerificationFormComponent {
       // ... other document messages
     },
   };
+getValidationError3(controlPath: string[]): string {
+  const control = this.verificationForm.get(controlPath);
+  
+  if (control && control.errors && control.touched) {
+    const errors = control.errors;
+    const firstErrorKey = Object.keys(errors)[0];
+
+    // Handle array paths like ['directors', '0', 'name']
+    let messages: any = this.validationMessages;
+    
+    for (const key of controlPath) {
+      // If key is a number (array index), skip to the next level
+      if (!isNaN(Number(key))) {
+        continue;
+      }
+      messages = messages[key];
+      if (!messages) break;
+    }
+
+    return messages && messages[firstErrorKey] 
+      ? messages[firstErrorKey] 
+      : 'Ralat pengesahan';
+  }
+  return '';
+}
   constructor(
     private route: ActivatedRoute,
     private fb: FormBuilder,
@@ -194,11 +219,11 @@ export class VerificationFormComponent {
         cp_registration_no: [null, [Validators.required]],
         authorized_capital: [
           null,
-          [Validators.required, Validators.pattern(/^\d+$/)],
+          [Validators.required],
         ],
         issued_capital: [
           null,
-          [Validators.required, Validators.pattern(/^\d+$/)],
+          [Validators.required],
         ],
         office_address: [null, [Validators.required]],
         status: [null],

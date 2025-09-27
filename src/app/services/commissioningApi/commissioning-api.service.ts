@@ -135,6 +135,6 @@ export class CommissioningApiService {
   }
   // store commisionings
   storeCommission(formData : any){
-    return this.http.post<any>(`${environment.apiUrl}/store`,formData);
+    return this.http.post<any>(`${environment.apiUrl}/commision/store`,formData);
   }
 }

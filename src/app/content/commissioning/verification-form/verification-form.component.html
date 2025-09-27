@@ -390,15 +390,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
-              <div
-                class="error-message"
-                *ngIf="
-                  directorFormArray.at(i).get('name')?.invalid &&
-                  directorFormArray.at(i).get('name')?.touched
-                "
-              >
-                {{ getValidationError(["directors", i.toString(), "name"]) }}
-              </div>
+      <div
+            class="error-message"
+            *ngIf="
+              directorFormArray.at(i).get('name')?.invalid &&
+              directorFormArray.at(i).get('name')?.touched
+            "
+          >
+            {{ getValidationError3(["directors", i.toString(), "name"]) }}
+          </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -410,6 +410,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              directorFormArray.at(i).get('position')?.invalid &&
+              directorFormArray.at(i).get('position')?.touched
+            "
+          >
+            {{ getValidationError3(["directors", i.toString(), "position"]) }}
+          </div>
             </div>
           </div>
         </div>
@@ -424,6 +433,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              directorFormArray.at(i).get('address')?.invalid &&
+              directorFormArray.at(i).get('address')?.touched
+            "
+          >
+            {{ getValidationError3(["directors", i.toString(), "address"]) }}
+          </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -435,6 +453,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              directorFormArray.at(i).get('nationality')?.invalid &&
+              directorFormArray.at(i).get('nationality')?.touched
+            "
+          >
+            {{ getValidationError3(["directors", i.toString(), "nationality"]) }}
+          </div>
             </div>
           </div>
         </div>
@@ -449,6 +476,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              directorFormArray.at(i).get('ic_no')?.invalid &&
+              directorFormArray.at(i).get('ic_no')?.touched
+            "
+          >
+            {{ getValidationError3(["directors", i.toString(), "ic_no"]) }}
+          </div>
             </div>
           </div>
         </div>
@@ -493,6 +529,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              managingDirectorFormArray.at(i).get('name')?.invalid &&
+              managingDirectorFormArray.at(i).get('name')?.touched
+            "
+          >
+            {{ getValidationError3(["managing_directors", i.toString(), "name"]) }}
+          </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -504,6 +549,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              managingDirectorFormArray.at(i).get('position')?.invalid &&
+              managingDirectorFormArray.at(i).get('position')?.touched
+            "
+          >
+            {{ getValidationError3(["managing_directors", i.toString(), "position"]) }}
+          </div>
             </div>
           </div>
         </div>
@@ -518,6 +572,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              managingDirectorFormArray.at(i).get('address')?.invalid &&
+              managingDirectorFormArray.at(i).get('address')?.touched
+            "
+          >
+            {{ getValidationError3(["managing_directors", i.toString(), "address"]) }}
+          </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -529,6 +592,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              managingDirectorFormArray.at(i).get('nationality')?.invalid &&
+              managingDirectorFormArray.at(i).get('nationality')?.touched
+            "
+          >
+            {{ getValidationError3(["managing_directors", i.toString(), "nationality"]) }}
+          </div>
             </div>
           </div>
         </div>
@@ -543,6 +615,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              managingDirectorFormArray.at(i).get('ic_no')?.invalid &&
+              managingDirectorFormArray.at(i).get('ic_no')?.touched
+            "
+          >
+            {{ getValidationError3(["managing_directors", i.toString(), "ic_no"]) }}
+          </div>
             </div>
           </div>
         </div>
@@ -584,6 +665,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              secretaryFormArray.at(i).get('name')?.invalid &&
+              secretaryFormArray.at(i).get('name')?.touched
+            "
+          >
+            {{ getValidationError3(["secretaries", i.toString(), "name"]) }}
+          </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -595,6 +685,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              secretaryFormArray.at(i).get('position')?.invalid &&
+              secretaryFormArray.at(i).get('position')?.touched
+            "
+          >
+            {{ getValidationError3(["secretaries", i.toString(), "position"]) }}
+          </div>
             </div>
           </div>
         </div>
@@ -609,6 +708,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              secretaryFormArray.at(i).get('address')?.invalid &&
+              secretaryFormArray.at(i).get('address')?.touched
+            "
+          >
+            {{ getValidationError3(["secretaries", i.toString(), "address"]) }}
+          </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -620,6 +728,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              secretaryFormArray.at(i).get('nationality')?.invalid &&
+              secretaryFormArray.at(i).get('nationality')?.touched
+            "
+          >
+            {{ getValidationError3(["secretaries", i.toString(), "nationality"]) }}
+          </div>
             </div>
           </div>
         </div>
@@ -634,6 +751,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              secretaryFormArray.at(i).get('ic_no')?.invalid &&
+              secretaryFormArray.at(i).get('ic_no')?.touched
+            "
+          >
+            {{ getValidationError3(["secretaries", i.toString(), "ic_no"]) }}
+          </div>
             </div>
           </div>
         </div>
@@ -678,6 +804,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              shareholderFormArray.at(i).get('name')?.invalid &&
+              shareholderFormArray.at(i).get('name')?.touched
+            "
+          >
+            {{ getValidationError3(["shareholders", i.toString(), "name"]) }}
+          </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -689,6 +824,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              shareholderFormArray.at(i).get('nationality')?.invalid &&
+              shareholderFormArray.at(i).get('nationality')?.touched
+            "
+          >
+            {{ getValidationError3(["shareholders", i.toString(), "nationality"]) }}
+          </div>
             </div>
           </div>
         </div>
@@ -703,6 +847,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              shareholderFormArray.at(i).get('total_share')?.invalid &&
+              shareholderFormArray.at(i).get('total_share')?.touched
+            "
+          >
+            {{ getValidationError3(["shareholders", i.toString(), "total_share"]) }}
+          </div>
             </div>
           </div>
         </div>
@@ -897,6 +1050,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+            class="error-message"
+            *ngIf="
+              clientBudgetFormArray.at(i).get('name')?.invalid &&
+              clientBudgetFormArray.at(i).get('name')?.touched
+            "
+          >
+            {{ getValidationError3(["clients", i.toString(), "name"]) }}
+          </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -908,6 +1070,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+            class="error-message"
+            *ngIf="
+              clientBudgetFormArray.at(i).get('annual_budget')?.invalid &&
+              clientBudgetFormArray.at(i).get('annual_budget')?.touched
+            "
+          >
+            {{ getValidationError3(["clients", i.toString(), "annual_budget"]) }}
+          </div>
             </div>
           </div>
         </div>
@@ -922,6 +1093,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+            class="error-message"
+            *ngIf="
+              clientBudgetFormArray.at(i).get('spent_budget')?.invalid &&
+              clientBudgetFormArray.at(i).get('spent_budget')?.touched
+            "
+          >
+            {{ getValidationError3(["clients", i.toString(), "spent_budget"]) }}
+          </div>
             </div>
           </div>
         </div>
@@ -1018,6 +1198,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.management.citizen')?.invalid &&
+                  verificationForm.get('personnel.management.citizen')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "management", "citizen"]) }}
+            </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -1029,6 +1218,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.management.foreigner')?.invalid &&
+                  verificationForm.get('personnel.management.foreigner')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "management", "foreigner"]) }}
+              </div>
             </div>
           </div>
         </div>
@@ -1042,6 +1240,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.management.bumiputera')?.invalid &&
+                  verificationForm.get('personnel.management.bumiputera')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "management", "bumiputera"]) }}
+              </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -1055,6 +1262,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.management.nonBumiputera')?.invalid &&
+                  verificationForm.get('personnel.management.nonBumiputera')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "management", "nonBumiputera"]) }}
+              </div>
             </div>
           </div>
         </div>
@@ -1073,6 +1289,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.executive.citizen')?.invalid &&
+                  verificationForm.get('personnel.executive.citizen')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "executive", "citizen"]) }}
+              </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -1084,6 +1309,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.executive.foreigner')?.invalid &&
+                  verificationForm.get('personnel.executive.foreigner')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "executive", "foreigner"]) }}
+              </div>
             </div>
           </div>
         </div>
@@ -1097,6 +1331,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.executive.bumiputera')?.invalid &&
+                  verificationForm.get('personnel.executive.bumiputera')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "executive", "bumiputera"]) }}
+              </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -1110,6 +1353,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.executive.nonBumiputera')?.invalid &&
+                  verificationForm.get('personnel.executive.nonBumiputera')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "executive", "nonBumiputera"]) }}
+              </div>
             </div>
           </div>
         </div>
@@ -1128,6 +1380,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.jr_executive.citizen')?.invalid &&
+                  verificationForm.get('personnel.jr_executive.citizen')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "jr_executive", "citizen"]) }}
+              </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -1139,6 +1400,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.jr_executive.foreigner')?.invalid &&
+                  verificationForm.get('personnel.jr_executive.foreigner')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "jr_executive", "foreigner"]) }}
+              </div>
             </div>
           </div>
         </div>
@@ -1152,6 +1422,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.jr_executive.bumiputera')?.invalid &&
+                  verificationForm.get('personnel.jr_executive.bumiputera')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "jr_executive", "bumiputera"]) }}
+              </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -1165,6 +1444,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.jr_executive.nonBumiputera')?.invalid &&
+                  verificationForm.get('personnel.jr_executive.nonBumiputera')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "jr_executive", "nonBumiputera"]) }}
+              </div>
             </div>
           </div>
         </div>
@@ -1183,6 +1471,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.clerical.citizen')?.invalid &&
+                  verificationForm.get('personnel.clerical.citizen')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "clerical", "citizen"]) }}
+              </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -1194,6 +1491,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.clerical.foreigner')?.invalid &&
+                  verificationForm.get('personnel.clerical.foreigner')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "clerical", "foreigner"]) }}
+              </div>
             </div>
           </div>
         </div>
@@ -1207,6 +1513,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.clerical.bumiputera')?.invalid &&
+                  verificationForm.get('personnel.clerical.bumiputera')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "clerical", "bumiputera"]) }}
+              </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -1220,6 +1535,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.clerical.nonBumiputera')?.invalid &&
+                  verificationForm.get('personnel.clerical.nonBumiputera')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "clerical", "nonBumiputera"]) }}
+              </div>
             </div>
           </div>
         </div>
@@ -1238,6 +1562,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.low_staff.citizen')?.invalid &&
+                  verificationForm.get('personnel.low_staff.citizen')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "low_staff", "citizen"]) }}
+              </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -1249,6 +1582,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+               <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.low_staff.foreigner')?.invalid &&
+                  verificationForm.get('personnel.low_staff.foreigner')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "low_staff", "foreigner"]) }}
+              </div>
             </div>
           </div>
         </div>
@@ -1262,6 +1604,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.low_staff.bumiputera')?.invalid &&
+                  verificationForm.get('personnel.low_staff.bumiputera')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "low_staff", "bumiputera"]) }}
+              </div>
             </div>
           </div>
           <div nz-form-item nz-col nzSpan="12">
@@ -1275,6 +1626,15 @@
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
               />
+              <div
+                class="error-message"
+                *ngIf="
+                  verificationForm.get('personnel.low_staff.nonBumiputera')?.invalid &&
+                  verificationForm.get('personnel.low_staff.nonBumiputera')?.touched
+                "
+              >
+                {{ getValidationError(["personnel", "low_staff", "nonBumiputera"]) }}
+              </div>
             </div>
           </div>
         </div>
@@ -2128,6 +2488,7 @@
               nz-input
               formControlName="companyName"
               [disabled]="true"
+              readonly 
               style="width: 90%"
             />
           </div>
@@ -2139,6 +2500,7 @@
               nz-input
               formControlName="ssmNo"
               [disabled]="true"
+              readonly 
               style="width: 90%"
             />
           </div>
@@ -2163,6 +2525,7 @@
               nz-input
               formControlName="picName"
               [disabled]="true"
+              readonly 
               style="width: 90%"
             />
           </div>
@@ -2174,6 +2537,7 @@
               nz-input
               formControlName="email"
               [disabled]="true"
+              readonly 
               style="width: 90%"
             />
           </div>
@@ -2187,6 +2551,7 @@
               nz-input
               formControlName="phoneNumber"
               [disabled]="true"
+              readonly 
               style="width: 90%"
             />
           </div>
@@ -2198,6 +2563,8 @@
               nzFormat="dd/MM/yyyy"
               formControlName="businessEndDate"
               style="width: 90%"
+              [disabled]="true"
+              nzDisabled 
             ></nz-date-picker>
           </div>
         </div>
@@ -2210,6 +2577,7 @@
               nz-input
               formControlName="registration_no"
               style="width: 90%"
+              readonly
             />
             <ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
             </ng-container>
@@ -2223,11 +2591,13 @@
               formControlName="mof_start_date"
               style="width: calc(45% - 6px)"
               [ngStyle]="{ 'margin-right': '12px' }"
+              nzDisabled
             ></nz-date-picker>
             <nz-date-picker
               nzFormat="dd/MM/yyyy"
               formControlName="mof_end_date"
               style="width: calc(45% - 6px)"
+              nzDisabled
             ></nz-date-picker>
             <ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
             </ng-container>
@@ -2236,11 +2606,13 @@
       </div>
       <div nz-row nzGap="small" style="margin-bottom: 12px">
         <div nz-form-item nz-col nzSpan="12">
+          <div nz-form-label>No. Daftar CP (No. Kelulusan Pendaftaran SST)</div>
           <div nz-form-control>
             <input
               nz-input
               formControlName="cp_registration_no"
               style="width: 90%"
+              readonly
             />
           </div>
         </div>
@@ -2251,6 +2623,7 @@
               nzFormat="dd/MM/yyyy"
               formControlName="company_established_date"
               style="width: 90%"
+              nzDisabled
             ></nz-date-picker>
           </div>
         </div>
@@ -2263,6 +2636,7 @@
               nz-input
               formControlName="authorized_capital"
               style="width: 90%"
+              readonly
             />
           </div>
         </div>
@@ -2273,6 +2647,7 @@
               nz-input
               formControlName="issued_capital"
               style="width: 90%"
+              readonly
             />
             <ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
             </ng-container>
@@ -2287,6 +2662,7 @@
               nz-input
               formControlName="office_address"
               style="width: 90%"
+              readonly
             />
             <ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
             </ng-container>
@@ -2324,6 +2700,7 @@
                 formControlName="name"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2335,6 +2712,7 @@
                 formControlName="position"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2349,6 +2727,7 @@
                 formControlName="address"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2360,6 +2739,7 @@
                 formControlName="nationality"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2374,6 +2754,7 @@
                 formControlName="ic_no"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2385,7 +2766,7 @@
     </button> -->
       </div>
 
-      <div class="button-wrapper">
+      <!-- <div class="button-wrapper">
         <button
           nz-button
           nzType="primary"
@@ -2395,7 +2776,7 @@
           <span nz-icon nzType="plus"></span>
           Tambah
         </button>
-      </div>
+      </div> -->
     </fieldset>
 
     <!-- Pengarah Urusan -->
@@ -2418,6 +2799,7 @@
                 formControlName="name"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2429,6 +2811,7 @@
                 formControlName="position"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2443,6 +2826,7 @@
                 formControlName="address"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2454,6 +2838,7 @@
                 formControlName="nationality"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2468,6 +2853,7 @@
                 formControlName="ic_no"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2479,7 +2865,7 @@
     </button> -->
       </div>
 
-      <div class="button-wrapper">
+      <!-- <div class="button-wrapper">
         <button
           nz-button
           nzType="primary"
@@ -2489,7 +2875,7 @@
           <span nz-icon nzType="plus"></span>
           Tambah
         </button>
-      </div>
+      </div> -->
     </fieldset>
 
     <!-- Setiausaha Syarikat -->
@@ -2509,6 +2895,7 @@
                 formControlName="name"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2520,6 +2907,7 @@
                 formControlName="position"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2534,6 +2922,7 @@
                 formControlName="address"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2545,6 +2934,7 @@
                 formControlName="nationality"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2559,6 +2949,7 @@
                 formControlName="ic_no"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2570,7 +2961,7 @@
     </button> -->
       </div>
 
-      <div class="button-wrapper">
+      <!-- <div class="button-wrapper">
         <button
           nz-button
           nzType="primary"
@@ -2580,7 +2971,7 @@
           <span nz-icon nzType="plus"></span>
           Tambah
         </button>
-      </div>
+      </div> -->
     </fieldset>
 
     <!-- Pemegang Syer -->
@@ -2603,6 +2994,7 @@
                 formControlName="name"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2614,6 +3006,7 @@
                 formControlName="nationality"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2628,6 +3021,7 @@
                 formControlName="total_share"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2639,7 +3033,7 @@
     </button> -->
       </div>
 
-      <div class="button-wrapper">
+      <!-- <div class="button-wrapper">
         <button
           nz-button
           nzType="primary"
@@ -2649,7 +3043,7 @@
           <span nz-icon nzType="plus"></span>
           Tambah
         </button>
-      </div>
+      </div> -->
     </fieldset>
 
     <legend>
@@ -2680,6 +3074,7 @@
                 formControlName="name"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2691,6 +3086,7 @@
                 formControlName="annual_budget"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2705,6 +3101,7 @@
                 formControlName="spent_budget"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2716,7 +3113,7 @@
     </button> -->
       </div>
 
-      <div class="button-wrapper">
+      <!-- <div class="button-wrapper">
         <button
           nz-button
           nzType="primary"
@@ -2726,7 +3123,7 @@
           <span nz-icon nzType="plus"></span>
           Tambah
         </button>
-      </div>
+      </div> -->
     </fieldset>
 
     <legend>
@@ -2753,6 +3150,7 @@
                 formControlName="citizen"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2764,6 +3162,7 @@
                 formControlName="foreigner"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2777,6 +3176,7 @@
                 formControlName="bumiputera"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2790,6 +3190,7 @@
                 formControlName="nonBumiputera"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2808,6 +3209,7 @@
                 formControlName="citizen"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2819,6 +3221,7 @@
                 formControlName="foreigner"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2832,6 +3235,7 @@
                 formControlName="bumiputera"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2845,6 +3249,7 @@
                 formControlName="nonBumiputera"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2863,6 +3268,7 @@
                 formControlName="citizen"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2874,6 +3280,7 @@
                 formControlName="foreigner"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2887,6 +3294,7 @@
                 formControlName="bumiputera"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2900,6 +3308,7 @@
                 formControlName="nonBumiputera"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2918,6 +3327,7 @@
                 formControlName="citizen"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2929,6 +3339,7 @@
                 formControlName="foreigner"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2942,6 +3353,7 @@
                 formControlName="bumiputera"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2955,6 +3367,7 @@
                 formControlName="nonBumiputera"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2973,6 +3386,7 @@
                 formControlName="citizen"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2984,6 +3398,7 @@
                 formControlName="foreigner"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -2997,6 +3412,7 @@
                 formControlName="bumiputera"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
@@ -3010,6 +3426,7 @@
                 formControlName="nonBumiputera"
                 [disabled]="roleId === 'admin' || roleId === 'approver'"
                 style="width: 90%"
+                readonly
               />
             </div>
           </div>
