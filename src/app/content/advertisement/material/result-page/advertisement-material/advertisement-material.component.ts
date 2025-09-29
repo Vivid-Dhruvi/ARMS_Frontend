@@ -73,6 +73,8 @@ export class AdvertisementMaterialComponent implements OnInit {
         return { heading: 'Maklumat telah dihantar untuk semakan BPP !', text: 'Sila semak emel anda untuk maklumat lanjut' };
        case '13': //MODUL PELARASAN KREDIT -  PEMBAYARAN BALIK ( PELULUS )
         return { heading: 'Maklumat telah dihantar untuk semakan agensi / klien !', text: 'Sila semak emel anda untuk maklumat lanjut' };  
+       case '14': //2 Bank gaurantee submit by agency
+        return { heading: 'Tahniah, Maklumat Jaminan Bank anda telah berjaya dihantar untuk disemak!', text: 'Sila semak emel untuk semakan permohonan anda' };  
       default:
         return { heading: 'Keputusan', text: '' };
     }

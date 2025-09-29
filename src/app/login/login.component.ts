@@ -138,7 +138,6 @@ isMailSent: boolean = false;
         }
       },
       error: (err) => {
-        debugger
          this.emailSuccessMessage = '';
           this.isMailSent = false;
               if (emailControl) {

@@ -6,7 +6,13 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
@@ -26,15 +32,24 @@ import {
 } from '../../../components/steps/steps.component';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { FormsModule } from '@angular/forms';
-import { NzDescriptionsModule, NzDescriptionsItemComponent } from 'ng-zorro-antd/descriptions';
+import {
+  NzDescriptionsModule,
+  NzDescriptionsItemComponent,
+} from 'ng-zorro-antd/descriptions';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
-import { NzOptionComponent, NzSelectComponent, NzSelectModule } from 'ng-zorro-antd/select';
-import { NzUploadComponent } from "ng-zorro-antd/upload";
+import {
+  NzOptionComponent,
+  NzSelectComponent,
+  NzSelectModule,
+} from 'ng-zorro-antd/select';
+import { NzUploadComponent } from 'ng-zorro-antd/upload';
 import {
   NzUploadChangeParam,
   NzUploadFile,
   NzUploadModule,
 } from 'ng-zorro-antd/upload';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { BankguaranteeApiService } from '../../../services/bankGuaranteeApi/bankguarantee-api.service';
 
 @Component({
   selector: 'commissioning-bank-guarantee',
@@ -58,8 +73,8 @@ import {
     NzDescriptionsItemComponent,
     NzRadioModule,
     NzSelectModule,
-    NzUploadComponent
-],
+    NzUploadComponent,
+  ],
   templateUrl: './bank-guarantee.component.html',
   styleUrl: './bank-guarantee.component.scss',
 })
@@ -73,16 +88,47 @@ export class BankGuaranteeComponent {
     private image: NzImageService,
     private activatedRoute: ActivatedRoute,
     private downloadReport: DownloadReportService,
-    public datePipe :DatePipe
-  ) {}
+    public datePipe: DatePipe,
+    private message: NzMessageService,
+    private bankGuaranteeApi: BankguaranteeApiService
+  ) {
+    this.verificationForm = this.fb.group({
+      bankGuarantee: this.fb.group({
+        bank_name: [null, [Validators.required]],
+        reference_no: [null, [Validators.required]],
+        amount: [null, [Validators.required, Validators.min(1)]],
+        issued_date: [null, [Validators.required]],
+        initial_date: [null, [Validators.required]],
+        deadline_date: [null, [Validators.required]],
+        expiry_date: [null, [Validators.required]],
+        companyName: [null],
+        registrationNo: [null],
+        appointmentLetter: [null],
+      }),
+      documents: this.fb.group({
+        guarantee_doc: [[], [Validators.required]],
+        stamp_certificate: [[], [Validators.required]],
+      }),
+      confirmation: this.fb.group({
+        type: [null, [Validators.required]],
+        dataInfo: this.fb.array([this.createConfirmationData()]),
+        documentInfo: this.fb.array([this.createConfirmationDocument()]),
+        comment: [null],
+      }),
+    });
+  }
 
   @Input() roleId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
   @Input() formData: any;
   @Input() verificationForm!: FormGroup;
   @Input() filterData: any;
   @Input() userId: any;
+  @Input() applicationId: any;
   @Output() submit = new EventEmitter<any>();
   @Output() attachment = new EventEmitter<{ action: string; field: string }>();
+  @Input() advertisingId!: string;
+  bankGuaranteeId?: any; // add this property
+
 
   step: number = 1;
 
@@ -98,10 +144,53 @@ export class BankGuaranteeComponent {
     ],
   };
 
+  validationMessages = {
+    bankGuarantee: {
+      bank_name: {
+        required: 'Nama bank diperlukan',
+      },
+      reference_no: {
+        required: 'No. jaminan bank diperlukan',
+      },
+      amount: {
+        required: 'Amaun jaminan bank diperlukan',
+        min: 'Amaun mesti lebih besar daripada 0',
+      },
+      issued_date: {
+        required: 'Sila pilih tarikh dikeluarkan',
+      },
+      initial_date: {
+        required: 'Sila pilih tarikh permulaan',
+      },
+      deadline_date: {
+        required: 'Sila pilih tarikh akhir',
+      },
+      expiry_date: {
+        required: 'Sila pilih tarikh tamat',
+      },
+    },
+    documents: {
+      guarantee_doc: {
+        required: 'Dokumen jaminan bank diperlukan',
+      },
+      stamp_certificate: {
+        required: 'Sijil setem diperlukan',
+      },
+    },
+    confirmation: {
+      type: {
+        required: 'Sila pilih jenis pengesahan',
+      },
+      comment: {
+        required: 'Sila masukkan ulasan',
+      },
+    },
+  };
+
   confirmationType = [
     { value: '1', label: 'Maklumat Data' },
     { value: '2', label: 'Dokumen Sokongan' },
-    { value: '3', label: 'Maklumat Data dan Dokumen Sokongan' }
+    { value: '3', label: 'Maklumat Data dan Dokumen Sokongan' },
   ];
 
   onStepChange(index: number) {
@@ -110,42 +199,93 @@ export class BankGuaranteeComponent {
   }
 
   ngOnInit(): void {
-    this.route.url.subscribe(url => {
-      console.log('Current route:', url);
-    });
-    this.verificationForm = this.fb.group({
-      bankGuarantee: this.fb.group({
-        bank_name: [null],
-        reference_no: [null],
-        amount: [null],
-        issued_date: [null],
-        initial_date: [null],
-        deadline_date: [null],
-        expiry_date: [null],
-        companyName: [null],
-        registrationNo: [null],
-        appointmentLetter: [null],
-      }),
-      documents: this.fb.group({
-        guarantee_doc: [[]],
-        stamp_certificate :[[]]
-       
-      }),
-      confirmation: this.fb.group({
-        type: [null],
-        dataInfo:  this.fb.array([
-          this.createConfirmationData(),
-        ]),
-        documentInfo:  this.fb.array([
-          this.createConfirmationDocument(),
-        ]),
-        comment: [null],
-      })
-    });
+    
+    this.route.paramMap.subscribe((params) => {
+      const appId = params.get('userId'); // "id" must match your route config
+      this.applicationId = appId ? Number(appId) : null;
 
-    this.getUserVerificationData();
+      console.log('Fetched application_id:', this.applicationId);
+    });
+    if (this.applicationId) {
+      // API Call to fetch Existing Data and Patch the Form
+      this.loadBankGuaranteeData(this.applicationId);    
+    }
   }
 
+  loadBankGuaranteeData(id: number): void {
+  this.bankGuaranteeApi.getBankguaranteeById(id).subscribe({
+    next: (res) => {
+      if (res?.success && res.data?.length) {
+        const item = res.data[0]; // ✅ pick first record
+        this.bankGuaranteeId = item.id; // <-- add this property in class
+        // ✅ Prepare NzUploadFile[] for file upload preview
+        const guaranteeDoc: NzUploadFile = {
+          uid: '-1',
+          name: item.guarantee_doc_name,
+          status: 'done',
+          url: item.guarantee_doc_url,
+          type: item.guarantee_doc_type,
+        };
+
+        const stampCert: NzUploadFile = {
+          uid: '-2',
+          name: item.stamp_certificate_name,
+          status: 'done',
+          url: item.stamp_certificate_url,
+          type: item.stamp_certificate_type,
+        };
+
+        // ✅ Patch form values
+        this.verificationForm.patchValue({
+          bankGuarantee: {
+            bank_name: item.bank_name,
+            reference_no: item.reference_no,
+            amount: item.amount,
+            issued_date: item.issued_date ? new Date(item.issued_date) : null,
+            initial_date: item.initial_date ? new Date(item.initial_date) : null,
+            deadline_date: item.deadline_date ? new Date(item.deadline_date) : null,
+            expiry_date: item.expiry_date ? new Date(item.expiry_date) : null,
+            companyName: null,
+            registrationNo: null,
+            appointmentLetter: null,
+          },
+          documents: {
+            guarantee_doc: item.guarantee_doc_url ? [guaranteeDoc] : [],
+            stamp_certificate: item.stamp_certificate_url ? [stampCert] : [],
+          },
+          confirmation: {
+            type: null,
+            comment: null,
+          }
+        });
+      }
+    },
+    error: (err) => {
+      this.message.error('Gagal memuatkan data Jaminan Bank.');
+      console.error(err);
+    }
+  });
+}
+
+  getValidationError(controlPath: string[]): string {
+    const control = this.verificationForm.get(controlPath);
+    if (control && control.errors && control.touched) {
+      const errors = control.errors;
+      const firstErrorKey = Object.keys(errors)[0];
+
+      // Navigate through validationMessages object to get the right message
+      let messages: any = this.validationMessages;
+      for (const key of controlPath) {
+        messages = messages[key];
+        if (!messages) break;
+      }
+
+      return messages && messages[firstErrorKey]
+        ? messages[firstErrorKey]
+        : 'Ralat pengesahan';
+    }
+    return '';
+  }
   ngOnChanges(changes: SimpleChanges): void {
     this.getUserVerificationData();
   }
@@ -154,14 +294,13 @@ export class BankGuaranteeComponent {
     return this.verificationForm.get('confirmation.type')?.value;
   }
 
-
   get confirmationDataArray(): FormArray {
     return this.verificationForm.get('confirmation.dataInfo') as FormArray;
   }
 
   createConfirmationData(): FormGroup {
     return this.fb.group({
-      field: [null]
+      field: [null],
     });
   }
 
@@ -179,7 +318,7 @@ export class BankGuaranteeComponent {
 
   createConfirmationDocument(): FormGroup {
     return this.fb.group({
-      field: [null]
+      field: [null],
     });
   }
 
@@ -198,6 +337,12 @@ export class BankGuaranteeComponent {
   }
 
   nextStep() {
+    this.markCurrentStepAsTouched(); // mark fields as touched
+
+    if (!this.isCurrentStepValid()) {
+      //this.message.warning('Sila lengkapkan semua medan wajib sebelum ke langkah seterusnya.');
+      return; // stop navigation if invalid
+    }
     this.step++;
   }
 
@@ -206,59 +351,128 @@ export class BankGuaranteeComponent {
       this.step--;
     }
   }
-
-onSubmit(type: any) {
-  if (type || type === 0) {
-    this.modal.confirm({
-      nzTitle: '<i>Adakah anda pasti?</i>',
-      nzContent: '<b>Adakah anda pasti ingin menghantar Maklumat Jaminan Bank?</b>',
-      nzOnOk: () => {
-        console.log('Modal OK clicked, type:', type);
-        let resultType = '';
-        if (type === 2) {
-          resultType = '5'; // Maklumat Jaminan Bank dihantar untuk semakan
-        } else if (type === 6) {
-          resultType = '7'; // Permohonan diluluskan
-        }
-        console.log('Navigating with resultType:', resultType, 'commissionId:', this.formData?.commissionId || null);
-        this.router.navigate(['/result/commissioning'], {
-          queryParams: { resultType, commissionId: this.formData?.commissionId || null },
-        }).then(success => {
-          console.log('Navigation success:', success);
-        }).catch(err => {
-          console.error('Navigation error:', err);
-        });
-      },
-    });
-  } else {
-    let rejectionReason = '';
-    this.modal.confirm({
-      nzTitle: '<i>Tolak Pendaftaran Pengguna</i>',
-      nzContent: `
-        <b>Pelanggan akan dimaklumkan tentang maklumat yang perlu diperbetulkan.</b>
-        <textarea nz-input id="rejectionReason" placeholder="Masukkan sebab tolakan (jika ada)" rows="4" style="width: 100%; margin-top: 10px;"></textarea>
-      `,
-      nzOnOk: () => {
-        const textarea = document.getElementById('rejectionReason') as HTMLTextAreaElement;
-        rejectionReason = textarea ? textarea.value : '';
-        console.log('Rejection modal OK clicked, reason:', rejectionReason);
-        this.router.navigate(['/result/commissioning'], {
-          queryParams: {
-            resultType: '6',
-            commissionId: this.formData?.commissionId || null,
-            rejectionReason: rejectionReason || null,
-          },
-        }).then(success => {
-          console.log('Navigation success:', success);
-          // Optionally, save rejection reason to the server
-          // this.commissioning.saveRejectionReason(this.formData.commissionId, rejectionReason);
-        }).catch(err => {
-          console.error('Navigation error:', err);
-        });
-      },
-    });
+  goToStep(index: number) {
+    this.step = index; // Adjust step to match 1-based index
   }
-}
+  onSubmit(type: any) {
+    if (type == 'agency') {
+      this.modal.confirm({
+        nzTitle: '<i>Adakah anda pasti?</i>',
+        nzContent:
+          '<b>Adakah anda pasti ingin menghantar Maklumat Jaminan Bank?</b>',
+        nzOnOk: () => {
+          this.confirmAgencyBankSubmit();
+        },
+        nzOkText: 'Ya',
+        nzCancelText: 'Tidak',
+      });
+    } else if (type == 'admin' || type == 'approver') {
+      this.step++;
+    }
+  }
+
+  confirmAgencyBankSubmit() {
+    const formValue = this.verificationForm.value;
+    const formData = new FormData();
+
+    // --- Bank Guarantee Details ---
+    formData.append('bank_name', formValue.bankGuarantee.bank_name);
+    formData.append('reference_no', formValue.bankGuarantee.reference_no);
+    formData.append('amount', formValue.bankGuarantee.amount);
+    formData.append(
+      'issued_date',
+      this.datePipe.transform(
+        formValue.bankGuarantee.issued_date,
+        'yyyy-MM-dd'
+      ) || ''
+    );
+    formData.append(
+      'initial_date',
+      this.datePipe.transform(
+        formValue.bankGuarantee.initial_date,
+        'yyyy-MM-dd'
+      ) || ''
+    );
+    formData.append(
+      'deadline_date',
+      this.datePipe.transform(
+        formValue.bankGuarantee.deadline_date,
+        'yyyy-MM-dd'
+      ) || ''
+    );
+    formData.append(
+      'expiry_date',
+      this.datePipe.transform(
+        formValue.bankGuarantee.expiry_date,
+        'yyyy-MM-dd'
+      ) || ''
+    );
+
+    // --- File Uploads ---
+    const guaranteeDoc = formValue.documents.guarantee_doc?.[0];
+    const stampCert = formValue.documents.stamp_certificate?.[0];
+
+    if (guaranteeDoc.originFileObj) {
+      formData.append('guarantee_doc', guaranteeDoc.originFileObj);
+    }
+    if (stampCert.originFileObj) {
+      formData.append('stamp_certificate', stampCert.originFileObj);
+    }
+
+    // --- Other Required Fields ---
+    formData.append('status', 'save');
+    formData.append('application_id', this.applicationId); // or use advertisingId if that's the intended mapping
+
+    // --- API Call ---
+    if(!this.bankGuaranteeId){
+      this.bankGuaranteeApi.submitBankGauranteeByAgency(formData).subscribe({
+        next: (res) => {
+          if (res.status) {
+            this.message.success(
+              res?.message || 'Maklumat Jaminan Bank berjaya dihantar.'
+            );
+            this.router.navigate(['/result/advertisement_material'], {
+              queryParams: {
+                resultType: '14',
+                advertisementId: this.advertisingId || null,
+              },
+            });
+          }
+        },
+        error: (err) => {
+          this.message.error(
+            err?.error?.message ||
+              'Gagal menghantar Jaminan Bank. Sila cuba lagi.'
+          );
+          console.error(err);
+        },
+      });
+    }else{
+      this.bankGuaranteeApi.draftBankGauranteeByAgency(formData).subscribe({
+        next: (res) => {
+          
+          if (res.success) {
+            this.message.success(
+              res?.message || 'Maklumat Jaminan Bank berjaya dihantar.'
+            );
+            this.router.navigate(['/result/advertisement_material'], {
+              queryParams: {
+                resultType: '14',
+                advertisementId: this.advertisingId || null,
+              },
+            });
+          }
+        },
+        error: (err) => {
+          this.message.error(
+            err?.error?.message ||
+              'Gagal menghantar Jaminan Bank. Sila cuba lagi.'
+          );
+          console.error(err);
+        },
+      });
+    }
+  }
 
   handleAttachment(action: 'preview' | 'download', field: string) {
     const file = this.formData.bankGuarantee.appointmentLetter[field];
@@ -278,7 +492,11 @@ onSubmit(type: any) {
           nzData: { fileUrl: url },
           nzWidth: '80vw',
         });
-      } else if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(fileExtension || '')) {
+      } else if (
+        ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(
+          fileExtension || ''
+        )
+      ) {
         this.image.preview([{ src: url }]);
       } else {
         window.open(url, '_blank');
@@ -311,37 +529,218 @@ onSubmit(type: any) {
     }
   }
 
-
-  reject(){
-    this.step = 4
+  reject() {
+    this.step = 4;
   }
 
   confirm() {
-      this.modal.confirm({
-        nzTitle: '<i>Adakah anda pasti?</i>',
-        nzContent: '<b>Adakah anda pasti Jaminan Bank adalah Disahkan?</b>',
-        nzOkText: 'Ya',
-        nzCancelText: 'Tidak',
-        nzOnOk: () => {
-          this.router.navigate(['/result/commissioning'], { queryParams: { resultType: '14', commissionId: this.userId } });
-        },
-      });
+    this.modal.confirm({
+      nzTitle: '<i>Adakah anda pasti?</i>',
+      nzContent: '<b>Adakah anda pasti Jaminan Bank adalah Disahkan?</b>',
+      nzOkText: 'Ya',
+      nzCancelText: 'Tidak',
+      nzOnOk: () => {
+        this.router.navigate(['/result/commissioning'], {
+          queryParams: { resultType: '14', commissionId: this.userId },
+        });
+      },
+    });
   }
 
-   uploadChange(info: NzUploadChangeParam, controlName: string) {
-      let fileList: NzUploadFile[] = [...info.fileList];
-  
-      // Keep only one file if needed
-      if (fileList.length > 1) {
-        fileList = fileList.slice(-1);
+  uploadChange(info: NzUploadChangeParam, controlName: string) {
+    let fileList: NzUploadFile[] = [...info.fileList];
+
+    // Keep only one file if needed
+    if (fileList.length > 1) {
+      fileList = fileList.slice(-1);
+    }
+
+    this.verificationForm.get(['documents', controlName])?.setValue(fileList);
+  }
+  getFileName(controlName: string): string | null {
+    const files = this.verificationForm.get(['documents', controlName])
+      ?.value as NzUploadFile[];
+    console.log('getFileName files:', files[0].name);
+    return files && files.length ? files[0].name : null;
+  }
+
+  isCurrentStepValid(): boolean {
+    let stepGroup: FormGroup;
+    switch (this.step) {
+      case 1:
+        stepGroup = this.verificationForm.get('bankGuarantee') as FormGroup;
+        break;
+      case 2:
+        stepGroup = this.verificationForm.get('documents') as FormGroup;
+        break;
+      case 4:
+        stepGroup = this.verificationForm.get('confirmation') as FormGroup;
+        break;
+      default:
+        return true;
+    }
+    return stepGroup.valid;
+  }
+  markCurrentStepAsTouched(): void {
+    let controls: any;
+    switch (this.step) {
+      case 1:
+        controls = (this.verificationForm.get('bankGuarantee') as FormGroup)
+          .controls;
+        break;
+      case 2:
+        controls = (this.verificationForm.get('documents') as FormGroup)
+          .controls;
+        break;
+      case 4:
+        controls = (this.verificationForm.get('confirmation') as FormGroup)
+          .controls;
+        break;
+      default:
+        return;
+    }
+    Object.keys(controls).forEach((key) => {
+      controls[key].markAsTouched();
+    });
+  }
+
+  private markFormGroupTouched(formGroup: FormGroup): void {
+    Object.keys(formGroup.controls).forEach((key) => {
+      const control = formGroup.get(key);
+      if (control instanceof FormGroup) {
+        this.markFormGroupTouched(control);
+      } else {
+        control?.markAsTouched();
       }
-  
-      this.verificationForm.get(['documents', controlName])?.setValue(fileList);
+    });
+  }
+
+  //     saveDraft() {
+  //   // Mark current step as touched to show validation errors
+  //   this.markCurrentStepAsTouched();
+
+  //   // For draft, we can be more lenient - just warn but still allow save
+  //   if (!this.isCurrentStepValid()) {
+  //     return;
+  //   } else {
+  //     this.proceedWithSaveDraft();
+  //   }
+  // }
+  saveDraft() {
+    // Mark touched so user sees validation errors, but allow draft anyway
+    this.markCurrentStepAsTouched();
+
+    if (!this.isCurrentStepValid()) {
+      return;
+    } else {
+      this.proceedWithSaveDraft();
     }
-    getFileName(controlName: string): string | null {
-      const files = this.verificationForm.get(['documents', controlName])
-        ?.value as NzUploadFile[];
-      console.log('getFileName files:', files[0].name);
-      return files && files.length ? files[0].name : null;
+  }
+
+  private proceedWithSaveDraft() {
+    const formValue = this.verificationForm.value;
+    const formData = new FormData();
+
+    // --- Bank Guarantee Details (optional in draft) ---
+    if(this.step == 1){
+    if (formValue.bankGuarantee.bank_name) {
+      formData.append('bank_name', formValue.bankGuarantee.bank_name);
     }
+    if (formValue.bankGuarantee.reference_no) {
+      formData.append('reference_no', formValue.bankGuarantee.reference_no);
+    }
+    if (formValue.bankGuarantee.amount) {
+      formData.append('amount', formValue.bankGuarantee.amount);
+    }
+    if (formValue.bankGuarantee.issued_date) {
+      formData.append(
+        'issued_date',
+        this.datePipe.transform(
+          formValue.bankGuarantee.issued_date,
+          'yyyy-MM-dd'
+        ) || ''
+      );
+    }
+    if (formValue.bankGuarantee.initial_date) {
+      formData.append(
+        'initial_date',
+        this.datePipe.transform(
+          formValue.bankGuarantee.initial_date,
+          'yyyy-MM-dd'
+        ) || ''
+      );
+    }
+    if (formValue.bankGuarantee.deadline_date) {
+      formData.append(
+        'deadline_date',
+        this.datePipe.transform(
+          formValue.bankGuarantee.deadline_date,
+          'yyyy-MM-dd'
+        ) || ''
+      );
+    }
+    if (formValue.bankGuarantee.expiry_date) {
+      formData.append(
+        'expiry_date',
+        this.datePipe.transform(
+          formValue.bankGuarantee.expiry_date,
+          'yyyy-MM-dd'
+        ) || ''
+      );
+    }
+  }
+    // --- File Uploads (optional in draft) ---
+    const guaranteeDoc = formValue.documents.guarantee_doc?.[0];
+    const stampCert = formValue.documents.stamp_certificate?.[0];
+    if(this.step == 2){
+      if (guaranteeDoc.originFileObj) {
+        formData.append('guarantee_doc', guaranteeDoc.originFileObj);
+      }
+      if (stampCert.originFileObj) {
+        formData.append('stamp_certificate', stampCert.originFileObj);
+      }
+    }
+
+    // --- Always include these ---
+    formData.append('status', 'draft'); // 👈 key difference from submit
+    formData.append('application_id', this.applicationId);
+
+    // --- API Call ---
+    this.bankGuaranteeApi.draftBankGauranteeByAgency(formData).subscribe({
+      next: (res) => {
+        this.message.success(
+          res?.message || 'Permohonan disimpan sebagai draf.'
+        );
+        // this.router.navigate(['/result/commissioning'], {
+        //   queryParams: { resultType: '1', commissionId: this.applicationId },
+        // });
+      },
+      error: (err) => {
+        this.message.error(
+          err?.error?.message || 'Permohonan gagal disimpan. Sila cuba lagi.'
+        );
+        console.error(err);
+      },
+    });
+  }
+
+  // private proceedWithSaveDraft() {
+  //   let formGroupValue = this.verificationForm.value;
+  //   const formData = new FormData();
+
+  //   // ... existing saveDraft logic ...
+
+  //   this.commissioning.storeCommission(formData).subscribe({
+  //     next: (res) => {
+  //       console.log(res);
+  //       this.message.success('Permohonan disimpan sebagai draf.');
+  //       this.router.navigate(['/result/commissioning'], {
+  //         queryParams: { resultType: '1', commissionId: this.userId },
+  //       });
+  //     },
+  //     error: (err) => {
+  //       this.message.error('Permohonan gagal disimpan. Sila cuba lagi.');
+  //     },
+  //   });
+  // }
 }

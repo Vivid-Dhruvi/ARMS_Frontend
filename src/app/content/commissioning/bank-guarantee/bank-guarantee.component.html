@@ -61,12 +61,30 @@
             <div nz-form-label>Nama Bank</div>
             <div nz-form-control>
               <input nz-input formControlName="bank_name" [disabled]="true" style="width: 90%" />
+              <div
+              class="error-message"
+              *ngIf="
+                verificationForm.get('bankGuarantee.bank_name')?.invalid &&
+                verificationForm.get('bankGuarantee.bank_name')?.touched
+              "
+            >
+              {{ getValidationError(["bankGuarantee", "bank_name"]) }}
+            </div>
             </div>
           </div>
           <div style="flex: 1">
             <div nz-form-label>No. Jaminan Bank</div>
             <div nz-form-control>
               <input nz-input formControlName="reference_no" [disabled]="true" style="width: 90%" />
+              <div
+              class="error-message"
+              *ngIf="
+                verificationForm.get('bankGuarantee.reference_no')?.invalid &&
+                verificationForm.get('bankGuarantee.reference_no')?.touched
+              "
+            >
+              {{ getValidationError(["bankGuarantee", "reference_no"]) }}
+            </div>
             </div>
           </div>
         </div>
@@ -77,6 +95,15 @@
             <div nz-form-label>Amaun Jaminan Bank</div>
             <div nz-form-control>
               <input nz-input formControlName="amount" [disabled]="true" style="width: 90%" />
+              <div
+              class="error-message"
+              *ngIf="
+                verificationForm.get('bankGuarantee.amount')?.invalid &&
+                verificationForm.get('bankGuarantee.amount')?.touched
+              "
+            >
+              {{ getValidationError(["bankGuarantee", "amount"]) }}
+            </div>
             </div>
           </div>
           <div style="flex: 1">
@@ -84,6 +111,15 @@
             <div nz-form-control>
               <nz-date-picker nzFormat="dd/MM/yyyy" formControlName="issued_date" style="width: 90%"
                 [ngStyle]="{ 'margin-right': '12px' }"></nz-date-picker>
+                <div
+              class="error-message"
+              *ngIf="
+                verificationForm.get('bankGuarantee.issued_date')?.invalid &&
+                verificationForm.get('bankGuarantee.issued_date')?.touched
+              "
+            >
+              {{ getValidationError(["bankGuarantee", "issued_date"]) }}
+            </div>
             </div>
           </div>
         </div>
@@ -92,20 +128,37 @@
       <div style="display: flex; gap: 24px">
         <div style="flex: 1">
           <div nz-form-label>Tempoh Jaminan Bank</div>
-          <div nz-form-control>
-            <nz-date-picker nzFormat="dd/MM/yyyy" formControlName="initial_date" style="width: calc(45% - 6px)"
-              [ngStyle]="{ 'margin-right': '12px' }"></nz-date-picker>
-            <nz-date-picker nzFormat="dd/MM/yyyy" formControlName="deadline_date"
-              style="width: calc(45% - 6px)"></nz-date-picker>
+          <div style="display: flex;gap: 12px;">
+            <div style="width:44%;">
+              <nz-date-picker nzFormat="dd/MM/yyyy" formControlName="initial_date" [ngStyle]="{ 'width': '100%' }"></nz-date-picker>
+              <!-- <div class="error-message" *ngIf="verificationForm.get('bankGuarantee.initial_date')?.invalid && verificationForm.get('bankGuarantee.initial_date')?.touched">{{ getValidationError(["bankGuarantee", "initial_date"]) }}</div> -->
+            </div>
+            <div style="width:44%;">
+              <nz-date-picker nzFormat="dd/MM/yyyy" formControlName="deadline_date" style="width:100%;"></nz-date-picker>
+              <!-- <div class="error-message" *ngIf="verificationForm.get('bankGuarantee.deadline_date')?.invalid && verificationForm.get('bankGuarantee.deadline_date')?.touched">{{ getValidationError(["bankGuarantee", "deadline_date"]) }}</div> -->
+            </div>
             <ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
             </ng-container>
           </div>
+            <div class="error-message" *ngIf="(verificationForm.get('bankGuarantee.initial_date')?.invalid && verificationForm.get('bankGuarantee.initial_date')?.touched) 
+                                      || (verificationForm.get('bankGuarantee.deadline_date')?.invalid && verificationForm.get('bankGuarantee.deadline_date')?.touched)">
+    Sila Kemaskini Tarikh Tempoh Jaminan Bank
+  </div>
         </div>
         <div style="flex: 1">
           <div nz-form-label>Tempoh Tuntutan Selepas Tamat</div>
           <div nz-form-control>
             <nz-date-picker nzFormat="dd/MM/yyyy" formControlName="expiry_date" style="width: 90%"
               [ngStyle]="{ 'margin-right': '12px' }"></nz-date-picker>
+              <div
+              class="error-message"
+              *ngIf="
+                verificationForm.get('bankGuarantee.expiry_date')?.invalid &&
+                verificationForm.get('bankGuarantee.expiry_date')?.touched
+              "
+            >
+              {{ getValidationError(["bankGuarantee", "expiry_date"]) }}
+            </div>
           </div>
         </div>
       </div>
@@ -142,6 +195,7 @@
       justify-content: flex-end;
     ">
     <button nz-button nzType="default" (click)="prevStep()">Kembali</button>
+    <button nz-button nzType="primary" (click)="saveDraft()">Simpan Draf</button>
     <button nz-button nzType="primary" (click)="nextStep()">Seterusnya</button>
   </div>
 </div>
@@ -157,7 +211,10 @@
               <div nz-form-control>
                 <div class="upload-container">
                   <nz-upload [nzDisabled]="roleId !== 'agency'" (nzChange)="uploadChange($event, 'guarantee_doc')"
-                    [nzShowUploadList]="false" [nzAccept]="['.pdf', '.docx', '.doc']" class="custom-upload">
+                    [nzShowUploadList]="false" [nzAccept]="['.pdf', '.docx', '.doc']" class="custom-upload" [ngClass]="{
+    'invalid-upload': verificationForm.get(['documents', 'guarantee_doc'])?.invalid &&
+                      verificationForm.get(['documents', 'guarantee_doc'])?.touched
+  }">
 
                     <div class="upload-area"
                       [class.has-file]="verificationForm.get(['documents', 'guarantee_doc'])?.value?.length > 0">
@@ -178,6 +235,7 @@
                       </div>
                     </div>
                   </nz-upload>
+                  <div class="error-message" *ngIf="verificationForm.get(['documents', 'guarantee_doc'])?.invalid && verificationForm.get(['documents', 'guarantee_doc'])?.touched">Sila Muat Naik Fail Jaminan Bank</div>
                 </div>
                 <ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
                   <nz-divider nzType="vertical"></nz-divider>
@@ -198,8 +256,10 @@
               <div nz-form-label>Sijil Setem (LHDN)</div>
               <div class="upload-container">
                 <nz-upload [nzDisabled]="roleId !== 'agency'" (nzChange)="uploadChange($event, 'stamp_certificate')"
-                  [nzShowUploadList]="false" [nzAccept]="['.pdf', '.docx', '.doc']" class="custom-upload">
-
+                  [nzShowUploadList]="false" [nzAccept]="['.pdf', '.docx', '.doc']" class="custom-upload" [ngClass]="{
+                      'invalid-upload': verificationForm.get(['documents', 'stamp_certificate'])?.invalid &&
+                                        verificationForm.get(['documents', 'stamp_certificate'])?.touched
+                  }">
                   <div class="upload-area"
                     [class.has-file]="verificationForm.get(['documents', 'stamp_certificate'])?.value?.length > 0">
                     <div class="upload-content">
@@ -219,6 +279,8 @@
                     </div>
                   </div>
                 </nz-upload>
+                <div class="error-message" *ngIf="verificationForm.get(['documents', 'stamp_certificate'])?.invalid && verificationForm.get(['documents', 'stamp_certificate'])?.touched">Sila Muat Naik Fail Jaminan Bank
+                </div>
               </div>
               <div nz-form-control>
 
@@ -262,12 +324,23 @@
       justify-content: flex-end;
     ">
     <button nz-button nzType="default" (click)="prevStep()">Kembali</button>
+    <button nz-button nzType="primary" (click)="saveDraft()">Simpan Draf</button>
     <button nz-button nzType="primary" (click)="nextStep()">Seterusnya</button>
   </div>
 </div>
 
 <div class="form-container" *ngIf="step === 3">
   <form *ngIf="roleId === 'agency'" [formGroup]="verificationForm" nz-form nzLayout="horizontal">
+    <legend>
+      Kunci Masuk Maklumat Jaminan Bank
+      <span
+        class="edit-icon"
+        nz-icon
+        nzType="edit"
+        nzTheme="outline"
+        (click)="goToStep(1)"
+      ></span>
+    </legend>
     <fieldset formGroupName="bankGuarantee">
       <div style="margin-bottom: 24px">
         <div style="display: flex; gap: 24px">
@@ -332,7 +405,19 @@
       </div>
     </fieldset>
 
+
+
     <form [formGroup]="verificationForm" nz-form nzLayout="horizontal">
+      <legend>
+      Muat Naik Dokumen Sokongan 
+      <span
+        class="edit-icon"
+        nz-icon
+        nzType="edit"
+        nzTheme="outline"
+        (click)="goToStep(2)"
+      ></span>
+    </legend>
       <fieldset formGroupName="documents">
         <h2 style="margin-bottom: 16px">Muat Naik Dokumen Sokongan</h2>
         <p style="
@@ -449,7 +534,7 @@
       display: flex;
       justify-content: flex-end;
     ">
-    <button *ngIf="roleId === 'agency'" nz-button nzType="default" (click)="prevStep()">
+    <!-- <button *ngIf="roleId === 'agency'" nz-button nzType="default" (click)="prevStep()">
       Kembali
     </button>
     <button *ngIf="roleId === 'agency'" nz-button nzType="primary" (click)="nextStep()">
@@ -460,12 +545,15 @@
     </button>
     <button *ngIf="roleId === 'admin' || roleId === 'approver'" nz-button nzType="primary" (click)="confirm()">
       Disahkan
-    </button>
+    </button> -->
+      <button nz-button nzType="primary" (click)="onSubmit(roleId)">
+        Hantar
+      </button>
   </div>
 </div>
 
 <div class="form-container" *ngIf="step === 4">
-  <ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
+  <ng-container *ngIf="roleId === 'agency' || roleId === 'approver'">
     <form [formGroup]="verificationForm" nz-form nzLayout="horizontal">
       <fieldset formGroupName="confirmation">
         <div nz-row nzGap="small" style="margin-bottom: 12px">
@@ -479,12 +567,11 @@
               </nz-radio-group>
             </div>
           </div>
-
           <!-- Maklumat Data -->
-          <legend *ngIf="selectedType === 'admin' || selectedType === 'approver'" [ngStyle]="{ marginTop: '24px' }">
+          <legend *ngIf="selectedType === '3'" [ngStyle]="{ marginTop: '24px' }">
             Maklumat Data
           </legend>
-          <div *ngIf="selectedType === 'admin' || selectedType === 'approver'" [ngStyle]="{ width: '100%' }">
+          <div *ngIf="selectedType === '3'" [ngStyle]="{ width: '100%' }">
             <div nz-form-label>Data yang perlu dipinda</div>
             <div formArrayName="dataInfo" *ngFor="
                 let group of confirmationDataArray.controls;
@@ -503,10 +590,10 @@
           </div>
 
           <!-- Dokumen Sokongan -->
-          <legend *ngIf="selectedType === 'agency' || selectedType === 'approver'" [ngStyle]="{ marginTop: '24px' }">
+          <legend *ngIf="selectedType === '3'" [ngStyle]="{ marginTop: '24px' }">
             Dokumen Sokongan
           </legend>
-          <div *ngIf="selectedType === 'agency' || selectedType === 'approver'" [ngStyle]="{ width: '100%' }">
+          <div *ngIf="selectedType === '3'" [ngStyle]="{ width: '100%' }">
             <div nz-form-label>Dokumen yang perlu dipinda</div>
             <div formArrayName="documentInfo" *ngFor="
                 let group of confirmationDocumentArray.controls;

@@ -156,10 +156,8 @@ ngOnInit(): void {
   // ✅ Check if packageData is passed via router state
   const nav = history.state;
   if (nav && nav.packageData) {
-    debugger
         this.packageApi.getPackage(nav.packageData?.contractNo, 28).subscribe({
       next: (res) => {
-        debugger;
         if (res?.status) {
           this.packageData = res.data;  // ✅ store API response in packageData
           this.currentStep = 2;
@@ -226,7 +224,6 @@ getCancellationError(): string | undefined {
 
     this.packageApi.getPackage(contractNo, this.userId).subscribe({
       next: (res) => {
-        debugger;
         if (res?.status) {
           this.packageData = res.data;  // ✅ store API response in packageData
           this.currentStep = 2;
@@ -307,7 +304,6 @@ confirmCancellation() {
   if (this.role === 2 || this.role === 3) resultType = 7; // ✅ Client
   else if (this.role === 4) resultType = 8; // ✅ Provider
   else if (this.role === 5) resultType = 9; // ✅ Approver
-debugger;
   const payload = {
     package_id: this.packageData?.id,
     reason: this.cancellationReason,
@@ -318,7 +314,6 @@ debugger;
 
   this.packageApi.submitCancellation(payload).subscribe({
     next: (res: any) => {
-      debugger
       if (res?.status) {
         this.message.success('Pembatalan berjaya dihantar.');
         this.router.navigate(['/result/advertisement_material'], {

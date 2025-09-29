@@ -7,6 +7,5 @@
     (searchChange)="onTableSearchChange($event)"></app-list-table>
 </ng-container> -->
 
-
-<commissioning-verification-form *ngIf="userId && !termsOpen && commissioningData.process === 1"></commissioning-verification-form>
-<commissioning-bank-guarantee *ngIf="userId && !termsOpen && commissioningData.process === 2"></commissioning-bank-guarantee>
+<commissioning-verification-form *ngIf="userId && !termsOpen && (!commissioningData || commissioningData?.process === 'commissioning_form')"></commissioning-verification-form>
+<commissioning-bank-guarantee *ngIf="userId && !termsOpen && commissioningData?.process === 'bank_guarantee'"></commissioning-bank-guarantee>

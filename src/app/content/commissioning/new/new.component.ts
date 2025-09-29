@@ -58,7 +58,7 @@ export class NewComponent {
   verificationForm!: FormGroup;
   showSebabModal: boolean = false;
   termsOpen: boolean = true;
-
+  applicationId: any;
   userId: any = localStorage.getItem('userId') ?? '';
   commissioningData: any;
 
@@ -79,8 +79,13 @@ export class NewComponent {
 
   ngOnInit() {
     console.log('ngOnInit NewComponent', this.roleId, this.userId);
-    this.getCommissioningData();
-
+    this.applicationId = this.route.snapshot.paramMap.get('userId');
+    if(this.applicationId){
+      this.getCommissioningData();
+    } else{
+      this.commissioningData = null;
+      this.loadingState = false;
+    }
     if (this.roleId == 'agency') {
       if (this.termsOpen) {
         console.log('Open Terms and Conditions Modal');
@@ -103,20 +108,38 @@ export class NewComponent {
     }
   }
 
+  // getCommissioningData() {
+  //   this.loadingState = true;
+  //   this.commissioning.getCommissioningStatusDummy().subscribe({
+  //     next: (data) => {
+  //       console.log('getCommissioningData', data)
+  //       this.commissioningData = data;
+  //       this.loadingState = false;
+  //     },
+  //     error: (err) => {
+  //       console.error('Error:', err);
+  //       this.loadingState = false;
+  //     },
+  //   });
+  // }
+  
   getCommissioningData() {
-    this.loadingState = true;
-    this.commissioning.getCommissioningStatusDummy().subscribe({
-      next: (data) => {
-        console.log('getCommissioningData', data)
-        this.commissioningData = data;
-        this.loadingState = false;
-      },
-      error: (err) => {
-        console.error('Error:', err);
-        this.loadingState = false;
-      },
-    });
-  }
+  this.loadingState = true;
+   // or however you get it
+
+  this.commissioning.getCommissioningById(this.applicationId).subscribe({
+    next: (res) => {
+      console.log('getCommissioningData', res.data);
+      this.commissioningData = res.data; // store whole API data
+      this.loadingState = false;
+    },
+    error: (err) => {
+      console.error('Error:', err);
+      this.loadingState = false;
+    },
+  });
+}
+
 
   closeTerms() {
     this.termsOpen = false;
