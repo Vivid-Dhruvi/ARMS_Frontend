@@ -39,8 +39,7 @@
 
       <!-- Regular header row -->
       <tr>
-        <th *ngFor="let header of tableHeaders"
-            [nzSortFn]="header.sortable ? true : false"
+        <th *ngFor="let header of tableHeaders"            
             [nzColumnKey]="header.key"
             [nzShowFilter]="!!header.filterOptions && header.filterOptions.length > 0"
             [nzFilters]="header.filterOptions || []"

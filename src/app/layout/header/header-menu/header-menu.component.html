@@ -27,7 +27,7 @@
   <div class="account-menu" nz-tooltip nzTooltipTitle="Account">
     <nz-avatar [nzSrc]="'assets/images/user.png'" nzSize="large"></nz-avatar>
     <span class="user-info">
-      <p><b>{{user?.name}}</b></p>
+      <p><b>{{user.type == "user" ? user?.full_name :  user?.pic_name}}</b></p>
       <small>{{company_name}}</small>
     </span>
     <span nz-icon [nzType]="isDropdownOpen ? 'up' : 'down'" class="dropdown-icon" style="color: #000000"></span>

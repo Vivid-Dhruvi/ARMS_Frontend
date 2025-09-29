@@ -81,7 +81,9 @@ export class ListComponent {
     {
       title: 'No.',
       key: 'id',      
-      width: '50px'
+      width: '50px',
+      filterable: false,
+      sortable: false,      
     },
     {
       title: 'Jenis Pentauliahan',
@@ -94,14 +96,14 @@ export class ListComponent {
     {
       title: 'Tarikh Permohonan',
       key: 'date_of_applying',
-      sortable: true,
+      sortable: false,
     },
     {
       title: 'Status',
       width: '150px',
       key: 'status',
-      sortable: true,
-      filterable: true,
+      sortable: false,
+      filterable: false,
       filterOptions: [
         { text: 'Simpan', value: '1' },
         { text: 'Dalam Semakan', value: '2' },
@@ -485,7 +487,7 @@ export class ListComponent {
 
   getStatusClassNames(statusId: any) {
     switch (statusId) {
-      case 1:
+      case 'save':
         return 'Simpan';
       case 2:
         return 'Dalam Semakan';

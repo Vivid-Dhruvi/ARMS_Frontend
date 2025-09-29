@@ -17,11 +17,15 @@ interface filterData {
 })
 export class CommissioningApiService {
   private apiUrl = `${environment.apiUrl}/commision`;
-
+  private authToken = localStorage.getItem('authToken') || '';
   constructor(private http: HttpClient) {}
 
   getCommissionings(params?: filterData): Observable<any> {
-    return this.http.get<any>(this.apiUrl);
+    return this.http.get<any>(this.apiUrl,{
+      headers:{
+        Authorization: `Bearer ${this.authToken}`
+      }
+    });
   }
 
   getCommissioningDummy() {
@@ -127,7 +131,7 @@ export class CommissioningApiService {
       observer.next({
         id: 1,
         status: 1, // 1 = draft, 2 = under review, 3 = updating, 4 = passed, 5 = submitted, 6 = query
-        process: 2, // 1 = commissioning form, 2 = bank guarantee
+        process: 1, // 1 = commissioning form, 2 = bank guarantee
         commissioningType: 1, // 1 = new, 2 = renewal
       });
       observer.complete();
@@ -136,5 +140,12 @@ export class CommissioningApiService {
   // store commisionings
   storeCommission(formData : any){
     return this.http.post<any>(`${environment.apiUrl}/commision/store`,formData);
+  }
+
+  getCommissioningById(id: string): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/${id}`);
+  }
+  updateCommission( formData: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/update`, formData);
   }
 }

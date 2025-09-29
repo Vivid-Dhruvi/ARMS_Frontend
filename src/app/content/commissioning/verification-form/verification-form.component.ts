@@ -50,6 +50,10 @@ import {
   NzSelectModule,
 } from 'ng-zorro-antd/select';
 import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzAlertComponent } from 'ng-zorro-antd/alert';
+import { NzTagComponent } from 'ng-zorro-antd/tag';
+import { NzResultModule, NzResultComponent } from 'ng-zorro-antd/result';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'commissioning-verification-form',
@@ -74,11 +78,22 @@ import { NzMessageService } from 'ng-zorro-antd/message';
     NzRadioModule,
     NzSelectModule,
     FormsModule,
+    NzAlertComponent,
+    NzTagComponent,
+    NzResultComponent,
   ],
   templateUrl: './verification-form.component.html',
   styleUrl: './verification-form.component.scss',
 })
 export class VerificationFormComponent {
+  previewVisible = false;
+  previewUrl: string | null = null;
+  sanitizedPreviewUrl: SafeResourceUrl | null = null;
+  currentPreviewFile: NzUploadFile | null = null;
+  isPreviewPDF = false;
+  isPreviewImage = false;
+  isPreviewDocument = false;
+  applicationId: any;
   validationMessages = {
     information: {
       registration_no: { required: 'Medan ini diperlukan' },
@@ -97,9 +112,9 @@ export class VerificationFormComponent {
     directors: {
       name: { required: 'Medan ini diperlukan' },
       position: { required: 'Medan ini diperlukan' },
-    address: { required: 'Medan ini diperlukan' },
-    nationality: { required: 'Medan ini diperlukan' },
-    ic_no: { required: 'Medan ini diperlukan' },
+      address: { required: 'Medan ini diperlukan' },
+      nationality: { required: 'Medan ini diperlukan' },
+      ic_no: { required: 'Medan ini diperlukan' },
     },
     managing_directors: {
       name: { required: 'Medan ini diperlukan' },
@@ -167,64 +182,59 @@ export class VerificationFormComponent {
       // ... other document messages
     },
   };
-getValidationError3(controlPath: string[]): string {
-  const control = this.verificationForm.get(controlPath);
-  
-  if (control && control.errors && control.touched) {
-    const errors = control.errors;
-    const firstErrorKey = Object.keys(errors)[0];
+  getValidationError3(controlPath: string[]): string {
+    const control = this.verificationForm.get(controlPath);
 
-    // Handle array paths like ['directors', '0', 'name']
-    let messages: any = this.validationMessages;
-    
-    for (const key of controlPath) {
-      // If key is a number (array index), skip to the next level
-      if (!isNaN(Number(key))) {
-        continue;
+    if (control && control.errors && control.touched) {
+      const errors = control.errors;
+      const firstErrorKey = Object.keys(errors)[0];
+
+      // Handle array paths like ['directors', '0', 'name']
+      let messages: any = this.validationMessages;
+
+      for (const key of controlPath) {
+        // If key is a number (array index), skip to the next level
+        if (!isNaN(Number(key))) {
+          continue;
+        }
+        messages = messages[key];
+        if (!messages) break;
       }
-      messages = messages[key];
-      if (!messages) break;
-    }
 
-    return messages && messages[firstErrorKey] 
-      ? messages[firstErrorKey] 
-      : 'Ralat pengesahan';
+      return messages && messages[firstErrorKey]
+        ? messages[firstErrorKey]
+        : 'Ralat pengesahan';
+    }
+    return '';
   }
-  return '';
-}
   constructor(
     private route: ActivatedRoute,
     private fb: FormBuilder,
     private router: Router,
     private commissioning: CommissioningApiService,
     private modal: NzModalService,
-    private image: NzImageService,
     private activatedRoute: ActivatedRoute,
-    private downloadReport: DownloadReportService,
-    private message: NzMessageService
+    private message: NzMessageService,
+    private sanitizer: DomSanitizer
   ) {
+    this.applicationId = this.activatedRoute.snapshot.paramMap.get('userId');
+    const userData = JSON.parse(localStorage.getItem('user') || '{}');
     this.verificationForm = this.fb.group({
       information: this.fb.group({
-        user_type_id: [null],
+        user_type_id: [{ value: userData?.type || null, disabled: true }],
         companyName: [{ value: null, disabled: true }],
-        ssmNo: [null],
-        picName: [null],
-        email: [null],
-        phoneNumber: [null],
+        ssmNo: [{ value: null, disabled: true }],
+        picName: [{ value: userData?.pic_name || null, disabled: true }],
+        email: [{ value: userData?.email || null, disabled: true }],
+        phoneNumber: [{ value: userData?.phone_no || null, disabled: true }],
         businessEndDate: [null],
         registration_no: [null, [Validators.required]],
         mof_start_date: [null, [Validators.required]],
         mof_end_date: [null, [Validators.required]],
         company_established_date: [null, [Validators.required]],
         cp_registration_no: [null, [Validators.required]],
-        authorized_capital: [
-          null,
-          [Validators.required],
-        ],
-        issued_capital: [
-          null,
-          [Validators.required],
-        ],
+        authorized_capital: [null, [Validators.required]],
+        issued_capital: [null, [Validators.required]],
         office_address: [null, [Validators.required]],
         status: [null],
       }),
@@ -311,7 +321,6 @@ getValidationError3(controlPath: string[]): string {
   @Output() sebabSubmit = new EventEmitter<void>();
 
   user_type_id: any = localStorage.getItem('user_type');
-  application_no: any;
 
   confirmationType = [
     { value: '1', label: 'Maklumat Data' },
@@ -354,7 +363,160 @@ getValidationError3(controlPath: string[]): string {
 
   ngOnInit(): void {
     this.getUserVerificationData();
+    if (this.applicationId) {
+      this.setFromDataValue();
+    }
   }
+  // setvalue
+ setFromDataValue() {
+  this.commissioning
+    .getCommissioningById(this.applicationId)
+    .subscribe((res) => {
+      const data = res.data;
+      
+      // Patch information
+      if (data.information) {
+        this.verificationForm.get('information')?.patchValue({
+          registration_no: data.information.registration_no,
+          mof_start_date: data.information.mof_start_date ? new Date(data.information.mof_start_date) : null,
+          mof_end_date: data.information.mof_end_date ? new Date(data.information.mof_end_date) : null,
+          cp_registration_no: data.information.cp_registration_no,
+          company_established_date: data.information.company_established_date ? new Date(data.information.company_established_date) : null,
+          authorized_capital: data.information.authorized_capital,
+          issued_capital: data.information.issued_capital,
+          office_address: data.information.office_address,
+          status: data.information.status
+        });
+      }
+
+      // Patch directors array
+      if (data.directors && data.directors.length > 0) {
+        this.directorFormArray.clear();
+        data.directors.forEach((director: any) => {
+          const directorGroup = this.createDirectorGroup();
+          directorGroup.patchValue({
+            name: director.name,
+            position: director.position,
+            address: director.address,
+            nationality: director.nationality,
+            ic_no: director.ic_no,
+            status: director.status
+          });
+          this.directorFormArray.push(directorGroup);
+        });
+      }
+
+      // Patch managing directors array
+      if (data.managing_directors && data.managing_directors.length > 0) {
+        this.managingDirectorFormArray.clear();
+        data.managing_directors.forEach((md: any) => {
+          const mdGroup = this.createManagingDirectorGroup();
+          mdGroup.patchValue({
+            name: md.name,
+            position: md.position,
+            address: md.address,
+            nationality: md.nationality,
+            ic_no: md.ic_no,
+            status: md.status
+          });
+          this.managingDirectorFormArray.push(mdGroup);
+        });
+      }
+
+      // Patch secretaries array
+      if (data.secretaries && data.secretaries.length > 0) {
+        this.secretaryFormArray.clear();
+        data.secretaries.forEach((secretary: any) => {
+          const secretaryGroup = this.createSecretaryGroup();
+          secretaryGroup.patchValue({
+            name: secretary.name,
+            position: secretary.position,
+            address: secretary.address,
+            nationality: secretary.nationality,
+            ic_no: secretary.ic_no,
+            status: secretary.status
+          });
+          this.secretaryFormArray.push(secretaryGroup);
+        });
+      }
+
+      // Patch shareholders array
+      if (data.shareholders && data.shareholders.length > 0) {
+        this.shareholderFormArray.clear();
+        data.shareholders.forEach((shareholder: any) => {
+          const shareholderGroup = this.createShareholder();
+          shareholderGroup.patchValue({
+            name: shareholder.name,
+            nationality: shareholder.nationality,
+            total_share: shareholder.total_share,
+            status: shareholder.status
+          });
+          this.shareholderFormArray.push(shareholderGroup);
+        });
+      }
+
+      // Patch clients array
+      if (data.clients && data.clients.length > 0) {
+        this.clientBudgetFormArray.clear();
+        data.clients.forEach((client: any) => {
+          const clientGroup = this.createClient();
+          clientGroup.patchValue({
+            name: client.name,
+            annual_budget: client.annual_budget,
+            spent_budget: client.spent_budget,
+            status: client.status
+          });
+          this.clientBudgetFormArray.push(clientGroup);
+        });
+      }
+
+      // Patch personnel - transform array to object structure
+      if (data.personnel && data.personnel.length > 0) {
+        const personnelObj: any = {};
+        data.personnel.forEach((p: any) => {
+          personnelObj[p.category] = {
+            citizen: p.citizen,
+            foreigner: p.foreigner,
+            bumiputera: p.bumiputera,
+            nonBumiputera: p.non_bumiputera, // Note: API uses non_bumiputera
+            status: p.status
+          };
+        });
+        this.verificationForm.get('personnel')?.patchValue(personnelObj);
+      }
+
+      // Patch documents - convert URLs to file list format
+      if (data.documents) {
+        const documentControls: any = {};
+        const docMapping = [
+          { key: 'ssm', location: 'ssm_location', name: 'ssm_original_name' },
+          { key: 'registered_account_cert', location: 'registered_account_cert_location', name: 'registered_account_cert_original_name' },
+          { key: 'business_address_info', location: 'business_address_info_location', name: 'business_address_info_original_name' },
+          { key: 'director_info', location: 'director_info_location', name: 'director_info_original_name' },
+          { key: 'shareholder_info', location: 'shareholder_info_location', name: 'shareholder_info_original_name' },
+          { key: 'company_act', location: 'company_act_location', name: 'company_act_original_name' },
+          { key: 'sst_approval_letter', location: 'sst_approval_letter_location', name: 'sst_approval_letter_original_name' },
+          { key: 'appointment_letter', location: 'appointment_letter_location', name: 'appointment_letter_original_name' }
+        ];
+
+        docMapping.forEach(doc => {
+          if (data.documents[doc.location]) {
+            const fileObj: NzUploadFile = {
+              uid: '-1',
+              name: data.documents[doc.name] || 'document.pdf',
+              status: 'done',
+              url: data.documents[doc.location],
+              response: 'Server response'
+            };
+            documentControls[doc.key] = [fileObj];
+          }
+        });
+
+        this.verificationForm.get('documents')?.patchValue(documentControls);
+      }
+    });
+}
+
   fileValidator = (control: AbstractControl): ValidationErrors | null => {
     // The control value is the array of files (NzUploadFile[])
     const fileList: NzUploadFile[] = control.value;
@@ -736,19 +898,39 @@ getValidationError3(controlPath: string[]): string {
         nzOkText: 'Ya',
         nzCancelText: 'Tidak',
         nzOnOk: () => {
-          const formData = this.convertToFormData(this.verificationForm.value);
-          this.commissioning.storeCommission(formData).subscribe({
-            next: (res) => {
-              console.log(res);
-              this.message.success('Permohonan berjaya dihantar.');
-              this.router.navigate(['/result/commissioning'], {
-                queryParams: { resultType: '1', commissionId: this.userId },
-              });
-            },
-            error: (err) => {
-              this.message.error('Permohonan gagal dihantar. Sila cuba lagi.');
-            },
-          });
+          const formData = this.convertToFormData(this.verificationForm.value);          
+          if (this.applicationId) {
+            formData.append('application_id', this.applicationId);
+            this.commissioning.updateCommission(formData).subscribe({
+              next: (res: any) => {
+               console.log(res);
+                this.message.success('Permohonan berjaya dihantar.');
+                this.router.navigate(['/result/commissioning'], {
+                  queryParams: { resultType: '1', commissionId: this.userId },
+                });
+              },
+              error: (err: any) => {
+                this.message.error(
+                  'Permohonan gagal disimpan. Sila cuba lagi.'
+                );
+              },
+            });
+          } else {
+            this.commissioning.storeCommission(formData).subscribe({
+              next: (res) => {
+                console.log(res);
+                this.message.success('Permohonan berjaya dihantar.');
+                this.router.navigate(['/result/commissioning'], {
+                  queryParams: { resultType: '1', commissionId: this.userId },
+                });
+              },
+              error: (err) => {
+                this.message.error(
+                  'Permohonan gagal dihantar. Sila cuba lagi.'
+                );
+              },
+            });
+          }
           // this.router.navigate(['/result/commissioning'], { queryParams: { resultType: '1', commissionId: this.userId } });
         },
       });
@@ -781,9 +963,10 @@ getValidationError3(controlPath: string[]): string {
     }
   }
 
-  convertToFormData(formGroupValue: any): FormData {
+ convertToFormData(formGroupValue: any): FormData {
     const formData = new FormData();
     formData.append('company_id', '1');
+    
     // Handle information object
     if (formGroupValue.information) {
       const allowedFields = [
@@ -818,6 +1001,8 @@ getValidationError3(controlPath: string[]): string {
           formData.append(`data[information][${key}]`, value);
         }
       });
+      // Add status once after all information fields
+      formData.append(`data[information][status]`, 'save');
     }
 
     // Handle arrays (directors, managing_directors, secretaries, shareholders, clients)
@@ -836,25 +1021,29 @@ getValidationError3(controlPath: string[]): string {
       ) {
         formGroupValue[fieldName].forEach((item: any, index: number) => {
           Object.keys(item).forEach((key) => {
+            // Skip the status field from the item
+            if (key === 'status') return;
+            
             const value = item[key];
             if (value !== null && value !== undefined) {
-              // For arrays, we can use index-based approach or direct field approach
-              // Based on your curl example, it seems like direct field approach is used
               formData.append(`data[${fieldName}][${key}]`, value);
             }
           });
         });
-        formData.append(`data[${fieldName}][status]`, 'complete');
+        // Add status once after all items for this field
+        formData.append(`data[${fieldName}][status]`, 'save');       
       }
     });
 
     // Handle personnel object (special case - needs to be converted to array format)
     if (formGroupValue.personnel) {
-      let personnelIndex = 0;
       Object.keys(formGroupValue.personnel).forEach((category) => {
         const categoryData = formGroupValue.personnel[category];
         if (categoryData && typeof categoryData === 'object') {
           Object.keys(categoryData).forEach((key) => {
+            // Skip the status field from the category data
+            if (key === 'status') return;
+            
             const value = categoryData[key];
             if (value !== null && value !== undefined) {
               // Map the key names to match your curl example
@@ -866,10 +1055,10 @@ getValidationError3(controlPath: string[]): string {
               );
             }
           });
-          personnelIndex++;
         }
-        formData.append(`data[personnel][${category}]['status]`, 'complete');
       });
+      // Add status once after all personnel categories
+      formData.append(`data[personnel][status]`, 'save');
     }
 
     // Handle documents (file uploads)
@@ -928,6 +1117,8 @@ getValidationError3(controlPath: string[]): string {
           }
         }
       });
+      // Add status once after all documents
+      formData.append(`data[documents][status]`, 'save');
     }
 
     // Handle confirmation object
@@ -954,6 +1145,8 @@ getValidationError3(controlPath: string[]): string {
           }
         }
       });
+      // Add status once after all confirmation fields
+      formData.append(`data[confirmation][status]`, 'save');
     }
 
     return formData;
@@ -970,25 +1163,208 @@ getValidationError3(controlPath: string[]): string {
       this.proceedWithSaveDraft();
     }
   }
-  private proceedWithSaveDraft() {
-    let formGroupValue = this.verificationForm.value;
-    const formData = new FormData();
+ private proceedWithSaveDraft() {
+  let formGroupValue = this.verificationForm.value;
+  const formData = new FormData();
+  
+  if (this.step == 1) {
+    if (formGroupValue.information) {
+      const allowedFields = [
+        'registration_no',
+        'mof_start_date',
+        'mof_end_date',
+        'cp_registration_no',
+        'company_established_date',
+        'authorized_capital',
+        'issued_capital',
+        'office_address',
+      ];
 
-    // ... existing saveDraft logic ...
+      allowedFields.forEach((key) => {
+        let value = formGroupValue.information[key];
 
+        if (value !== null && value !== undefined) {
+          // Convert Date object or date string to yyyy-mm-dd
+          if (
+            key === 'mof_start_date' ||
+            key === 'mof_end_date' ||
+            key === 'company_established_date'
+          ) {
+            const date = new Date(value);
+            if (!isNaN(date.getTime())) {
+              // format: yyyy-mm-dd
+              const formatted = date.toISOString().split('T')[0];
+              value = formatted;
+            }
+          }
+
+          formData.append(`data[information][${key}]`, value);
+        }
+      });
+      formData.append(`data[information][status]`, 'draft');
+    }
+  } else if (this.step == 2) {
+    const arrayFields = [
+      'directors',
+      'managing_directors',
+      'secretaries',
+      'shareholders',
+    ];
+
+    arrayFields.forEach((fieldName) => {
+      if (
+        formGroupValue[fieldName] &&
+        Array.isArray(formGroupValue[fieldName])
+      ) {
+        formGroupValue[fieldName].forEach((item: any, index: number) => {
+          Object.keys(item).forEach((key) => {
+            const value = item[key];
+            if (value !== null && value !== undefined) {
+              formData.append(`data[${fieldName}][${index}][${key}]`, value);
+            }
+          });
+        });
+      }
+    });
+    // FIX: Move status outside the loop - it should be set once per field, not per item
+    formData.append(`data[status]`, 'draft');
+    
+  } else if (this.step == 3) {
+    const arrayFields = ['clients'];
+
+    arrayFields.forEach((fieldName) => {
+      if (
+        formGroupValue[fieldName] &&
+        Array.isArray(formGroupValue[fieldName])
+      ) {
+        formGroupValue[fieldName].forEach((item: any, index: number) => {
+          Object.keys(item).forEach((key) => {
+            const value = item[key];
+            if (value !== null && value !== undefined) {
+              // FIX: Added index to match step 2 structure
+              formData.append(`data[${fieldName}][${index}][${key}]`, value);
+            }
+          });
+        });
+      }
+    });
+    // FIX: Move status outside the loop
+    formData.append(`data[status]`, 'draft');
+    
+  } else if (this.step == 4) {
+    if (formGroupValue.personnel) {
+      Object.keys(formGroupValue.personnel).forEach((category) => {
+        const categoryData = formGroupValue.personnel[category];
+        if (categoryData && typeof categoryData === 'object') {
+          Object.keys(categoryData).forEach((key) => {
+            const value = categoryData[key];
+            if (value !== null && value !== undefined) {
+              // Map the key names to match your curl example
+              const mappedKey =
+                key === 'nonBumiputera' ? 'non_bumiputera' : key;
+              formData.append(
+                `data[personnel][${category}][${mappedKey}]`,
+                value.toString()
+              );
+            }
+          });
+        }
+      });
+    }
+    // FIX: Move status outside the loop and remove unused personnelIndex
+    formData.append(`data[status]`, 'draft');
+    
+  } else if (this.step == 5) {
+    if (formGroupValue.documents) {
+      Object.keys(formGroupValue.documents).forEach((key) => {
+        const value = formGroupValue.documents[key];
+
+        if (value !== null && value !== undefined) {
+          if (Array.isArray(value)) {
+            // Handle file arrays
+            value.forEach((fileItem, i) => {
+              // Try to extract the actual file from different possible structures
+              let file = null;
+
+              if (fileItem instanceof File) {
+                file = fileItem;
+              } else if (fileItem && fileItem.originFileObj) {
+                file = fileItem.originFileObj;
+              } else if (fileItem && fileItem.file) {
+                file = fileItem.file;
+              } else if (
+                fileItem &&
+                typeof fileItem === 'object' &&
+                fileItem.constructor === File
+              ) {
+                file = fileItem;
+              }
+
+              if (file instanceof File) {
+                formData.append(`data[documents][${key}]`, file, file.name);
+              } else {
+                console.warn(
+                  `Invalid file object for ${key}[${i}]:`,
+                  fileItem
+                );
+              }
+            });
+          } else if (value instanceof File) {
+            // Handle single file
+            formData.append(`data[documents][${key}]`, value, value.name);
+          } else if (value && typeof value === 'object') {
+            // Handle object that might contain a file
+            let file = null;
+
+            if (value.originFileObj) {
+              file = value.originFileObj;
+            } else if (value.file) {
+              file = value.file;
+            }
+
+            if (file instanceof File) {
+              formData.append(`data[documents][${key}]`, file, file.name);
+            } else {
+              console.warn(`Invalid file object for ${key}:`, value);
+            }
+          } else {
+            console.warn(`Unsupported document type for ${key}:`, value);
+          }
+        }
+      });
+    }
+    // FIX: Add status for documents step
+    formData.append(`data[status]`, 'draft');
+  }
+  
+  // Submit the form
+  if (this.applicationId) {
+    formData.append('application_id', this.applicationId);
+    this.commissioning.updateCommission(formData).subscribe({
+      next: (res: any) => {
+        this.message.success('Permohonan disimpan sebagai draf.');
+        this.step = this.step + 1;
+      },
+      error: (err: any) => {
+        this.message.error('Permohonan gagal disimpan. Sila cuba lagi.');
+        console.error('Update error:', err);
+      },
+    });
+  } else {
     this.commissioning.storeCommission(formData).subscribe({
-      next: (res) => {
+      next: (res: any) => {
+        this.applicationId = res.data?.application_id;
         console.log(res);
         this.message.success('Permohonan disimpan sebagai draf.');
-        this.router.navigate(['/result/commissioning'], {
-          queryParams: { resultType: '1', commissionId: this.userId },
-        });
+        this.step = this.step + 1;
       },
       error: (err) => {
         this.message.error('Permohonan gagal disimpan. Sila cuba lagi.');
+        console.error('Store error:', err);
       },
     });
   }
+}
   getValidationError(controlPath: string[]): string {
     const control = this.verificationForm.get(controlPath);
     if (control && control.errors && control.touched) {
@@ -1046,76 +1422,76 @@ getValidationError3(controlPath: string[]): string {
     });
   }
 
-  handleAttachment(action: 'preview' | 'download', field: string) {
-    const file = this.formData.bankGuarantee.appointment_letter[field];
-    if (!file) return;
+  // handleAttachment(action: 'preview' | 'download', field: string) {
+  //   const file = this.formData.bankGuarantee.appointment_letter[field];
+  //   if (!file) return;
 
-    // Get file extension
-    const fileExtension = file.split('.').pop()?.toLowerCase();
+  //   // Get file extension
+  //   const fileExtension = file.split('.').pop()?.toLowerCase();
 
-    // Build file URL
-    const url =
-      action === 'preview'
-        ? `/api/attachments/preview/${file}`
-        : `/api/attachments/download/${file}`;
+  //   // Build file URL
+  //   const url =
+  //     action === 'preview'
+  //       ? `/api/attachments/preview/${file}`
+  //       : `/api/attachments/download/${file}`;
 
-    if (action === 'preview') {
-      if (fileExtension === 'pdf') {
-        // Open PDF in modal using FilePreviewComponent
-        this.modal.create({
-          nzTitle: 'Preview PDF',
-          nzContent: FilePreviewComponent,
-          nzData: {
-            fileUrl: url,
-          },
-          nzWidth: '80vw',
-        });
-      } else if (
-        ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(
-          fileExtension || ''
-        )
-      ) {
-        // Use NzImageService for image preview
-        this.image.preview([{ src: url }]);
-      } else {
-        // For other file types, fallback to download
-        window.open(url, '_blank');
-      }
-    } else {
-      // Download
-      // Download
-      let fileName = 'Test Report.pdf';
+  //   if (action === 'preview') {
+  //     if (fileExtension === 'pdf') {
+  //       // Open PDF in modal using FilePreviewComponent
+  //       this.modal.create({
+  //         nzTitle: 'Preview PDF',
+  //         nzContent: FilePreviewComponent,
+  //         nzData: {
+  //           fileUrl: url,
+  //         },
+  //         nzWidth: '80vw',
+  //       });
+  //     } else if (
+  //       ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(
+  //         fileExtension || ''
+  //       )
+  //     ) {
+  //       // Use NzImageService for image preview
+  //       this.image.preview([{ src: url }]);
+  //     } else {
+  //       // For other file types, fallback to download
+  //       window.open(url, '_blank');
+  //     }
+  //   } else {
+  //     // Download
+  //     // Download
+  //     let fileName = 'Test Report.pdf';
 
-      let docDefinition = {
-        content: [
-          { text: 'Invoice', style: 'header' },
-          { text: `Date: ${new Date().toLocaleDateString()}` },
-          { text: ' ' },
-          {
-            table: {
-              headerRows: 1,
-              widths: ['*', '*', '*'],
-              body: [
-                // Table header row
-                ['Product', 'Quantity', 'Price'],
-                // Table data rows
-                ['Test 1', '1', 'RM 1.00'],
-                ['Test 2', '10', 'RM 2.00'],
-                ['Test 3', '100', 'RM 3.00'],
-              ],
-            },
-          },
-          { text: ' ' },
-          { text: `Total: RM 6.00`, bold: true },
-        ],
-        styles: {
-          header: { fontSize: 18, bold: true },
-        },
-      };
+  //     let docDefinition = {
+  //       content: [
+  //         { text: 'Invoice', style: 'header' },
+  //         { text: `Date: ${new Date().toLocaleDateString()}` },
+  //         { text: ' ' },
+  //         {
+  //           table: {
+  //             headerRows: 1,
+  //             widths: ['*', '*', '*'],
+  //             body: [
+  //               // Table header row
+  //               ['Product', 'Quantity', 'Price'],
+  //               // Table data rows
+  //               ['Test 1', '1', 'RM 1.00'],
+  //               ['Test 2', '10', 'RM 2.00'],
+  //               ['Test 3', '100', 'RM 3.00'],
+  //             ],
+  //           },
+  //         },
+  //         { text: ' ' },
+  //         { text: `Total: RM 6.00`, bold: true },
+  //       ],
+  //       styles: {
+  //         header: { fontSize: 18, bold: true },
+  //       },
+  //     };
 
-      this.downloadReport.downloadPdf(docDefinition, fileName);
-    }
-  }
+  //     this.downloadReport.downloadPdf(docDefinition, fileName);
+  //   }
+  // }
 
   handleSebabCancel() {
     this.showSebabModal = false;
@@ -1126,6 +1502,45 @@ getValidationError3(controlPath: string[]): string {
     this.onSubmit('reject'); // or your custom reject logic
   }
 
+  // uploadChange(info: NzUploadChangeParam, controlName: string) {
+  //   let fileList: NzUploadFile[] = [...info.fileList];
+
+  //   // Keep only one file if needed
+  //   if (fileList.length > 1) {
+  //     fileList = fileList.slice(-1);
+  //   }
+
+  //   this.verificationForm.get(['documents', controlName])?.setValue(fileList);
+  // }
+  // getFileName(controlName: string): string | null {
+  //   const files = this.verificationForm.get(['documents', controlName])
+  //     ?.value as NzUploadFile[];
+  //   console.log('getFileName files:', files[0].name);
+  //   return files && files.length ? files[0].name : null;
+  // }
+
+  // Updated component methods
+
+  handleUploadAreaClick(event: Event, controlName: string) {
+    if (this.hasUploadedFile(controlName)) {
+      // If file exists, prevent upload and show preview
+      event.stopPropagation();
+      event.preventDefault();
+      this.showPreview(controlName);
+    }
+    // If no file exists, let the upload component handle the click
+  }
+
+  // Custom upload request to handle file locally
+  customUploadRequest = (item: any) => {
+    // Handle the file locally without uploading to server
+    return new Promise((resolve) => {
+      // Mark as done immediately for local handling
+      item.onSuccess({}, item.file);
+      resolve(true);
+    });
+  };
+
   uploadChange(info: NzUploadChangeParam, controlName: string) {
     let fileList: NzUploadFile[] = [...info.fileList];
 
@@ -1135,11 +1550,201 @@ getValidationError3(controlPath: string[]): string {
     }
 
     this.verificationForm.get(['documents', controlName])?.setValue(fileList);
+
+    // Show success message when file is uploaded
+    if (fileList.length > 0 && fileList[0].status === 'done') {
+      this.showSuccessMessage(
+        `File ${fileList[0].name} uploaded successfully!`
+      );
+    }
   }
+
   getFileName(controlName: string): string | null {
     const files = this.verificationForm.get(['documents', controlName])
       ?.value as NzUploadFile[];
-    console.log('getFileName files:', files[0].name);
     return files && files.length ? files[0].name : null;
+  }
+
+  hasUploadedFile(controlName: string): boolean {
+    const files = this.verificationForm.get(['documents', controlName])?.value;
+    return files && files.length > 0;
+  }
+
+  getFileSize(controlName: string): string {
+    const files = this.verificationForm.get(['documents', controlName])
+      ?.value as NzUploadFile[];
+    if (files && files.length > 0 && files[0].size) {
+      const bytes = files[0].size;
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+    return 'Unknown size';
+  }
+
+  getFileType(controlName: string): string {
+    const files = this.verificationForm.get(['documents', controlName])
+      ?.value as NzUploadFile[];
+    if (files && files.length > 0) {
+      const fileName = files[0].name;
+      const extension = fileName.split('.').pop()?.toLowerCase();
+      switch (extension) {
+        case 'pdf':
+          return 'PDF Document';
+        case 'doc':
+        case 'docx':
+          return 'Word Document';
+        case 'jpg':
+        case 'jpeg':
+          return 'JPEG Image';
+        case 'png':
+          return 'PNG Image';
+        default:
+          return 'Document';
+      }
+    }
+    return '';
+  }
+
+  // New preview functionality
+  showPreview(controlName: string) {
+    const files = this.verificationForm.get(['documents', controlName])
+      ?.value as NzUploadFile[];
+    if (files && files.length > 0) {
+      const file = files[0];
+      this.currentPreviewFile = file;
+
+      // Create preview URL
+      if (file.originFileObj) {
+        this.createPreviewUrl(file.originFileObj);
+      } else if (file.url) {
+        this.previewUrl = file.url;
+        this.setPreviewType(file.name);
+      }
+
+      this.previewVisible = true;
+    }
+  }
+
+  createPreviewUrl(file: File) {
+    if (file.type === 'application/pdf') {
+      const blobUrl = URL.createObjectURL(file);
+      // Add viewer params here
+      const finalUrl = blobUrl + '#toolbar=0&navpanes=0&scrollbar=0';
+
+      this.previewUrl = finalUrl;
+      this.sanitizedPreviewUrl =
+        this.sanitizer.bypassSecurityTrustResourceUrl(finalUrl);
+      this.setPreviewType(file.name);
+    } else {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        this.previewUrl = result;
+        this.sanitizedPreviewUrl =
+          this.sanitizer.bypassSecurityTrustResourceUrl(result);
+        this.setPreviewType(file.name);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  setPreviewType(fileName: string) {
+    const extension = fileName.split('.').pop()?.toLowerCase();
+
+    // Reset all preview types
+    this.isPreviewPDF = false;
+    this.isPreviewImage = false;
+    this.isPreviewDocument = false;
+
+    switch (extension) {
+      case 'pdf':
+        this.isPreviewPDF = true;
+        break;
+      case 'jpg':
+      case 'jpeg':
+      case 'png':
+      case 'gif':
+        this.isPreviewImage = true;
+        break;
+      case 'doc':
+      case 'docx':
+        this.isPreviewDocument = true;
+        break;
+      default:
+        this.isPreviewDocument = true;
+    }
+  }
+
+  closePreview() {
+    this.previewVisible = false;
+
+    // Clean up blob URLs to prevent memory leaks
+    if (this.previewUrl && this.previewUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(this.previewUrl);
+    }
+
+    this.previewUrl = null;
+    this.sanitizedPreviewUrl = null;
+    this.currentPreviewFile = null;
+    this.isPreviewPDF = false;
+    this.isPreviewImage = false;
+    this.isPreviewDocument = false;
+  }
+
+  downloadFile(controlName: string) {
+    const files = this.verificationForm.get(['documents', controlName])
+      ?.value as NzUploadFile[];
+    if (files && files.length > 0) {
+      const file = files[0];
+
+      if (file.originFileObj) {
+        // Create download link for newly uploaded file
+        const url = window.URL.createObjectURL(file.originFileObj);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = file.name;
+        link.click();
+        window.URL.revokeObjectURL(url);
+      } else if (file.url) {
+        // Download from server URL
+        window.open(file.url, '_blank');
+      }
+    }
+  }
+
+  triggerFileUpload() {
+    // Close preview modal first
+    this.closePreview();
+
+    // Clear current file to allow new selection
+    this.verificationForm.get(['documents', 'ssm'])?.setValue([]);
+
+    // Small delay to ensure modal is closed before triggering upload
+    setTimeout(() => {
+      // Trigger the nz-upload file selection
+      const uploadElement = document.querySelector(
+        'nz-upload input[type="file"]'
+      ) as HTMLInputElement;
+      if (uploadElement) {
+        uploadElement.click();
+      }
+    }, 100);
+  }
+
+  // Handle attachment for existing functionality
+  handleAttachment(action: string, controlName: string) {
+    if (action === 'preview') {
+      this.showPreview(controlName);
+    } else if (action === 'download') {
+      this.downloadFile(controlName);
+    }
+  }
+
+  showSuccessMessage(message: string) {
+    // Implement based on your notification system
+    console.log(message);
+    // Example with NZ Message Service:
+    // this.message.success(message);
   }
 }

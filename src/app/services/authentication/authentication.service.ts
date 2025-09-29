@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Router } from '@angular/router';
@@ -19,20 +19,26 @@ interface filterData {
 export class AuthenticationService {
   private apiUrl = `${environment.apiUrl}`;
 
-  constructor(
-    private http: HttpClient,
-    private router: Router
-  ) {}
+  constructor(private http: HttpClient, private router: Router) {}
 
+  loginUser(params: any): Observable<any> {
+    const formData = new FormData();
+    for (const key in params) {
+      if (params.hasOwnProperty(key)) {
+        formData.append(key, params[key]);
+      }
+    }
 
-  loginUser(params: { id: string; password: string }): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/login`, params).pipe(
-      tap((response) => {        
-        if (response && response.token) {          
-          localStorage.setItem('authToken', response.token);
+    return this.http
+      .post<any>(`${this.apiUrl}/login`, formData, {        
+      })
+      .pipe(
+        tap((response) => {
+          if (response && response.token) {
+            localStorage.setItem('authToken', response.token);
 
-          if (response.user) {            
-            // if (response.user.status === 'active') {
+            if (response.user) {
+              // if (response.user.status === 'active') {
 
               let userType = '';
               if (response.user.certified_agencies)
@@ -43,12 +49,17 @@ export class AuthenticationService {
                 userType = 'client_government';
               else if (response.user.client_individual)
                 userType = 'client_individual';
-              else if (response.user.user_staff)
-                userType = 'user_staff';              
-              
-              localStorage.setItem('user',JSON.stringify(response?.user ?? ''))
-              localStorage.setItem('user_type',response.user.type ?? '')
-              localStorage.setItem('userId',JSON.stringify(response.user.id ?? ''))
+              else if (response.user.user_staff) userType = 'user_staff';
+
+              localStorage.setItem(
+                'user',
+                JSON.stringify(response?.user ?? '')
+              );
+              localStorage.setItem('user_type', response.user.type ?? '');
+              localStorage.setItem(
+                'userId',
+                JSON.stringify(response.user.id ?? '')
+              );
 
               // switch (userType) {
               //   case 'certified_agencies':
@@ -94,14 +105,11 @@ export class AuthenticationService {
               //     );
               //     break;
               // }
-
-              console.log('Stored user info in localStorage', localStorage);
-            // }
+              // }
+            }
           }
-
-        }
-      })
-    );
+        })
+      );
   }
 
   logout(): void {
@@ -114,7 +122,9 @@ export class AuthenticationService {
   }
 
   checkEmailRegistered(email: string) {
-    return this.http.post<{ exists: boolean }>(`${this.apiUrl}/forgot-password`, {email} );
+    return this.http.post<{ exists: boolean }>(
+      `${this.apiUrl}/forgot-password`,
+      { email }
+    );
   }
-
 }
