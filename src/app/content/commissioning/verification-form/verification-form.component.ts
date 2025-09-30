@@ -878,8 +878,7 @@ export class VerificationFormComponent {
             formData.append('application_id', this.applicationId);
             formData.append('status', 'save');
             this.commissioning.updateCommission(formData).subscribe({
-              next: (res: any) => {
-                console.log(res);
+              next: (res: any) => {                
                 this.message.success('Permohonan berjaya dihantar.');
                 this.router.navigate(['/result/commissioning'], {
                   queryParams: { resultType: '1', commissionId: this.userId },
@@ -1147,6 +1146,78 @@ export class VerificationFormComponent {
       this.proceedWithSaveDraft();
     }
   }
+
+  // add patch data
+  personalData(data: any) {
+    // Patch managing directors array
+        if (data.managing_directors && data.managing_directors.length > 0) {
+          this.managingDirectorFormArray.clear();
+          data.managing_directors.forEach((md: any) => {
+            const mdGroup = this.createManagingDirectorGroup();
+            mdGroup.patchValue({
+              name: md.name,
+              position: md.position,
+              address: md.address,
+              nationality: md.nationality,
+              ic_no: md.ic_no,
+              status: md.status,
+              id: md.id,
+            });
+            this.managingDirectorFormArray.push(mdGroup);
+          });
+        }
+
+        // Patch secretaries array
+        if (data.secretaries && data.secretaries.length > 0) {
+          this.secretaryFormArray.clear();
+          data.secretaries.forEach((secretary: any) => {
+            const secretaryGroup = this.createSecretaryGroup();
+            secretaryGroup.patchValue({
+              name: secretary.name,
+              position: secretary.position,
+              address: secretary.address,
+              nationality: secretary.nationality,
+              ic_no: secretary.ic_no,
+              status: secretary.status,
+              id: secretary.id,
+            });
+            this.secretaryFormArray.push(secretaryGroup);
+          });
+        }
+
+        // Patch shareholders array
+        if (data.shareholders && data.shareholders.length > 0) {
+          this.shareholderFormArray.clear();
+          data.shareholders.forEach((shareholder: any) => {
+            const shareholderGroup = this.createShareholder();
+            shareholderGroup.patchValue({
+              name: shareholder.name,
+              nationality: shareholder.nationality,
+              total_share: shareholder.total_share,
+              status: shareholder.status,
+              id: shareholder.id,
+            });
+            this.shareholderFormArray.push(shareholderGroup);
+          });
+        }
+
+        // Patch clients array
+        if (data.clients && data.clients.length > 0) {
+          this.clientBudgetFormArray.clear();
+          data.clients.forEach((client: any) => {
+            const clientGroup = this.createClient();
+            clientGroup.patchValue({
+              name: client.name,
+              annual_budget: client.annual_budget,
+              spent_budget: client.spent_budget,
+              status: client.status,
+              id: client.id,
+            });
+            this.clientBudgetFormArray.push(clientGroup);
+          });
+        }
+  }
+
   private proceedWithSaveDraft() {
     let formGroupValue = this.verificationForm.value;
     const formData = new FormData();
@@ -1334,6 +1405,9 @@ export class VerificationFormComponent {
         next: (res: any) => {
           this.message.success('Permohonan disimpan sebagai draf.');
           this.step = this.step + 1;
+          if(this.step == 2 || this.step == 3){
+            this.personalData(res.data);
+          }
         },
         error: (err: any) => {
           this.message.error('Permohonan gagal disimpan. Sila cuba lagi.');

@@ -11,7 +11,7 @@
   Sila isi maklumat permohonan di bawah
 </p>
 
-<h2 *ngIf="step === 1 && (roleId === 'admin' || roleId === 'approver')" style="margin-top: 24px; margin-bottom: 24px">
+<h2 *ngIf="step === 1 && (roleId === 'admin' || roleId === 'approver' || roleId === 'provider')" style="margin-top: 24px; margin-bottom: 24px">
   Semak Maklumat Jaminan Bank
 </h2>
 
@@ -28,7 +28,7 @@
   Sila muat naik dokumen yang diperlukan di bawah
 </p>
 
-<h2 *ngIf="step === 2 && (roleId === 'admin' || roleId === 'approver')" style="margin-top: 24px; margin-bottom: 24px">
+<h2 *ngIf="step === 2 && (roleId === 'admin' || roleId === 'approver' || roleId === 'provider')" style="margin-top: 24px; margin-bottom: 24px">
   Semak Dokumen Sokongan
 </h2>
 
@@ -45,7 +45,7 @@
   Sila isi maklumat permohonan di bawah
 </p>
 
-<h2 *ngIf="step === 3 && (roleId === 'admin' || roleId === 'approver')" style="margin-bottom: 16px; margin-top: 16px">
+<h2 *ngIf="step === 3 && (roleId === 'admin' || roleId === 'approver' || roleId === 'provider')" style="margin-bottom: 16px; margin-top: 16px">
   Semak Maklumat Jaminan Bank
 </h2>
 
@@ -137,7 +137,7 @@
               <nz-date-picker nzFormat="dd/MM/yyyy" formControlName="deadline_date" style="width:100%;"></nz-date-picker>
               <!-- <div class="error-message" *ngIf="verificationForm.get('bankGuarantee.deadline_date')?.invalid && verificationForm.get('bankGuarantee.deadline_date')?.touched">{{ getValidationError(["bankGuarantee", "deadline_date"]) }}</div> -->
             </div>
-            <ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
+            <ng-container *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'">
             </ng-container>
           </div>
             <div class="error-message" *ngIf="(verificationForm.get('bankGuarantee.initial_date')?.invalid && verificationForm.get('bankGuarantee.initial_date')?.touched) 
@@ -165,26 +165,26 @@
     </fieldset>
   </form>
 
-  <nz-descriptions *ngIf="roleId === 'admin' || roleId === 'approver'" nzBordered [nzLayout]="'horizontal'" nzBordered
+  <nz-descriptions *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'" nzBordered [nzLayout]="'horizontal'" nzBordered
     [nzColumn]="1">
     <nz-descriptions-item nzTitle="Nama Bank">
-      {{ formData.bankGuarantee.bank_name || "-" }}
+      {{ verificationForm.value.bankGuarantee.bank_name || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="No. Jaminan Bank ">
-      {{ formData.bankGuarantee.reference_no || "-" }}
+      {{ verificationForm.value.bankGuarantee.reference_no || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Amaun Jaminan Bank ">
-      {{ formData.bankGuarantee.amount || "-" }}
+      {{ verificationForm.value.bankGuarantee.amount || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Tarikh Jaminan Bank dikeluarkan">
-      {{ formData.bankGuarantee.issued_date || "-" }}
+      {{ verificationForm.value.bankGuarantee.issued_date || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Tempoh Jaminan Bank ">
-      {{ formData.bankGuarantee.initial_date || "-" }} -
-      {{ formData.bankGuarantee.deadline_date || "-" }}
+      {{ verificationForm.value.bankGuarantee.initial_date || "-" }} -
+      {{ verificationForm.value.bankGuarantee.deadline_date || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Tempoh Tuntutan Selepas Tamat">
-      {{ formData.bankGuarantee.expiry_date || "-" }}
+      {{ verificationForm.value.bankGuarantee.expiry_date || "-" }}
     </nz-descriptions-item>
   </nz-descriptions>
 
@@ -237,7 +237,7 @@
                   </nz-upload>
                   <div class="error-message" *ngIf="verificationForm.get(['documents', 'guarantee_doc'])?.invalid && verificationForm.get(['documents', 'guarantee_doc'])?.touched">Sila Muat Naik Fail Jaminan Bank</div>
                 </div>
-                <ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
+                <ng-container *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'">
                   <nz-divider nzType="vertical"></nz-divider>
                   <button nz-button nzType="link" (click)="handleAttachment('preview', 'guarantee_doc')">
                     Preview
@@ -284,7 +284,7 @@
               </div>
               <div nz-form-control>
 
-                <ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
+                <ng-container *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'">
                   <nz-divider nzType="vertical"></nz-divider>
                   <button nz-button nzType="link" (click)="
                       handleAttachment('preview', 'stamp_certificate')
@@ -307,13 +307,13 @@
     </fieldset>
   </form>
 
-  <nz-descriptions *ngIf="roleId === 'admin' || roleId === 'approver'" nzBordered [nzLayout]="'horizontal'" nzBordered
+  <nz-descriptions *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'" nzBordered [nzLayout]="'horizontal'" nzBordered
     [nzColumn]="1">
     <nz-descriptions-item nzTitle="Jaminan Bank">
-      {{ formData.bankGuarantee.registeredAccountCertCheck || "-" }}
+      {{ verificationForm.value.bankGuarantee.registeredAccountCertCheck || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Sijil Setem (LHDN) ">
-      {{ formData.bankGuarantee.guarantee_doc || "-" }}
+      {{ verificationForm.value.bankGuarantee.guarantee_doc || "-" }}
     </nz-descriptions-item>
   </nz-descriptions>
 
@@ -446,7 +446,7 @@
                     </svg>
                     <span class="upload-file-name">{{getFileName('guarantee_doc')}}</span>
                   </div>                  
-                  <ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
+                  <ng-container *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'">
                     <nz-divider nzType="vertical"></nz-divider>
                     <button nz-button nzType="link" (click)="handleAttachment('preview', 'guarantee_doc')">
                       Preview
@@ -475,7 +475,7 @@
                     </svg>
                     <span class="upload-file-name">{{getFileName('stamp_certificate')}}</span>
                   </div>                 
-                  <ng-container *ngIf="roleId === 'admin' || roleId === 'approver'">
+                  <ng-container *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'">
                     <nz-divider nzType="vertical"></nz-divider>
                     <button nz-button nzType="link" (click)="
                         handleAttachment('preview', 'stamp_certificate')
@@ -499,32 +499,32 @@
     </form>
   </form>
 
-  <nz-descriptions *ngIf="roleId === 'admin' || roleId === 'approver'" nzBordered [nzLayout]="'horizontal'" nzBordered
+  <nz-descriptions *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'" nzBordered [nzLayout]="'horizontal'" nzBordered
     [nzColumn]="1">
     <nz-descriptions-item nzTitle="Nama Bank">
-      {{ formData.bankGuarantee.bank_name || "-" }}
+      {{ verificationForm.value.bankGuarantee.bank_name || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="No. Jaminan Bank ">
-      {{ formData.bankGuarantee.reference_no || "-" }}
+      {{ verificationForm.value.bankGuarantee.reference_no || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Amaun Jaminan Bank ">
-      {{ formData.bankGuarantee.amount || "-" }}
+      {{ verificationForm.value.bankGuarantee.amount || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Tarikh Jaminan Bank dikeluarkan">
-      {{ formData.bankGuarantee.issued_date || "-" }}
+      {{ verificationForm.value.bankGuarantee.issued_date || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Tempoh Jaminan Bank ">
-      {{ formData.bankGuarantee.initial_date || "-" }} -
-      {{ formData.bankGuarantee.deadline_date || "-" }}
+      {{ verificationForm.value.bankGuarantee.initial_date || "-" }} -
+      {{ verificationForm.value.bankGuarantee.deadline_date || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Tempoh Tuntutan Selepas Tamat">
-      {{ formData.bankGuarantee.expiry_date || "-" }}
+      {{ verificationForm.value.bankGuarantee.expiry_date || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Jaminan Bank">
-      {{ formData.bankGuarantee.registeredAccountCertCheck || "-" }}
+      {{ verificationForm.value.bankGuarantee.registeredAccountCertCheck || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Sijil Setem (LHDN) ">
-      {{ formData.bankGuarantee.guarantee_doc || "-" }}
+      {{ verificationForm.value.bankGuarantee.guarantee_doc || "-" }}
     </nz-descriptions-item>
   </nz-descriptions>
 
@@ -540,10 +540,10 @@
     <button *ngIf="roleId === 'agency'" nz-button nzType="primary" (click)="nextStep()">
       Seterusnya
     </button>
-    <button *ngIf="roleId === 'admin' || roleId === 'approver'" nz-button nzType="default" (click)="reject()">
+    <button *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'" nz-button nzType="default" (click)="reject()">
       Tidak Disahkan (Kuiri/Pindaan)
     </button>
-    <button *ngIf="roleId === 'admin' || roleId === 'approver'" nz-button nzType="primary" (click)="confirm()">
+    <button *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'" nz-button nzType="primary" (click)="confirm()">
       Disahkan
     </button> -->
       <button nz-button nzType="primary" (click)="onSubmit(roleId)">
@@ -553,7 +553,7 @@
 </div>
 
 <div class="form-container" *ngIf="step === 4">
-  <ng-container *ngIf="roleId === 'agency' || roleId === 'approver'">
+  <ng-container *ngIf="roleId === 'agency' || roleId === 'approver' || roleId === 'provider'">
     <form [formGroup]="verificationForm" nz-form nzLayout="horizontal">
       <fieldset formGroupName="confirmation">
         <div nz-row nzGap="small" style="margin-bottom: 12px">
@@ -568,9 +568,11 @@
             </div>
           </div>
           <!-- Maklumat Data -->
-          <legend *ngIf="selectedType === '3'" [ngStyle]="{ marginTop: '24px' }">
+          <legend *ngIf="selectedType === '3'" formControlName="reason" [ngStyle]="{ marginTop: '24px' }">
             Maklumat Data
           </legend>
+          
+          
           <div *ngIf="selectedType === '3'" [ngStyle]="{ width: '100%' }">
             <div nz-form-label>Data yang perlu dipinda</div>
             <div formArrayName="dataInfo" *ngFor="
@@ -615,7 +617,7 @@
           <div nz-form-item nz-col nzSpan="24" [ngStyle]="{ marginTop: '24px' }">
             <div nz-form-label>Ulasan</div>
             <div nz-form-control>
-              <textarea nz-input formControlName="comment" placeholder="Sila Masukkan Ulasan Anda"
+              <textarea nz-input formControlName="reviews" placeholder="Sila Masukkan Ulasan Anda"
                 style="width: 100%"></textarea>
             </div>
           </div>

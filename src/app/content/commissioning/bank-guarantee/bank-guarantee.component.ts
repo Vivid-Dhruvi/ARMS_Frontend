@@ -109,7 +109,10 @@ export class BankGuaranteeComponent {
         guarantee_doc: [[], [Validators.required]],
         stamp_certificate: [[], [Validators.required]],
       }),
+      // confirmations: this.fb.array([])
       confirmation: this.fb.group({
+        reason:[null],
+        reviews:[null],
         type: [null, [Validators.required]],
         dataInfo: this.fb.array([this.createConfirmationData()]),
         documentInfo: this.fb.array([this.createConfirmationDocument()]),
@@ -129,7 +132,7 @@ export class BankGuaranteeComponent {
   @Input() advertisingId!: string;
   bankGuaranteeId?: any; // add this property
 
-
+  quaryform : boolean = false;
   step: number = 1;
 
   stepsConfig: StepsProperties = {
@@ -257,7 +260,7 @@ export class BankGuaranteeComponent {
             type: null,
             comment: null,
           }
-        });
+        });        
       }
     },
     error: (err) => {
@@ -337,13 +340,14 @@ export class BankGuaranteeComponent {
   }
 
   nextStep() {
+    this.step++;
+
     this.markCurrentStepAsTouched(); // mark fields as touched
 
     if (!this.isCurrentStepValid()) {
       //this.message.warning('Sila lengkapkan semua medan wajib sebelum ke langkah seterusnya.');
       return; // stop navigation if invalid
     }
-    this.step++;
   }
 
   prevStep() {
@@ -366,8 +370,26 @@ export class BankGuaranteeComponent {
         nzOkText: 'Ya',
         nzCancelText: 'Tidak',
       });
-    } else if (type == 'admin' || type == 'approver') {
-      this.step++;
+    } else if (type == 'admin' || type == 'approver'|| type ==  'provider') {
+      
+      if(this.step == 4 && this.quaryform == true){
+        console.log(this.verificationForm.value);        
+      }else{
+        this.modal.confirm({
+        nzTitle: '<i>Adakah anda pasti?</i>',
+        nzContent:
+          '<b>Adakah anda pasti ingin menghantar Maklumat Jaminan Bank?</b>',
+        nzOnOk: () => {
+          this.confirmUpdateStatus();
+        },
+        nzOnCancel: () => {
+          this.quaryform = true;
+          this.step++;
+        },
+        nzOkText: 'Ya',
+        nzCancelText: 'Tidak',
+      });
+      }
     }
   }
 
@@ -472,6 +494,31 @@ export class BankGuaranteeComponent {
         },
       });
     }
+  }
+
+  confirmUpdateStatus(){
+    const formData = new FormData();
+    if(this.roleId == 'provider'){
+      formData.append('status', 'under-review');
+    }else if(this.roleId == 'approver'){
+      formData.append('status', 'approved ');
+    }
+
+    formData.append('application_id', this.applicationId);
+    this.bankGuaranteeApi.updateStatus(formData).subscribe({
+      next: (res) => {
+        this.message.success(
+          res?.message || 'Status berjaya dikemas kini.'
+        );
+      },
+      error: (err) => {
+        this.message.error(
+          err?.error?.message ||
+            'Gagal mengemas kini status. Sila cuba lagi.'
+        );
+        console.error(err);
+      },
+    });
   }
 
   handleAttachment(action: 'preview' | 'download', field: string) {
@@ -723,24 +770,5 @@ export class BankGuaranteeComponent {
       },
     });
   }
-
-  // private proceedWithSaveDraft() {
-  //   let formGroupValue = this.verificationForm.value;
-  //   const formData = new FormData();
-
-  //   // ... existing saveDraft logic ...
-
-  //   this.commissioning.storeCommission(formData).subscribe({
-  //     next: (res) => {
-  //       console.log(res);
-  //       this.message.success('Permohonan disimpan sebagai draf.');
-  //       this.router.navigate(['/result/commissioning'], {
-  //         queryParams: { resultType: '1', commissionId: this.userId },
-  //       });
-  //     },
-  //     error: (err) => {
-  //       this.message.error('Permohonan gagal disimpan. Sila cuba lagi.');
-  //     },
-  //   });
-  // }
+    
 }
