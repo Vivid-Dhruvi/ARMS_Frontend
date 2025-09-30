@@ -149,4 +149,7 @@ export class CommissioningApiService {
   updateCommission( formData: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/update`, formData);
   }
+  updateCommissionStatus( formData: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/update-status`, formData);
+  }
 }

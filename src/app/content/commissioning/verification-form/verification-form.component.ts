@@ -94,6 +94,7 @@ export class VerificationFormComponent {
   isPreviewImage = false;
   isPreviewDocument = false;
   applicationId: any;
+  responseData: any;
   validationMessages = {
     information: {
       registration_no: { required: 'Medan ini diperlukan' },
@@ -372,7 +373,7 @@ export class VerificationFormComponent {
       .getCommissioningById(this.applicationId)
       .subscribe((res) => {
         const data = res.data;
-
+        this.responseData = data;
         // Patch information
         if (data.information) {
           this.verificationForm.get('information')?.patchValue({
@@ -497,6 +498,7 @@ export class VerificationFormComponent {
 
         // Patch documents - convert URLs to file list format
         if (data.documents) {
+          debugger
           const documentControls: any = {};
           const docMapping = [
             { key: 'ssm', location: 'ssm_location', name: 'ssm_original_name' },
@@ -582,6 +584,7 @@ export class VerificationFormComponent {
     // 3. Validation Passed
     return null;
   };
+  
   ngOnChanges(changes: SimpleChanges): void {
     this.getUserVerificationData();
   }
@@ -839,21 +842,19 @@ export class VerificationFormComponent {
 
   getUserVerificationData() {
     this.step = 1;
-    this.formData = this.commissioning.getCommissioningDummy();
-    this.commissioningStatus = parseInt(this.formData.status);
-    this.verificationForm.patchValue(this.formData);
+    //this.formData = this.commissioning.getCommissioningDummy();
+    //this.commissioningStatus = parseInt(this.formData.status);
+    //this.verificationForm.patchValue(this.formData);
   }
 
-  // Update nextStep method to include validation
   nextStep() {
-    // Mark current step as touched to show validation errors
-    this.markCurrentStepAsTouched();
-
-    // Check if current step is valid
-    if (!this.isCurrentStepValid()) {
-      //this.message.error('Sila isi semua maklumat yang diperlukan dengan betul sebelum meneruskan.');
-      return;
-    }    
+    if(this.roleId == 'agency'){
+      this.markCurrentStepAsTouched();
+      if (!this.isCurrentStepValid()) {
+        return;
+      }    
+    }
+    debugger
     this.step++;
   }
 
@@ -875,6 +876,7 @@ export class VerificationFormComponent {
           const formData = this.convertToFormData(this.verificationForm.value);
           if (this.applicationId) {
             formData.append('application_id', this.applicationId);
+            formData.append('status', 'save');
             this.commissioning.updateCommission(formData).subscribe({
               next: (res: any) => {
                 console.log(res);
@@ -890,6 +892,7 @@ export class VerificationFormComponent {
               },
             });
           } else {
+            formData.append('status', 'save');
             this.commissioning.storeCommission(formData).subscribe({
               next: (res) => {
                 console.log(res);
@@ -1324,7 +1327,9 @@ export class VerificationFormComponent {
 
     // Submit the form
     if (this.applicationId) {
+      debugger
       formData.append('application_id', this.applicationId);
+      formData.append('status', 'save');
       this.commissioning.updateCommission(formData).subscribe({
         next: (res: any) => {
           this.message.success('Permohonan disimpan sebagai draf.');
@@ -1336,6 +1341,8 @@ export class VerificationFormComponent {
         },
       });
     } else {
+      debugger
+      formData.append('status', 'save');
       this.commissioning.storeCommission(formData).subscribe({
         next: (res: any) => {
           this.applicationId = res.data?.application_id;          
@@ -1399,13 +1406,36 @@ export class VerificationFormComponent {
       nzOkText: 'Ya',
       nzCancelText: 'Tidak',
       nzOnOk: () => {
-        this.router.navigate(['/result/commissioning'], {
-          queryParams: { resultType: '14', commissionId: this.userId },
-        });
+        this.confirmApproval();
+        // this.router.navigate(['/result/commissioning'], {
+        //   queryParams: { resultType: '14', commissionId: this.userId },
+        // });
       },
     });
   }
 
+  confirmApproval(){
+    let status = 'under-review';
+    if(this.roleId == 'approver')
+      status = 'approved'
+    const formData = new FormData();
+    formData.append('application_id', this.applicationId);
+    formData.append('status', status);
+    this.commissioning.updateCommissionStatus(formData).subscribe({
+      next: (res: any) => {
+        console.log(res);
+        this.message.success('Permohonan berjaya dihantar.');
+        this.router.navigate(['/result/commissioning'], {
+          queryParams: { resultType: '10', commissionId: this.userId },
+        });
+      },
+      error: (err: any) => {
+        this.message.error(
+          'Permohonan gagal disimpan. Sila cuba lagi.'
+        );
+      },
+    });
+  }
   // handleAttachment(action: 'preview' | 'download', field: string) {
   //   const file = this.formData.bankGuarantee.appointment_letter[field];
   //   if (!file) return;
@@ -1718,6 +1748,7 @@ export class VerificationFormComponent {
 
   // Handle attachment for existing functionality
   handleAttachment(action: string, controlName: string) {
+    debugger
     if (action === 'preview') {
       this.showPreview(controlName);
     } else if (action === 'download') {

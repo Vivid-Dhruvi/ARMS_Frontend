@@ -274,7 +274,7 @@ export class ListCancelpackageComponent {
     const params: any = {
       status: this.selectedGroup ?? 'all',
       pageSize: this.filterData.pageSize,
-      pageNumber: this.filterData.pageNumber,
+      offset: this.filterData.pageNumber,
     };
 
     // Always include search keyword if it exists
