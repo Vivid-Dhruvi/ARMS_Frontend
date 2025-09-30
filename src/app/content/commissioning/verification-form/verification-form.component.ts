@@ -90,11 +90,13 @@ export class VerificationFormComponent {
   previewUrl: string | null = null;
   sanitizedPreviewUrl: SafeResourceUrl | null = null;
   currentPreviewFile: NzUploadFile | null = null;
+  currentFileTitle: any = null;
   isPreviewPDF = false;
   isPreviewImage = false;
   isPreviewDocument = false;
   applicationId: any;
-  responseData: any;
+  responseData: any;  
+  userPersonalData :any;
   validationMessages = {
     information: {
       registration_no: { required: 'Medan ini diperlukan' },
@@ -374,9 +376,19 @@ export class VerificationFormComponent {
       .subscribe((res) => {
         const data = res.data;
         this.responseData = data;
+        this.userPersonalData = data.user;
+        if(data.user){
+          this.verificationForm.get('user')?.patchValue({
+            companyName: data.user.company_name,
+            ssmNo: data.user.ssm_no,
+
+          })
+        }        
+        
         // Patch information
         if (data.information) {
           this.verificationForm.get('information')?.patchValue({
+            companyName: data.user.company_name,
             registration_no: data.information.registration_no,
             mof_start_date: data.information.mof_start_date
               ? new Date(data.information.mof_start_date)
@@ -498,7 +510,7 @@ export class VerificationFormComponent {
 
         // Patch documents - convert URLs to file list format
         if (data.documents) {
-          debugger
+          
           const documentControls: any = {};
           const docMapping = [
             { key: 'ssm', location: 'ssm_location', name: 'ssm_original_name' },
@@ -853,8 +865,7 @@ export class VerificationFormComponent {
       if (!this.isCurrentStepValid()) {
         return;
       }    
-    }
-    debugger
+    }    
     this.step++;
   }
 
@@ -1398,7 +1409,7 @@ export class VerificationFormComponent {
 
     // Submit the form
     if (this.applicationId) {
-      debugger
+      
       formData.append('application_id', this.applicationId);
       formData.append('status', 'save');
       this.commissioning.updateCommission(formData).subscribe({
@@ -1414,8 +1425,7 @@ export class VerificationFormComponent {
           console.error('Update error:', err);
         },
       });
-    } else {
-      debugger
+    } else {      
       formData.append('status', 'save');
       this.commissioning.storeCommission(formData).subscribe({
         next: (res: any) => {
@@ -1696,12 +1706,13 @@ export class VerificationFormComponent {
 
   // New preview functionality
   showPreview(controlName: string) {
-    const files = this.verificationForm.get(['documents', controlName])
-      ?.value as NzUploadFile[];
+    const files = this.verificationForm.get(['documents', controlName])        
+      ?.value as NzUploadFile[];      
+      console.log('showPreview files:', files); 
     if (files && files.length > 0) {
       const file = files[0];
+      
       this.currentPreviewFile = file;
-
       // Create preview URL
       if (file.originFileObj) {
         this.createPreviewUrl(file.originFileObj);
@@ -1821,9 +1832,9 @@ export class VerificationFormComponent {
   }
 
   // Handle attachment for existing functionality
-  handleAttachment(action: string, controlName: string) {
-    debugger
+  handleAttachment(action: string, controlName: string, title?: string) {
     if (action === 'preview') {
+      this.currentFileTitle = title;
       this.showPreview(controlName);
     } else if (action === 'download') {
       this.downloadFile(controlName);

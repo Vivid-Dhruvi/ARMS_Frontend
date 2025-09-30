@@ -275,13 +275,13 @@
   <nz-descriptions *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'" nzTitle="Company Profile" nzBordered
     [nzLayout]="'horizontal'" nzBordered [nzColumn]="1">
     <nz-descriptions-item nzTitle="Nama Syarikat">
-      {{ verificationForm.value.information.companyName || "-" }}
+      {{ userPersonalData?.company_name || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item
       nzTitle="No. SSM"
-      *ngIf="formData?.information?.user_type_id?.value === 'agency'"
+      *ngIf="formData?.information?.value?.type === 'agency'"
     >
-      {{ verificationForm.value.information.ssmNo || "-" }}
+      {{  userPersonalData?.ssm_no || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item
       nzTitle="No. Pendaftaran Perniagaan"
@@ -290,13 +290,13 @@
       {{ verificationForm.value.information.businessRegistrationNo || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Nama Penuh Pegawai (PIC)">
-      {{ verificationForm.value.information.picName || "-" }}
+      {{ userPersonalData?.pic_name || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Emel Rasmi">
-      {{ verificationForm.value.information.email || "-" }}
+      {{ userPersonalData?.email || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="No. Telefon">
-      {{ verificationForm.value.information.phoneNumber || "-" }}
+      {{ userPersonalData?.phone_no || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Tarikh Tamat Perniagaan">
       {{ verificationForm.value.information.businessEndDate || "-" }}
@@ -2146,7 +2146,7 @@
     [nzLayout]="'horizontal'" nzBordered [nzColumn]="1">
     <nz-descriptions-item nzTitle="Sijil Pendaftaram SSM">
       {{ getFileName('ssm') || "-" }}
-           <button nz-button nzType="link" (click)="handleAttachment('preview', 'ssm')">
+           <button nz-button nzType="link" (click)="handleAttachment('preview', 'ssm','Sijil Pendaftaran SSM')">
         Lihat
       </button>
     </nz-descriptions-item>
@@ -2154,7 +2154,7 @@
       nzTitle="Salinan Sijil Akaun Pendaftaran Syarikat daripada Kementerian Kewangan di bawah kod bidang: 222001"
     >
       {{ getFileName('registered_account_cert') || "-" }}
-           <button nz-button nzType="link" (click)="handleAttachment('preview', 'registered_account_cert')">
+           <button nz-button nzType="link" (click)="handleAttachment('preview', 'registered_account_cert','Salinan Sijil Akaun Pendaftaran ')">
         Lihat
       </button>
     </nz-descriptions-item>
@@ -2162,19 +2162,19 @@
       nzTitle="Salinan Maklumat Alamat Perniagaan / Borang 44"
     >
       {{ getFileName('business_address_info') || "-" }}
-            <button nz-button nzType="link" (click)="handleAttachment('preview', 'business_address_info')">
+            <button nz-button nzType="link" (click)="handleAttachment('preview', 'business_address_info','Salinan Maklumat Alamat Perniagaan / Borang 44')">
         Lihat
       </button>
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Salinan Maklumat Pengarah / Borang 49">
       {{ getFileName('director_info') || "-" }}
-      <button nz-button nzType="link" (click)="handleAttachment('preview', 'director_info')">
+      <button nz-button nzType="link" (click)="handleAttachment('preview', 'director_info','Salinan Maklumat Pengarah / Borang 49')">
         Lihat
       </button>      
     </nz-descriptions-item>
     <nz-descriptions-item nzTitle="Salinan Maklumat Pemegang Saham / Borang 24">
       {{ getFileName('shareholder_info') || "-" }}
-      <button nz-button nzType="link" (click)="handleAttachment('preview', 'shareholder_info')">
+      <button nz-button nzType="link" (click)="handleAttachment('preview', 'shareholder_info','Salinan Maklumat Pemegang Saham / Borang 24')">
         Lihat
       </button>      
     </nz-descriptions-item>
@@ -2182,7 +2182,7 @@
       nzTitle="Salinan Dokumen di bawah Akta Syarikat 2016 (Seksyen 46(3), Seksyen 51, Seksyen 58, Seksyen 78 dan Seksyen 105"
     >
       {{ getFileName('company_act') || "-" }}
-      <button nz-button nzType="link" (click)="handleAttachment('preview', 'company_act')">
+      <button nz-button nzType="link" (click)="handleAttachment('preview', 'company_act','Salinan Dokumen di bawah Akta Syarikat 2016')">
         Lihat
       </button>      
     </nz-descriptions-item>
@@ -2190,7 +2190,7 @@
       nzTitle=">(SST) daripada Jabatan Kastam Diraja Malaysia"
     >
       {{ getFileName('sst_approval_letter') || "-" }}
-      <button nz-button nzType="link" (click)="handleAttachment('preview', 'sst_approval_letter')">
+      <button nz-button nzType="link" (click)="handleAttachment('preview', 'sst_approval_letter','(SST) daripada Jabatan Kastam Diraja Malaysia')">
         Lihat
       </button>      
     </nz-descriptions-item>
@@ -2198,11 +2198,71 @@
       nzTitle="Salinan Surat Pelantikan Syarikat sebagai Agensi Pengiklanan oleh Klien"
     >
       {{ getFileName('appointment_letter') || "-" }}
-      <button nz-button nzType="link" (click)="handleAttachment('preview', 'appointment_letter')">
+      <button nz-button nzType="link" (click)="handleAttachment('preview', 'appointment_letter','Salinan Surat Pelantikan Syarikat sebagai Agensi Pengiklanan oleh Klien')">
         Lihat
       </button>      
     </nz-descriptions-item>
   </nz-descriptions>
+
+  <!-- document preview -->
+
+  <nz-modal [(nzVisible)]="previewVisible" nzTitle="'Sijil Pendaftaran{{currentFileTitle}}'" [nzWidth]="800"
+            [nzFooter]="modalFooter" (nzOnCancel)="closePreview()" nzCentered>
+
+            <ng-container *nzModalContent>
+              <div class="preview-container">
+                <div class="preview-header">
+                  <div class="file-info-header">
+                    <i nz-icon nzType="file-pdf" nzTheme="outline" style="color: #ff4d4f; margin-right: 8px;"></i>
+                    <span class="filename">{{ currentPreviewFile?.name }}</span>
+                    <nz-tag nzColor="blue" style="margin-left: 8px;">{{ getFileType('ssm') }}</nz-tag>
+                  </div>
+                </div>
+
+                <div class="preview-content">                  
+                  <div *ngIf="isPreviewPDF" class="pdf-preview">
+                    <iframe [src]="sanitizedPreviewUrl" width="100%" height="600px" frameborder="0">
+                    </iframe>
+                  </div>
+
+
+
+                  <div *ngIf="isPreviewImage" class="image-preview">
+                    <img [src]="previewUrl" alt="Document preview" style="max-width: 100%; height: auto;">
+                  </div>                  
+                  <div *ngIf="isPreviewDocument" class="document-preview">
+                    <nz-result nzIcon="file-text" nzTitle="Document Preview"
+                      nzSubTitle="Preview not available for this file type. Please download to view.">
+                      <div nz-result-extra>
+                        <button nz-button nzType="primary" (click)="downloadFile('ssm')">
+                          <i nz-icon nzType="download"></i>
+                          Download File
+                        </button>
+                      </div>
+                    </nz-result>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+
+            <ng-template #modalFooter>
+              <div class="modal-footer-actions">
+                <button nz-button nzType="default" (click)="closePreview()">
+                  <i nz-icon nzType="close"></i>
+                  Tutup
+                </button>
+                <button nz-button nzType="primary" (click)="downloadFile('ssm')">
+                  <i nz-icon nzType="download"></i>
+                  Muat Turun
+                </button>
+                <button *ngIf="roleId === 'agency'" nz-button nzType="default" (click)="triggerFileUpload()">
+                  <i nz-icon nzType="cloud-upload"></i>
+                  Tukar Fail
+                </button>
+              </div>
+            </ng-template>
+          </nz-modal> 
+
   <div
     style="
       margin-top: 24px;
@@ -3333,7 +3393,7 @@
   <nz-descriptions *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'" nzTitle="Company Profile" nzBordered
     [nzLayout]="'horizontal'" nzBordered [nzColumn]="1">
     <nz-descriptions-item nzTitle="Nama Syarikat">
-      {{ verificationForm.value.information.companyName || "-" }}
+      {{ userPersonalData?.company_name || "-" }}
     </nz-descriptions-item>
     <nz-descriptions-item
       nzTitle="No. SSM"
