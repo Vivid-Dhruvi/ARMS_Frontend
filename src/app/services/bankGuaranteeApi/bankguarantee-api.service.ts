@@ -11,7 +11,7 @@ private apiUrl = `${environment.apiUrl}/bank-guarantee`;
 
   constructor(private http: HttpClient) {}
     submitBankGauranteeByAgency(payload: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/save`, payload);
+    return this.http.post<any>(`${this.apiUrl}/store`, payload);
   }
 
   draftBankGauranteeByAgency(payload: any): Observable<any> {

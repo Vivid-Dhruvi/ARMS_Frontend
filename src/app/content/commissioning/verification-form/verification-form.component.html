@@ -1,5 +1,5 @@
 <app-steps
-  *ngIf="(step !== 7 && roleId == 'agency')"
+  *ngIf="step !== 7"
   [config]="stepsConfig"
   [currentStep]="step"
   (stepChange)="onStepChange($event)"
@@ -3841,40 +3841,26 @@
             <div nz-form-label>Sila Pilih</div>
             <div nz-form-control>
               <nz-radio-group formControlName="type">
-                <label
-                  *ngFor="let type of confirmationType"
-                  nz-radio
-                  [nzValue]="type.value"
-                >
+                <label *ngFor="let type of confirmationType" nz-radio [nzValue]="type.value">
                   {{ type.label }}
                 </label>
               </nz-radio-group>
             </div>
           </div>
-
           <!-- Maklumat Data -->
-          <legend *ngIf="selectedType === 'admin' || selectedType === 'approver' || selectedType === 'provider'" [ngStyle]="{ marginTop: '24px' }">
+          <legend *ngIf="selectedType === '3'" [ngStyle]="{ marginTop: '24px' }">
             Maklumat Data
           </legend>
-          <div *ngIf="selectedType === 'admin' || selectedType === 'approver' || selectedType === 'provider'" [ngStyle]="{ width: '100%' }">
+          
+          
+          <div *ngIf="selectedType === '3'" [ngStyle]="{ width: '100%' }">
             <div nz-form-label>Data yang perlu dipinda</div>
-            <div
-              formArrayName="dataInfo"
-              *ngFor="
+            <div formArrayName="dataInfo" *ngFor="
                 let group of confirmationDataArray.controls;
                 let i = index
-              "
-              nz-form-item
-              nz-col
-              nzSpan="24"
-              [ngStyle]="{ marginBottom: '8px' }"
-            >
+              " nz-form-item nz-col nzSpan="24" [ngStyle]="{ marginBottom: '8px' }">
               <div [formGroupName]="i" nz-form-control>
-                <nz-select
-                  formControlName="field"
-                  nzPlaceHolder="Sila Pilih Soalan"
-                  [ngStyle]="{ width: '100%' }"
-                >
+                <nz-select formControlName="field" nzPlaceHolder="Sila Pilih Soalan" [ngStyle]="{ width: '100%' }">
                   <nz-option nzValue="Q1" nzLabel="Soalan 1"></nz-option>
                   <nz-option nzValue="Q2" nzLabel="Soalan 2"></nz-option>
                 </nz-select>
@@ -3886,57 +3872,33 @@
           </div>
 
           <!-- Dokumen Sokongan -->
-          <legend *ngIf="selectedType === 'agency' || selectedType === 'approver' || selectedType === 'provider'" [ngStyle]="{ marginTop: '24px' }">
+          <legend *ngIf="selectedType === '3'" [ngStyle]="{ marginTop: '24px' }">
             Dokumen Sokongan
           </legend>
-          <div *ngIf="selectedType === 'agency' || selectedType === 'approver' || selectedType === 'provider'" [ngStyle]="{ width: '100%' }">
+          <div *ngIf="selectedType === '3'" [ngStyle]="{ width: '100%' }">
             <div nz-form-label>Dokumen yang perlu dipinda</div>
-            <div
-              formArrayName="documentInfo"
-              *ngFor="
+            <div formArrayName="documentInfo" *ngFor="
                 let group of confirmationDocumentArray.controls;
                 let j = index
-              "
-              nz-form-item
-              nz-col
-              nzSpan="24"
-              [ngStyle]="{ marginBottom: '8px' }"
-            >
+              " nz-form-item nz-col nzSpan="24" [ngStyle]="{ marginBottom: '8px' }">
               <div [formGroupName]="j" nz-form-control>
-                <nz-select
-                  formControlName="field"
-                  nzPlaceHolder="Sila Pilih Dokumen"
-                  [ngStyle]="{ width: '100%' }"
-                >
+                <nz-select formControlName="field" nzPlaceHolder="Sila Pilih Dokumen" [ngStyle]="{ width: '100%' }">
                   <nz-option nzValue="D1" nzLabel="Dokumen 1"></nz-option>
                   <nz-option nzValue="D2" nzLabel="Dokumen 2"></nz-option>
                 </nz-select>
               </div>
             </div>
-            <button
-              nz-button
-              nzType="primary"
-              (click)="addConfirmationDocument()"
-            >
+            <button nz-button nzType="primary" (click)="addConfirmationDocument()">
               <span nz-icon nzType="plus"></span> Tambah
             </button>
           </div>
 
           <!-- Ulasan -->
-          <div
-            nz-form-item
-            nz-col
-            nzSpan="24"
-            [ngStyle]="{ marginTop: '24px' }"
-          >
+          <div nz-form-item nz-col nzSpan="24" [ngStyle]="{ marginTop: '24px' }">
             <div nz-form-label>Ulasan</div>
             <div nz-form-control>
-              <textarea
-                nz-input
-                formControlName="comment"
-                placeholder="Sila Masukkan Ulasan Anda"
-                style="width: 100%"
-              ></textarea>
+              <textarea nz-input formControlName="reviews" placeholder="Sila Masukkan Ulasan Anda"
+                style="width: 100%"></textarea>
             </div>
           </div>
         </div>
@@ -3951,7 +3913,7 @@
         justify-content: flex-end;
       "
     >
-      <button nz-button nzType="primary" (click)="onSubmit(roleId)">
+      <button nz-button nzType="primary" (click)="onQuerySubmit()">
         Hantar
       </button>
     </div>

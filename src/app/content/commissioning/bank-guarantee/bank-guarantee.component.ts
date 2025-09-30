@@ -375,22 +375,122 @@ export class BankGuaranteeComponent {
       if(this.step == 4 && this.quaryform == true){
         console.log(this.verificationForm.value);        
       }else{
-        this.modal.confirm({
-        nzTitle: '<i>Adakah anda pasti?</i>',
-        nzContent:
-          '<b>Adakah anda pasti ingin menghantar Maklumat Jaminan Bank?</b>',
-        nzOnOk: () => {
-          this.confirmUpdateStatus();
-        },
-        nzOnCancel: () => {
-          this.quaryform = true;
-          this.step++;
-        },
-        nzOkText: 'Ya',
-        nzCancelText: 'Tidak',
-      });
+
       }
     }
+  }
+
+  onQuery(type: any) {
+    this.step++;
+  }
+
+  // onQuerySubmit() {
+  //    console.log('Confirmation Data:', this.verificationForm.get('confirmation')?.value);
+  // }
+onQuerySubmit() {
+  const formValue = this.verificationForm.value;
+  const confirmation = formValue.confirmation;
+
+  const formData = new FormData();
+  formData.append('application_id', this.applicationId);
+  formData.append('status', 'query');
+
+  let queryIndex = 0; // Initialize a dynamic index for query_reason[]
+
+  // --- 1. Handle 'data-information' selections ---
+  // Assuming confirmation.dataInfo is an array of selected data fields,
+  // and each selection might be a separate query reason.
+  
+  if (confirmation.type === 'data-information') {
+      // You may need to adjust this logic based on how your form groups dataInfo and documentInfo.
+      // If 'data-information' is a single reason for multiple items:
+      formData.append(`query_reason[${queryIndex}][reason]`, 'data-information');
+      // Append all items under this single reason
+      confirmation.dataInfo.forEach((data: any, dataIdx: number) => {
+          // Assuming 'data-information' uses a 'reason' and 'reviews' structure, 
+          // or a more complex structure where each item gets its own reason array element.
+          // Based on your initial image, it looks like a single reason/review pair.
+
+          // Option A: Single reason for all selected data points (like the image suggests)
+          // The image shows 'query_reason[0][reason]' with no information[] sub-array.
+          // If you want each selected item to be a separate entry:
+          // formData.append(`query_reason[${queryIndex}][reason]`, 'data-information');
+          // formData.append(`query_reason[${queryIndex}][reviews]`, data.review || '');
+          // queryIndex++; 
+
+          // Let's stick to the structure that most closely matches the image's first two entries:
+          formData.append(`query_reason[${queryIndex}][reason]`, 'data-information');
+          formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reason || ''); // Use the overall review for the group
+          queryIndex++;
+      });
+  }
+
+  // --- 2. Handle 'supporting-documents' selections ---
+  if (confirmation.type === 'supporting-documents') {
+      // Similar to data-information, treat this as one or more array elements.
+      formData.append(`query_reason[${queryIndex}][reason]`, 'supporting-documents');
+      formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reason || '');
+      queryIndex++;
+  }
+
+  // --- 3. Handle 'data-information-and-supporting-documents' (Combined) ---
+  if (confirmation.type === 'data-information-and-supporting-documents' || 
+      (confirmation.dataInfo.length > 0 && confirmation.documentInfo.length > 0) // Example of a trigger
+  ) {
+      // Create one array element for the combined reason
+      formData.append(`query_reason[${queryIndex}][reason]`, 'data-information-and-supporting-documents');
+
+      // Append all selected information fields to the 'information' sub-array
+      confirmation.dataInfo.forEach((info: any, infoIdx: number) => {
+          formData.append(`query_reason[${queryIndex}][information][${infoIdx}]`, info.field || '');
+      });
+
+      // Append all selected document fields to the 'document' sub-array
+      confirmation.documentInfo.forEach((doc: any, docIdx: number) => {
+          formData.append(`query_reason[${queryIndex}][document][${docIdx}]`, doc.field || '');
+      });
+
+      // Append the review for the combined reason
+      formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reviews || '');
+
+      // Increment the index after successfully building the combined reason
+      queryIndex++;
+  }
+  
+  // 🚀 now send to API
+  
+   console.log('Final queryIndex:', queryIndex); // Check the total number of reasons sent
+   this.bankGuaranteeApi.updateStatus(formData).subscribe({
+        next: (res) => {
+          
+        },
+        error: (err) => {
+          this.message.error(
+            err?.error?.message ||
+              'Gagal menghantar Jaminan Bank. Sila cuba lagi.'
+          );
+          console.error(err);
+        },
+      });
+  // ... API call logic ...
+
+}
+
+
+  onApprove(type: any) {
+    this.modal.confirm({
+      nzTitle: '<i>Adakah anda pasti?</i>',
+      nzContent:
+        '<b>Adakah anda pasti ingin menghantar Maklumat Jaminan Bank?</b>',
+      nzOnOk: () => {
+        this.confirmUpdateStatus();
+      },
+      nzOnCancel: () => {
+
+      },
+      nzOkText: 'Ya',
+      nzCancelText: 'Tidak',
+    });
   }
 
   confirmAgencyBankSubmit() {
@@ -505,20 +605,20 @@ export class BankGuaranteeComponent {
     }
 
     formData.append('application_id', this.applicationId);
-    this.bankGuaranteeApi.updateStatus(formData).subscribe({
-      next: (res) => {
-        this.message.success(
-          res?.message || 'Status berjaya dikemas kini.'
-        );
-      },
-      error: (err) => {
-        this.message.error(
-          err?.error?.message ||
-            'Gagal mengemas kini status. Sila cuba lagi.'
-        );
-        console.error(err);
-      },
-    });
+    // this.bankGuaranteeApi.updateStatus(formData).subscribe({
+    //   next: (res) => {
+    //     this.message.success(
+    //       res?.message || 'Status berjaya dikemas kini.'
+    //     );
+    //   },
+    //   error: (err) => {
+    //     this.message.error(
+    //       err?.error?.message ||
+    //         'Gagal mengemas kini status. Sila cuba lagi.'
+    //     );
+    //     console.error(err);
+    //   },
+    // });
   }
 
   handleAttachment(action: 'preview' | 'download', field: string) {

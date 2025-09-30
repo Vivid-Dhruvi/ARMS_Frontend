@@ -195,7 +195,7 @@
       justify-content: flex-end;
     ">
     <button nz-button nzType="default" (click)="prevStep()">Kembali</button>
-    <button nz-button nzType="primary" (click)="saveDraft()">Simpan Draf</button>
+    <button nz-button nzType="primary" *ngIf="roleId === 'agency'" (click)="saveDraft()">Simpan Draf</button>
     <button nz-button nzType="primary" (click)="nextStep()">Seterusnya</button>
   </div>
 </div>
@@ -324,7 +324,7 @@
       justify-content: flex-end;
     ">
     <button nz-button nzType="default" (click)="prevStep()">Kembali</button>
-    <button nz-button nzType="primary" (click)="saveDraft()">Simpan Draf</button>
+    <button nz-button nzType="primary" *ngIf="roleId === 'agency'" (click)="saveDraft()">Simpan Draf</button>
     <button nz-button nzType="primary" (click)="nextStep()">Seterusnya</button>
   </div>
 </div>
@@ -546,8 +546,14 @@
     <button *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'" nz-button nzType="primary" (click)="confirm()">
       Disahkan
     </button> -->
-      <button nz-button nzType="primary" (click)="onSubmit(roleId)">
+      <button nz-button nzType="primary" *ngIf="roleId === 'agency'" (click)="onSubmit(roleId)">
         Hantar
+      </button>
+      <button nz-button nzType="primary" *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'" (click)="onQuery(roleId)">
+        Tidak Lengkap
+      </button>
+      <button nz-button nzType="primary" *ngIf="roleId === 'admin' || roleId === 'approver' || roleId === 'provider'" (click)="onApprove(roleId)">
+        Lengkap
       </button>
   </div>
 </div>
@@ -568,7 +574,7 @@
             </div>
           </div>
           <!-- Maklumat Data -->
-          <legend *ngIf="selectedType === '3'" formControlName="reason" [ngStyle]="{ marginTop: '24px' }">
+          <legend *ngIf="selectedType === '3'" [ngStyle]="{ marginTop: '24px' }">
             Maklumat Data
           </legend>
           
@@ -631,7 +637,7 @@
         display: flex;
         justify-content: flex-end;
       ">
-      <button nz-button nzType="primary" (click)="onSubmit(roleId)">
+      <button nz-button nzType="primary" (click)="onQuerySubmit()">
         Hantar
       </button>
     </div>

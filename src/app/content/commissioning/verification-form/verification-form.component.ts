@@ -307,7 +307,7 @@ export class VerificationFormComponent {
         type: [null],
         dataInfo: this.fb.array([this.createConfirmationData()]),
         documentInfo: this.fb.array([this.createConfirmationDocument()]),
-        comment: [null],
+        reviews: [null],
       }),
     });
   }
@@ -613,7 +613,7 @@ export class VerificationFormComponent {
       address: [null, [Validators.required]],
       nationality: [null, [Validators.required]],
       ic_no: [null, [Validators.required]],
-      status: ['draft'],
+      status: ['save'],
       id:[null]
     });
   }
@@ -1267,7 +1267,7 @@ export class VerificationFormComponent {
             formData.append(`data[information][${key}]`, value);
           }
         });
-        formData.append(`data[information][status]`, 'draft');
+        formData.append(`data[information][status]`, 'save');
       }
     } else if (this.step == 2) {
       const arrayFields = [
@@ -1294,7 +1294,7 @@ export class VerificationFormComponent {
               }
             });
             // Add status for each item in the array
-            formData.append(`data[${fieldName}][${index}][status]`, 'draft');
+            formData.append(`data[${fieldName}][${index}][status]`, 'save');
           });
         }
       });
@@ -1318,7 +1318,7 @@ export class VerificationFormComponent {
               }
             });
             // Add status for each item in the array
-            formData.append(`data[${fieldName}][${index}][status]`, 'draft');
+            formData.append(`data[${fieldName}][${index}][status]`, 'save');
           });
         }
       });
@@ -1340,7 +1340,7 @@ export class VerificationFormComponent {
               }
             });
             // Add status for each category
-            formData.append(`data[personnel][${category}][status]`, 'draft');
+            formData.append(`data[personnel][${category}][status]`, 'save');
           }
         });
       }
@@ -1404,7 +1404,7 @@ export class VerificationFormComponent {
         });
       }
       // FIX: Add status for documents step
-      formData.append(`data[status]`, 'draft');
+      formData.append(`data[status]`, 'save');
     }
 
     // Submit the form
@@ -1847,4 +1847,73 @@ export class VerificationFormComponent {
     // Example with NZ Message Service:
     // this.message.success(message);
   }
+  onQuerySubmit() {
+  const formValue = this.verificationForm.value;
+  const confirmation = formValue.confirmation;
+
+  const formData = new FormData();
+  formData.append('application_id', this.applicationId);
+  formData.append('status', 'query');
+
+  let queryIndex = 0; 
+  
+  if (confirmation.type === 'data-information') {
+    
+      formData.append(`query_reason[${queryIndex}][reason]`, 'data-information');
+      
+      confirmation.dataInfo.forEach((data: any, dataIdx: number) => {
+          
+          formData.append(`query_reason[${queryIndex}][reason]`, 'data-information');
+          formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reason || ''); 
+          queryIndex++;
+      });
+  }
+
+  // --- 2. Handle 'supporting-documents' selections ---
+  if (confirmation.type === 'supporting-documents') {
+      // Similar to data-information, treat this as one or more array elements.
+      formData.append(`query_reason[${queryIndex}][reason]`, 'supporting-documents');
+      formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reason || '');
+      queryIndex++;
+  }
+
+  // --- 3. Handle 'data-information-and-supporting-documents' (Combined) ---
+  if (confirmation.type === 'data-information-and-supporting-documents' || 
+      (confirmation.dataInfo.length > 0 && confirmation.documentInfo.length > 0) // Example of a trigger
+  ) {
+      // Create one array element for the combined reason
+      formData.append(`query_reason[${queryIndex}][reason]`, 'data-information-and-supporting-documents');
+
+      // Append all selected information fields to the 'information' sub-array
+      confirmation.dataInfo.forEach((info: any, infoIdx: number) => {
+          formData.append(`query_reason[${queryIndex}][information][${infoIdx}]`, info.field || '');
+      });
+
+      // Append all selected document fields to the 'document' sub-array
+      confirmation.documentInfo.forEach((doc: any, docIdx: number) => {
+          formData.append(`query_reason[${queryIndex}][document][${docIdx}]`, doc.field || '');
+      });
+
+      // Append the review for the combined reason
+      formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reviews || '');
+
+      queryIndex++;
+  }
+  
+  
+   console.log('Final queryIndex:', queryIndex);
+   this.commissioning.updateCommissionStatus(formData).subscribe({
+        next: (res) => {
+          
+        },
+        error: (err) => {
+          this.message.error(
+            err?.error?.message ||
+              'Gagal menghantar Jaminan Bank. Sila cuba lagi.'
+          );
+          console.error(err);
+        },
+      });
+  // ... API call logic ...
+}
 }
