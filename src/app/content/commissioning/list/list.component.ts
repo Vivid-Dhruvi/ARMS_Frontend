@@ -46,20 +46,16 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 })
 export class ListComponent {
   constructor(
-    private route: ActivatedRoute,
-    private fb: FormBuilder,
+    private route: ActivatedRoute,    
     private router: Router,
-    private users: UsersApiService,
-    private modal: NzModalService,
-    private image: NzImageService,
-    private activatedRoute: ActivatedRoute,
     private commissioning: CommissioningApiService,
     private message: NzMessageService,
-    private datePipe :DatePipe
+    private datePipe: DatePipe
+
   ) {
   }
 
-
+  private searchTimeout: any;
   roleId = localStorage.getItem('user_role') // 1: Admin, 2: Client, 3: Staff
   formData: any = {};
   verificationForm!: FormGroup;
@@ -352,11 +348,11 @@ export class ListComponent {
   };
 
   filterData = {
-    keywords: '',
-    sortBy: 'status',
+    search: '',
+    status: '',
     sortDir: 'asc',
-    pageSize: 10,
-    pageNumber: 1,
+    limit: 10,
+    offset: 1,
     filters: {},
   };
 
@@ -404,7 +400,7 @@ export class ListComponent {
       }
     ]  
 
-    await this.commissioning.getCommissionings().subscribe({
+    await this.commissioning.getCommissionings(this.filterData).subscribe({
       next:(res)=>{
         console.log(res.data);
         this.statusList =this.mapdateValue(res.data) 
@@ -489,15 +485,15 @@ export class ListComponent {
     switch (statusId) {
       case 'save':
         return 'Simpan';
-      case 2:
+      case 'under-review':
         return 'Dalam Semakan';
-      case 3:
+      case 'update':
         return 'Kemaskini';
-      case 4:
+      case 'passed':
         return 'Lulus';
-      case 5:
+      case 'approved':
         return 'Hantar';
-      case 6:
+      case 'query':
         return 'Kuiri';
        case 'draft':
         return 'Draf' 
@@ -508,13 +504,13 @@ export class ListComponent {
 
   onStatusQueryParamsChange(params: NzTableQueryParams) {
     // Handle pagination
-    this.filterData.pageNumber = params.pageIndex;
-    this.filterData.pageSize = params.pageSize;
+    this.filterData.offset = params.pageIndex;
+    this.filterData.limit = params.pageSize;
 
     // Handle sorting
     const sort = params.sort.find((item) => item.value !== null);
     if (sort) {
-      this.filterData.sortBy = sort.key;
+      this.filterData.status = sort.key;
       this.filterData.sortDir = sort.value === 'ascend' ? 'asc' : 'desc';
     }
 
@@ -532,22 +528,29 @@ export class ListComponent {
   }
 
   onStatusSearchChange(keyword: string) {
-    this.filterData.keywords = keyword;
-    this.filterData.pageNumber = 1; // Reset to first page on search
-
-    console.log('onStatusSearchChange', this.filterData)
-    this.getStatusList(); // Call your API with the updated filterData
+  // Clear previous timeout
+  if (this.searchTimeout) {
+    clearTimeout(this.searchTimeout);
   }
+
+  // Set new timeout
+  this.searchTimeout = setTimeout(() => {
+    this.filterData.search = keyword;
+    this.filterData.offset = 1;
+    console.log('onStatusSearchChange', this.filterData);
+    this.getStatusList(); // Make sure this triggers the API call
+  }, 300); // 300ms delay
+}
 
   onDocumentQueryParamsChange(params: NzTableQueryParams) {
     // Handle pagination
-    this.filterData.pageNumber = params.pageIndex;
-    this.filterData.pageSize = params.pageSize;
+    this.filterData.offset = params.pageIndex;
+    this.filterData.limit = params.pageSize;
 
     // Handle sorting
     const sort = params.sort.find((item) => item.value !== null);
     if (sort) {
-      this.filterData.sortBy = sort.key;
+      this.filterData.status = sort.key;
       this.filterData.sortDir = sort.value === 'ascend' ? 'asc' : 'desc';
     }
 
@@ -565,8 +568,8 @@ export class ListComponent {
   }
 
   onDocumentSearchChange(keyword: string) {
-    this.filterData.keywords = keyword;
-    this.filterData.pageNumber = 1; // Reset to first page on search
+    this.filterData.search = keyword;
+    this.filterData.offset = 1; // Reset to first page on search
     console.log('onDocumentSearchChange', this.filterData)
     this.getDocumentList(); // Call your API with the updated filterData
   }

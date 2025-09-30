@@ -249,7 +249,7 @@ export class VerificationFormComponent {
           foreigner: [null, [Validators.required]],
           bumiputera: [null, [Validators.required]],
           nonBumiputera: [null, [Validators.required]],
-          status: [null],
+          status: [null],          
         }),
         executive: this.fb.group({
           citizen: [null, [Validators.required]],
@@ -352,8 +352,7 @@ export class VerificationFormComponent {
     },
   };
 
-  onStepChange(index: number) {
-    console.log('Step changed to', index);
+  onStepChange(index: number) {    
     this.step = index + 1; // Adjust step to match 1-based index
   }
 
@@ -368,154 +367,193 @@ export class VerificationFormComponent {
     }
   }
   // setvalue
- setFromDataValue() {
-  this.commissioning
-    .getCommissioningById(this.applicationId)
-    .subscribe((res) => {
-      const data = res.data;
-      
-      // Patch information
-      if (data.information) {
-        this.verificationForm.get('information')?.patchValue({
-          registration_no: data.information.registration_no,
-          mof_start_date: data.information.mof_start_date ? new Date(data.information.mof_start_date) : null,
-          mof_end_date: data.information.mof_end_date ? new Date(data.information.mof_end_date) : null,
-          cp_registration_no: data.information.cp_registration_no,
-          company_established_date: data.information.company_established_date ? new Date(data.information.company_established_date) : null,
-          authorized_capital: data.information.authorized_capital,
-          issued_capital: data.information.issued_capital,
-          office_address: data.information.office_address,
-          status: data.information.status
-        });
-      }
+  setFromDataValue() {
+    this.commissioning
+      .getCommissioningById(this.applicationId)
+      .subscribe((res) => {
+        const data = res.data;
 
-      // Patch directors array
-      if (data.directors && data.directors.length > 0) {
-        this.directorFormArray.clear();
-        data.directors.forEach((director: any) => {
-          const directorGroup = this.createDirectorGroup();
-          directorGroup.patchValue({
-            name: director.name,
-            position: director.position,
-            address: director.address,
-            nationality: director.nationality,
-            ic_no: director.ic_no,
-            status: director.status
+        // Patch information
+        if (data.information) {
+          this.verificationForm.get('information')?.patchValue({
+            registration_no: data.information.registration_no,
+            mof_start_date: data.information.mof_start_date
+              ? new Date(data.information.mof_start_date)
+              : null,
+            mof_end_date: data.information.mof_end_date
+              ? new Date(data.information.mof_end_date)
+              : null,
+            cp_registration_no: data.information.cp_registration_no,
+            company_established_date: data.information.company_established_date
+              ? new Date(data.information.company_established_date)
+              : null,
+            authorized_capital: data.information.authorized_capital,
+            issued_capital: data.information.issued_capital,
+            office_address: data.information.office_address,
+            status: data.information.status,
           });
-          this.directorFormArray.push(directorGroup);
-        });
-      }
+        }
 
-      // Patch managing directors array
-      if (data.managing_directors && data.managing_directors.length > 0) {
-        this.managingDirectorFormArray.clear();
-        data.managing_directors.forEach((md: any) => {
-          const mdGroup = this.createManagingDirectorGroup();
-          mdGroup.patchValue({
-            name: md.name,
-            position: md.position,
-            address: md.address,
-            nationality: md.nationality,
-            ic_no: md.ic_no,
-            status: md.status
+        // Patch directors array
+        if (data.directors && data.directors.length > 0) {
+          this.directorFormArray.clear();
+          data.directors.forEach((director: any) => {
+            const directorGroup = this.createDirectorGroup();
+            directorGroup.patchValue({
+              name: director.name,
+              position: director.position,
+              address: director.address,
+              nationality: director.nationality,
+              ic_no: director.ic_no,
+              status: director.status,
+              id: director.id,
+            });
+            this.directorFormArray.push(directorGroup);
           });
-          this.managingDirectorFormArray.push(mdGroup);
-        });
-      }
+        }
 
-      // Patch secretaries array
-      if (data.secretaries && data.secretaries.length > 0) {
-        this.secretaryFormArray.clear();
-        data.secretaries.forEach((secretary: any) => {
-          const secretaryGroup = this.createSecretaryGroup();
-          secretaryGroup.patchValue({
-            name: secretary.name,
-            position: secretary.position,
-            address: secretary.address,
-            nationality: secretary.nationality,
-            ic_no: secretary.ic_no,
-            status: secretary.status
+        // Patch managing directors array
+        if (data.managing_directors && data.managing_directors.length > 0) {
+          this.managingDirectorFormArray.clear();
+          data.managing_directors.forEach((md: any) => {
+            const mdGroup = this.createManagingDirectorGroup();
+            mdGroup.patchValue({
+              name: md.name,
+              position: md.position,
+              address: md.address,
+              nationality: md.nationality,
+              ic_no: md.ic_no,
+              status: md.status,
+              id: md.id,
+            });
+            this.managingDirectorFormArray.push(mdGroup);
           });
-          this.secretaryFormArray.push(secretaryGroup);
-        });
-      }
+        }
 
-      // Patch shareholders array
-      if (data.shareholders && data.shareholders.length > 0) {
-        this.shareholderFormArray.clear();
-        data.shareholders.forEach((shareholder: any) => {
-          const shareholderGroup = this.createShareholder();
-          shareholderGroup.patchValue({
-            name: shareholder.name,
-            nationality: shareholder.nationality,
-            total_share: shareholder.total_share,
-            status: shareholder.status
+        // Patch secretaries array
+        if (data.secretaries && data.secretaries.length > 0) {
+          this.secretaryFormArray.clear();
+          data.secretaries.forEach((secretary: any) => {
+            const secretaryGroup = this.createSecretaryGroup();
+            secretaryGroup.patchValue({
+              name: secretary.name,
+              position: secretary.position,
+              address: secretary.address,
+              nationality: secretary.nationality,
+              ic_no: secretary.ic_no,
+              status: secretary.status,
+              id: secretary.id,
+            });
+            this.secretaryFormArray.push(secretaryGroup);
           });
-          this.shareholderFormArray.push(shareholderGroup);
-        });
-      }
+        }
 
-      // Patch clients array
-      if (data.clients && data.clients.length > 0) {
-        this.clientBudgetFormArray.clear();
-        data.clients.forEach((client: any) => {
-          const clientGroup = this.createClient();
-          clientGroup.patchValue({
-            name: client.name,
-            annual_budget: client.annual_budget,
-            spent_budget: client.spent_budget,
-            status: client.status
+        // Patch shareholders array
+        if (data.shareholders && data.shareholders.length > 0) {
+          this.shareholderFormArray.clear();
+          data.shareholders.forEach((shareholder: any) => {
+            const shareholderGroup = this.createShareholder();
+            shareholderGroup.patchValue({
+              name: shareholder.name,
+              nationality: shareholder.nationality,
+              total_share: shareholder.total_share,
+              status: shareholder.status,
+              id: shareholder.id,
+            });
+            this.shareholderFormArray.push(shareholderGroup);
           });
-          this.clientBudgetFormArray.push(clientGroup);
-        });
-      }
+        }
 
-      // Patch personnel - transform array to object structure
-      if (data.personnel && data.personnel.length > 0) {
-        const personnelObj: any = {};
-        data.personnel.forEach((p: any) => {
-          personnelObj[p.category] = {
-            citizen: p.citizen,
-            foreigner: p.foreigner,
-            bumiputera: p.bumiputera,
-            nonBumiputera: p.non_bumiputera, // Note: API uses non_bumiputera
-            status: p.status
-          };
-        });
-        this.verificationForm.get('personnel')?.patchValue(personnelObj);
-      }
+        // Patch clients array
+        if (data.clients && data.clients.length > 0) {
+          this.clientBudgetFormArray.clear();
+          data.clients.forEach((client: any) => {
+            const clientGroup = this.createClient();
+            clientGroup.patchValue({
+              name: client.name,
+              annual_budget: client.annual_budget,
+              spent_budget: client.spent_budget,
+              status: client.status,
+              id: client.id,
+            });
+            this.clientBudgetFormArray.push(clientGroup);
+          });
+        }
 
-      // Patch documents - convert URLs to file list format
-      if (data.documents) {
-        const documentControls: any = {};
-        const docMapping = [
-          { key: 'ssm', location: 'ssm_location', name: 'ssm_original_name' },
-          { key: 'registered_account_cert', location: 'registered_account_cert_location', name: 'registered_account_cert_original_name' },
-          { key: 'business_address_info', location: 'business_address_info_location', name: 'business_address_info_original_name' },
-          { key: 'director_info', location: 'director_info_location', name: 'director_info_original_name' },
-          { key: 'shareholder_info', location: 'shareholder_info_location', name: 'shareholder_info_original_name' },
-          { key: 'company_act', location: 'company_act_location', name: 'company_act_original_name' },
-          { key: 'sst_approval_letter', location: 'sst_approval_letter_location', name: 'sst_approval_letter_original_name' },
-          { key: 'appointment_letter', location: 'appointment_letter_location', name: 'appointment_letter_original_name' }
-        ];
-
-        docMapping.forEach(doc => {
-          if (data.documents[doc.location]) {
-            const fileObj: NzUploadFile = {
-              uid: '-1',
-              name: data.documents[doc.name] || 'document.pdf',
-              status: 'done',
-              url: data.documents[doc.location],
-              response: 'Server response'
+        // Patch personnel - transform array to object structure
+        if (data.personnel && data.personnel.length > 0) {
+          const personnelObj: any = {};
+          data.personnel.forEach((p: any) => {
+            personnelObj[p.category] = {
+              citizen: p.citizen,
+              foreigner: p.foreigner,
+              bumiputera: p.bumiputera,
+              nonBumiputera: p.non_bumiputera, // Note: API uses non_bumiputera
+              status: p.status,
             };
-            documentControls[doc.key] = [fileObj];
-          }
-        });
+          });
+          this.verificationForm.get('personnel')?.patchValue(personnelObj);
+        }
 
-        this.verificationForm.get('documents')?.patchValue(documentControls);
-      }
-    });
-}
+        // Patch documents - convert URLs to file list format
+        if (data.documents) {
+          const documentControls: any = {};
+          const docMapping = [
+            { key: 'ssm', location: 'ssm_location', name: 'ssm_original_name' },
+            {
+              key: 'registered_account_cert',
+              location: 'registered_account_cert_location',
+              name: 'registered_account_cert_original_name',
+            },
+            {
+              key: 'business_address_info',
+              location: 'business_address_info_location',
+              name: 'business_address_info_original_name',
+            },
+            {
+              key: 'director_info',
+              location: 'director_info_location',
+              name: 'director_info_original_name',
+            },
+            {
+              key: 'shareholder_info',
+              location: 'shareholder_info_location',
+              name: 'shareholder_info_original_name',
+            },
+            {
+              key: 'company_act',
+              location: 'company_act_location',
+              name: 'company_act_original_name',
+            },
+            {
+              key: 'sst_approval_letter',
+              location: 'sst_approval_letter_location',
+              name: 'sst_approval_letter_original_name',
+            },
+            {
+              key: 'appointment_letter',
+              location: 'appointment_letter_location',
+              name: 'appointment_letter_original_name',
+            },
+          ];
+
+          docMapping.forEach((doc) => {
+            if (data.documents[doc.location]) {
+              const fileObj: NzUploadFile = {
+                uid: '-1',
+                name: data.documents[doc.name] || 'document.pdf',
+                status: 'done',
+                url: data.documents[doc.location],
+                response: 'Server response',
+              };
+              documentControls[doc.key] = [fileObj];
+            }
+          });
+
+          this.verificationForm.get('documents')?.patchValue(documentControls);
+        }
+      });
+  }
 
   fileValidator = (control: AbstractControl): ValidationErrors | null => {
     // The control value is the array of files (NzUploadFile[])
@@ -561,6 +599,7 @@ export class VerificationFormComponent {
       nationality: [null, [Validators.required]],
       ic_no: [null, [Validators.required]],
       status: ['draft'],
+      id:[null]
     });
   }
 
@@ -572,6 +611,7 @@ export class VerificationFormComponent {
       nationality: [null, [Validators.required]],
       ic_no: [null, [Validators.required]],
       status: [null],
+      id:[null]
     });
   }
 
@@ -583,6 +623,7 @@ export class VerificationFormComponent {
       nationality: [null, [Validators.required]],
       ic_no: [null, [Validators.required]],
       status: [null],
+      id:[null]
     });
   }
 
@@ -592,6 +633,7 @@ export class VerificationFormComponent {
       nationality: ['', [Validators.required]],
       total_share: ['', [Validators.required]],
       status: [null],
+      id:[null]
     });
   }
 
@@ -601,6 +643,7 @@ export class VerificationFormComponent {
       annual_budget: ['', [Validators.required]],
       spent_budget: ['', [Validators.required]],
       status: [null],
+      id:[null]
     });
   }
 
@@ -699,32 +742,7 @@ export class VerificationFormComponent {
         control.markAsTouched();
       }
     });
-  }
-
-  // fileValidator(control: any) {
-  // const files = control.value;
-  // if (!files || files.length === 0) {
-  //   return { required: true };
-  // }
-
-  // const file = files[0];
-  // if (file) {
-  //   // Check file type
-  //   const allowedTypes = ['.pdf','.jpg'];
-  //   const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
-
-  //   if (!allowedTypes.includes(fileExtension)) {
-  //     return { fileType: true };
-  //   }
-
-  //   // Check file size (2MB limit)
-  //   if (file.size > 2 * 1024 * 1024) {
-  //     return { fileSize: true };
-  //   }
-  // }
-
-  //   return null;
-  // }
+  }  
   addDirector(): void {
     this.directorFormArray.push(this.createDirectorGroup());
   }
@@ -735,19 +753,7 @@ export class VerificationFormComponent {
 
   get managingDirectorFormArray(): FormArray {
     return this.verificationForm.get('managing_directors') as FormArray;
-  }
-
-  // createManagingDirectorGroup(): FormGroup {
-  //   return this.fb.group({
-  //     name: [null],
-  //     position: [null],
-  //     address: [null],
-  //     nationality: [null],
-  //     ic_no: [null],
-  //     status: [null],
-  //   });
-  // }
-
+  }  
   addManagingDirector(): void {
     this.managingDirectorFormArray.push(this.createManagingDirectorGroup());
   }
@@ -758,19 +764,7 @@ export class VerificationFormComponent {
 
   get secretaryFormArray(): FormArray {
     return this.verificationForm.get('secretaries') as FormArray;
-  }
-
-  // createSecretaryGroup(): FormGroup {
-  //   return this.fb.group({
-  //     name: [null],
-  //     position: [null],
-  //     address: [null],
-  //     nationality: [null],
-  //     ic_no: [null],
-  //     status: [null],
-  //   });
-  // }
-
+  } 
   addSecretary(): void {
     this.secretaryFormArray.push(this.createSecretaryGroup());
   }
@@ -783,15 +777,6 @@ export class VerificationFormComponent {
     return this.verificationForm.get('shareholders') as FormArray;
   }
 
-  // createShareholder(): FormGroup {
-  //   return this.fb.group({
-  //     name: [''],
-  //     nationality: [''],
-  //     total_share: [''],
-  //     status: [null],
-  //   });
-  // }
-
   addShareholder(): void {
     this.shareholderFormArray.push(this.createShareholder());
   }
@@ -802,16 +787,7 @@ export class VerificationFormComponent {
 
   get clientBudgetFormArray(): FormArray {
     return this.verificationForm.get('clients') as FormArray;
-  }
-
-  // createClient(): FormGroup {
-  //   return this.fb.group({
-  //     name: [''],
-  //     annual_budget: [''],
-  //     spent_budget: [''],
-  //     status: [null],
-  //   });
-  // }
+  }  
 
   addClient(): void {
     this.clientBudgetFormArray.push(this.createClient());
@@ -877,9 +853,7 @@ export class VerificationFormComponent {
     if (!this.isCurrentStepValid()) {
       //this.message.error('Sila isi semua maklumat yang diperlukan dengan betul sebelum meneruskan.');
       return;
-    }
-
-    console.log(this.verificationForm.value);
+    }    
     this.step++;
   }
 
@@ -898,12 +872,12 @@ export class VerificationFormComponent {
         nzOkText: 'Ya',
         nzCancelText: 'Tidak',
         nzOnOk: () => {
-          const formData = this.convertToFormData(this.verificationForm.value);          
+          const formData = this.convertToFormData(this.verificationForm.value);
           if (this.applicationId) {
             formData.append('application_id', this.applicationId);
             this.commissioning.updateCommission(formData).subscribe({
               next: (res: any) => {
-               console.log(res);
+                console.log(res);
                 this.message.success('Permohonan berjaya dihantar.');
                 this.router.navigate(['/result/commissioning'], {
                   queryParams: { resultType: '1', commissionId: this.userId },
@@ -963,10 +937,9 @@ export class VerificationFormComponent {
     }
   }
 
- convertToFormData(formGroupValue: any): FormData {
+  convertToFormData(formGroupValue: any): FormData {
     const formData = new FormData();
-    formData.append('company_id', '1');
-    
+
     // Handle information object
     if (formGroupValue.information) {
       const allowedFields = [
@@ -1017,21 +990,23 @@ export class VerificationFormComponent {
     arrayFields.forEach((fieldName) => {
       if (
         formGroupValue[fieldName] &&
-        Array.isArray(formGroupValue[fieldName])
+        Array.isArray(formGroupValue[fieldName]) &&
+        formGroupValue[fieldName].length > 0
       ) {
         formGroupValue[fieldName].forEach((item: any, index: number) => {
           Object.keys(item).forEach((key) => {
             // Skip the status field from the item
             if (key === 'status') return;
-            
+
             const value = item[key];
             if (value !== null && value !== undefined) {
-              formData.append(`data[${fieldName}][${key}]`, value);
+              // FIX: Added index to create proper array structure
+              formData.append(`data[${fieldName}][${index}][${key}]`, value);
             }
           });
+          // FIX: Add status for each item in the array
+          formData.append(`data[${fieldName}][${index}][status]`, 'save');
         });
-        // Add status once after all items for this field
-        formData.append(`data[${fieldName}][status]`, 'save');       
       }
     });
 
@@ -1043,7 +1018,7 @@ export class VerificationFormComponent {
           Object.keys(categoryData).forEach((key) => {
             // Skip the status field from the category data
             if (key === 'status') return;
-            
+
             const value = categoryData[key];
             if (value !== null && value !== undefined) {
               // Map the key names to match your curl example
@@ -1055,10 +1030,10 @@ export class VerificationFormComponent {
               );
             }
           });
+          // FIX: Add status for each category instead of once for all personnel
+          formData.append(`data[personnel][${category}][status]`, 'save');
         }
       });
-      // Add status once after all personnel categories
-      formData.append(`data[personnel][status]`, 'save');
     }
 
     // Handle documents (file uploads)
@@ -1124,12 +1099,18 @@ export class VerificationFormComponent {
     // Handle confirmation object
     if (formGroupValue.confirmation) {
       Object.keys(formGroupValue.confirmation).forEach((key) => {
+        // Skip the status field from confirmation
+        if (key === 'status') return;
+
         const value = formGroupValue.confirmation[key];
         if (value !== null && value !== undefined) {
           if (Array.isArray(value)) {
             value.forEach((item: any, index: number) => {
               if (typeof item === 'object') {
                 Object.keys(item).forEach((subKey) => {
+                  // Skip nested status fields
+                  if (subKey === 'status') return;
+
                   const subValue = item[subKey];
                   if (subValue !== null && subValue !== undefined) {
                     formData.append(
@@ -1163,208 +1144,211 @@ export class VerificationFormComponent {
       this.proceedWithSaveDraft();
     }
   }
- private proceedWithSaveDraft() {
-  let formGroupValue = this.verificationForm.value;
-  const formData = new FormData();
-  
-  if (this.step == 1) {
-    if (formGroupValue.information) {
-      const allowedFields = [
-        'registration_no',
-        'mof_start_date',
-        'mof_end_date',
-        'cp_registration_no',
-        'company_established_date',
-        'authorized_capital',
-        'issued_capital',
-        'office_address',
+  private proceedWithSaveDraft() {
+    let formGroupValue = this.verificationForm.value;
+    const formData = new FormData();
+
+    if (this.step == 1) {
+      if (formGroupValue.information) {
+        const allowedFields = [
+          'registration_no',
+          'mof_start_date',
+          'mof_end_date',
+          'cp_registration_no',
+          'company_established_date',
+          'authorized_capital',
+          'issued_capital',
+          'office_address',
+        ];
+
+        allowedFields.forEach((key) => {
+          let value = formGroupValue.information[key];
+
+          if (value !== null && value !== undefined) {
+            // Convert Date object or date string to yyyy-mm-dd
+            if (
+              key === 'mof_start_date' ||
+              key === 'mof_end_date' ||
+              key === 'company_established_date'
+            ) {
+              const date = new Date(value);
+              if (!isNaN(date.getTime())) {
+                // format: yyyy-mm-dd
+                const formatted = date.toISOString().split('T')[0];
+                value = formatted;
+              }
+            }
+
+            formData.append(`data[information][${key}]`, value);
+          }
+        });
+        formData.append(`data[information][status]`, 'draft');
+      }
+    } else if (this.step == 2) {
+      const arrayFields = [
+        'directors',
+        'managing_directors',
+        'secretaries',
+        'shareholders',
       ];
 
-      allowedFields.forEach((key) => {
-        let value = formGroupValue.information[key];
+      arrayFields.forEach((fieldName) => {
+        if (
+          formGroupValue[fieldName] &&
+          Array.isArray(formGroupValue[fieldName]) &&
+          formGroupValue[fieldName].length > 0
+        ) {
+          formGroupValue[fieldName].forEach((item: any, index: number) => {
+            Object.keys(item).forEach((key) => {
+              // Skip 'status' key as we'll add it separately
+              if (key === 'status') return;
 
-        if (value !== null && value !== undefined) {
-          // Convert Date object or date string to yyyy-mm-dd
-          if (
-            key === 'mof_start_date' ||
-            key === 'mof_end_date' ||
-            key === 'company_established_date'
-          ) {
-            const date = new Date(value);
-            if (!isNaN(date.getTime())) {
-              // format: yyyy-mm-dd
-              const formatted = date.toISOString().split('T')[0];
-              value = formatted;
-            }
+              const value = item[key];
+              if (value !== null && value !== undefined) {
+                formData.append(`data[${fieldName}][${index}][${key}]`, value);
+              }
+            });
+            // Add status for each item in the array
+            formData.append(`data[${fieldName}][${index}][status]`, 'draft');
+          });
+        }
+      });
+    } else if (this.step == 3) {
+      const arrayFields = ['clients'];
+
+      arrayFields.forEach((fieldName) => {
+        if (
+          formGroupValue[fieldName] &&
+          Array.isArray(formGroupValue[fieldName]) &&
+          formGroupValue[fieldName].length > 0
+        ) {
+          formGroupValue[fieldName].forEach((item: any, index: number) => {
+            Object.keys(item).forEach((key) => {
+              // Skip 'status' key as we'll add it separately
+              if (key === 'status') return;
+
+              const value = item[key];
+              if (value !== null && value !== undefined) {
+                formData.append(`data[${fieldName}][${index}][${key}]`, value);
+              }
+            });
+            // Add status for each item in the array
+            formData.append(`data[${fieldName}][${index}][status]`, 'draft');
+          });
+        }
+      });
+    } else if (this.step == 4) {
+      if (formGroupValue.personnel) {
+        Object.keys(formGroupValue.personnel).forEach((category) => {
+          const categoryData = formGroupValue.personnel[category];
+          if (categoryData && typeof categoryData === 'object') {
+            Object.keys(categoryData).forEach((key) => {
+              const value = categoryData[key];
+              if (value !== null && value !== undefined) {
+                // Map the key names to match your curl example
+                const mappedKey =
+                  key === 'nonBumiputera' ? 'non_bumiputera' : key;
+                formData.append(
+                  `data[personnel][${category}][${mappedKey}]`,
+                  value.toString()
+                );
+              }
+            });
+            // Add status for each category
+            formData.append(`data[personnel][${category}][status]`, 'draft');
           }
-
-          formData.append(`data[information][${key}]`, value);
-        }
-      });
-      formData.append(`data[information][status]`, 'draft');
-    }
-  } else if (this.step == 2) {
-    const arrayFields = [
-      'directors',
-      'managing_directors',
-      'secretaries',
-      'shareholders',
-    ];
-
-    arrayFields.forEach((fieldName) => {
-      if (
-        formGroupValue[fieldName] &&
-        Array.isArray(formGroupValue[fieldName])
-      ) {
-        formGroupValue[fieldName].forEach((item: any, index: number) => {
-          Object.keys(item).forEach((key) => {
-            const value = item[key];
-            if (value !== null && value !== undefined) {
-              formData.append(`data[${fieldName}][${index}][${key}]`, value);
-            }
-          });
         });
       }
-    });
-    // FIX: Move status outside the loop - it should be set once per field, not per item
-    formData.append(`data[status]`, 'draft');
-    
-  } else if (this.step == 3) {
-    const arrayFields = ['clients'];
+    } else if (this.step == 5) {
+      if (formGroupValue.documents) {
+        Object.keys(formGroupValue.documents).forEach((key) => {
+          const value = formGroupValue.documents[key];
 
-    arrayFields.forEach((fieldName) => {
-      if (
-        formGroupValue[fieldName] &&
-        Array.isArray(formGroupValue[fieldName])
-      ) {
-        formGroupValue[fieldName].forEach((item: any, index: number) => {
-          Object.keys(item).forEach((key) => {
-            const value = item[key];
-            if (value !== null && value !== undefined) {
-              // FIX: Added index to match step 2 structure
-              formData.append(`data[${fieldName}][${index}][${key}]`, value);
-            }
-          });
-        });
-      }
-    });
-    // FIX: Move status outside the loop
-    formData.append(`data[status]`, 'draft');
-    
-  } else if (this.step == 4) {
-    if (formGroupValue.personnel) {
-      Object.keys(formGroupValue.personnel).forEach((category) => {
-        const categoryData = formGroupValue.personnel[category];
-        if (categoryData && typeof categoryData === 'object') {
-          Object.keys(categoryData).forEach((key) => {
-            const value = categoryData[key];
-            if (value !== null && value !== undefined) {
-              // Map the key names to match your curl example
-              const mappedKey =
-                key === 'nonBumiputera' ? 'non_bumiputera' : key;
-              formData.append(
-                `data[personnel][${category}][${mappedKey}]`,
-                value.toString()
-              );
-            }
-          });
-        }
-      });
-    }
-    // FIX: Move status outside the loop and remove unused personnelIndex
-    formData.append(`data[status]`, 'draft');
-    
-  } else if (this.step == 5) {
-    if (formGroupValue.documents) {
-      Object.keys(formGroupValue.documents).forEach((key) => {
-        const value = formGroupValue.documents[key];
+          if (value !== null && value !== undefined) {
+            if (Array.isArray(value)) {
+              // Handle file arrays
+              value.forEach((fileItem, i) => {
+                // Try to extract the actual file from different possible structures
+                let file = null;
 
-        if (value !== null && value !== undefined) {
-          if (Array.isArray(value)) {
-            // Handle file arrays
-            value.forEach((fileItem, i) => {
-              // Try to extract the actual file from different possible structures
+                if (fileItem instanceof File) {
+                  file = fileItem;
+                } else if (fileItem && fileItem.originFileObj) {
+                  file = fileItem.originFileObj;
+                } else if (fileItem && fileItem.file) {
+                  file = fileItem.file;
+                } else if (
+                  fileItem &&
+                  typeof fileItem === 'object' &&
+                  fileItem.constructor === File
+                ) {
+                  file = fileItem;
+                }
+
+                if (file instanceof File) {
+                  formData.append(`data[documents][${key}]`, file, file.name);
+                } else {
+                  console.warn(
+                    `Invalid file object for ${key}[${i}]:`,
+                    fileItem
+                  );
+                }
+              });
+            } else if (value instanceof File) {
+              // Handle single file
+              formData.append(`data[documents][${key}]`, value, value.name);
+            } else if (value && typeof value === 'object') {
+              // Handle object that might contain a file
               let file = null;
 
-              if (fileItem instanceof File) {
-                file = fileItem;
-              } else if (fileItem && fileItem.originFileObj) {
-                file = fileItem.originFileObj;
-              } else if (fileItem && fileItem.file) {
-                file = fileItem.file;
-              } else if (
-                fileItem &&
-                typeof fileItem === 'object' &&
-                fileItem.constructor === File
-              ) {
-                file = fileItem;
+              if (value.originFileObj) {
+                file = value.originFileObj;
+              } else if (value.file) {
+                file = value.file;
               }
 
               if (file instanceof File) {
                 formData.append(`data[documents][${key}]`, file, file.name);
               } else {
-                console.warn(
-                  `Invalid file object for ${key}[${i}]:`,
-                  fileItem
-                );
+                console.warn(`Invalid file object for ${key}:`, value);
               }
-            });
-          } else if (value instanceof File) {
-            // Handle single file
-            formData.append(`data[documents][${key}]`, value, value.name);
-          } else if (value && typeof value === 'object') {
-            // Handle object that might contain a file
-            let file = null;
-
-            if (value.originFileObj) {
-              file = value.originFileObj;
-            } else if (value.file) {
-              file = value.file;
-            }
-
-            if (file instanceof File) {
-              formData.append(`data[documents][${key}]`, file, file.name);
             } else {
-              console.warn(`Invalid file object for ${key}:`, value);
+              console.warn(`Unsupported document type for ${key}:`, value);
             }
-          } else {
-            console.warn(`Unsupported document type for ${key}:`, value);
           }
-        }
+        });
+      }
+      // FIX: Add status for documents step
+      formData.append(`data[status]`, 'draft');
+    }
+
+    // Submit the form
+    if (this.applicationId) {
+      formData.append('application_id', this.applicationId);
+      this.commissioning.updateCommission(formData).subscribe({
+        next: (res: any) => {
+          this.message.success('Permohonan disimpan sebagai draf.');
+          this.step = this.step + 1;
+        },
+        error: (err: any) => {
+          this.message.error('Permohonan gagal disimpan. Sila cuba lagi.');
+          console.error('Update error:', err);
+        },
+      });
+    } else {
+      this.commissioning.storeCommission(formData).subscribe({
+        next: (res: any) => {
+          this.applicationId = res.data?.application_id;          
+          this.message.success('Permohonan disimpan sebagai draf.');
+          this.step = this.step + 1;
+        },
+        error: (err) => {
+          this.message.error('Permohonan gagal disimpan. Sila cuba lagi.');
+          console.error('Store error:', err);
+        },
       });
     }
-    // FIX: Add status for documents step
-    formData.append(`data[status]`, 'draft');
   }
-  
-  // Submit the form
-  if (this.applicationId) {
-    formData.append('application_id', this.applicationId);
-    this.commissioning.updateCommission(formData).subscribe({
-      next: (res: any) => {
-        this.message.success('Permohonan disimpan sebagai draf.');
-        this.step = this.step + 1;
-      },
-      error: (err: any) => {
-        this.message.error('Permohonan gagal disimpan. Sila cuba lagi.');
-        console.error('Update error:', err);
-      },
-    });
-  } else {
-    this.commissioning.storeCommission(formData).subscribe({
-      next: (res: any) => {
-        this.applicationId = res.data?.application_id;
-        console.log(res);
-        this.message.success('Permohonan disimpan sebagai draf.');
-        this.step = this.step + 1;
-      },
-      error: (err) => {
-        this.message.error('Permohonan gagal disimpan. Sila cuba lagi.');
-        console.error('Store error:', err);
-      },
-    });
-  }
-}
   getValidationError(controlPath: string[]): string {
     const control = this.verificationForm.get(controlPath);
     if (control && control.errors && control.touched) {

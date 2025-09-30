@@ -198,7 +198,7 @@ export class NavService {
   const user_type =localStorage.getItem("user_type");
   let role = 3;
 
-  if(user_type =='admin'){
+  if(user_type =='admin' || user_type =='provider'){
     role = 1
   }else if(user_type == 'rtm'){
     role = 4

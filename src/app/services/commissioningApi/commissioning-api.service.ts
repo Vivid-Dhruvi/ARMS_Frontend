@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 interface filterData {
-  keywords: string;
-  sortBy: string;
+  search: string;
+  status: string;
   sortDir: string;
-  pageSize: number;
-  pageNumber: number;
+  limit: number;
+  offset: number;
   filters: { [key: string]: any };
 }
 
@@ -20,13 +20,23 @@ export class CommissioningApiService {
   private authToken = localStorage.getItem('authToken') || '';
   constructor(private http: HttpClient) {}
 
-  getCommissionings(params?: filterData): Observable<any> {
-    return this.http.get<any>(this.apiUrl,{
-      headers:{
-        Authorization: `Bearer ${this.authToken}`
-      }
-    });
+ getCommissionings(params?: filterData): Observable<any> {
+  let httpParams = new HttpParams()    
+    .set('limit', params?.limit?.toString() || '10')
+    .set('offset', params?.offset?.toString() || '1');
+  if (params?.search) {
+    httpParams = httpParams.set('search', params.search);
   }
+  if (params?.status) {
+    httpParams = httpParams.set('status', params.status);
+  }
+  return this.http.get<any>(`${this.apiUrl}`, {
+    headers: {
+      Authorization: `Bearer ${this.authToken}`
+    },
+    params: httpParams
+  });
+}
 
   getCommissioningDummy() {
     return {
