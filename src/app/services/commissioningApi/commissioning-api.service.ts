@@ -20,21 +20,12 @@ export class CommissioningApiService {
   private authToken = localStorage.getItem('authToken') || '';
   constructor(private http: HttpClient) {}
 
- getCommissionings(params?: filterData): Observable<any> {
-  let httpParams = new HttpParams()    
-    .set('limit', params?.limit?.toString() || '10')
-    .set('offset', params?.offset?.toString() || '1');
-  if (params?.search) {
-    httpParams = httpParams.set('search', params.search);
-  }
-  if (params?.status) {
-    httpParams = httpParams.set('status', params.status);
-  }
+ getCommissionings(params?: any): Observable<any> {
   return this.http.get<any>(`${this.apiUrl}`, {
     headers: {
       Authorization: `Bearer ${this.authToken}`
     },
-    params: httpParams
+    params: params
   });
 }
 

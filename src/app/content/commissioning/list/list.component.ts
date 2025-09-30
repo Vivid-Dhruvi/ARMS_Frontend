@@ -285,7 +285,7 @@ export class ListComponent {
         'Draf' : '#d76363'
       },
     },
-    total: 6,
+    total: 0,
   };
 
   documentTableProperties: TableProperties = {
@@ -370,8 +370,8 @@ export class ListComponent {
         this.resetUserId(false);
       }
     });
-
-    this.getStatusList();
+    const params = this.buildApiParams();
+    this.getStatusList(params);
     this.getDocumentList();
   }
 
@@ -389,7 +389,7 @@ export class ListComponent {
     }
   }
 
-  async getStatusList() {
+  async getStatusList(params: any) {
     this.loadingState = true;
 
     this.rowActions = [
@@ -400,11 +400,12 @@ export class ListComponent {
       }
     ]  
 
-    await this.commissioning.getCommissionings(this.filterData).subscribe({
+    await this.commissioning.getCommissionings(params).subscribe({
       next:(res)=>{
         console.log(res.data);
         this.statusList =this.mapdateValue(res.data) 
         
+        this.statusTableProperties.total = res?.total;
       }, error: (err) => {
         this.message.error('Permohonan gagal dihantar. Sila cuba lagi.');
       },
@@ -524,7 +525,8 @@ export class ListComponent {
     this.filterData.filters = filters;
     console.log('onStatusQueryParamsChange', this.filterData)
 
-    this.getStatusList(); // Call your API with the updated filterData
+    const params1 = this.buildApiParams();
+    this.getStatusList(params1); // Call your API with the updated filterData
   }
 
   onStatusSearchChange(keyword: string) {
@@ -533,15 +535,30 @@ export class ListComponent {
     clearTimeout(this.searchTimeout);
   }
 
+  
   // Set new timeout
   this.searchTimeout = setTimeout(() => {
     this.filterData.search = keyword;
     this.filterData.offset = 1;
     console.log('onStatusSearchChange', this.filterData);
-    this.getStatusList(); // Make sure this triggers the API call
+    const params = this.buildApiParams();
+    this.getStatusList(params); // Make sure this triggers the API call
   }, 300); // 300ms delay
 }
+  buildApiParams(): any {
+    const params: any = {
+      limit: this.filterData.limit,
+      offset: this.filterData.offset,
+    };
 
+    // Always include search keyword if it exists
+    if (this.filterData.search && this.filterData.search.trim() !== '') {
+      params.search = this.filterData.search.trim();
+    }
+
+    console.log('Built API Params:', params);
+    return params;
+  }
   onDocumentQueryParamsChange(params: NzTableQueryParams) {
     // Handle pagination
     this.filterData.offset = params.pageIndex;
