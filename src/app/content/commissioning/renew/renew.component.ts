@@ -21,23 +21,26 @@ import { UsersApiService } from '../../../services/usersApi/users-api.service';
 import { VerificationFormComponent } from '../verification-form/verification-form.component';
 import { TermsAndConditionsComponent } from '../terms-and-conditions/terms-and-conditions.component';
 import { RenewTermsComponent } from '../renew-terms/renew-terms.component';
+import { CommissioningApiService } from '../../../services/commissioningApi/commissioning-api.service';
+import { BankGuaranteeComponent } from "../bank-guarantee/bank-guarantee.component";
 
 @Component({
   selector: 'app-renew',
   standalone: true,
   imports: [
-      CommonModule,
-      NzFormModule,
-      NzCheckboxModule,
-      ReactiveFormsModule,
-      NzButtonModule,
-      NzModalModule,
-      NzIconModule,
-      NzDividerModule,
-      NzGridModule,
-      NzImageModule,
-      VerificationFormComponent
-    ],
+    CommonModule,
+    NzFormModule,
+    NzCheckboxModule,
+    ReactiveFormsModule,
+    NzButtonModule,
+    NzModalModule,
+    NzIconModule,
+    NzDividerModule,
+    NzGridModule,
+    NzImageModule,
+    VerificationFormComponent,
+    BankGuaranteeComponent
+],
   templateUrl: './renew.component.html',
   styleUrl: './renew.component.scss'
 })
@@ -49,20 +52,21 @@ export class RenewComponent {
     private users: UsersApiService,
     private modal: NzModalService,
     private image: NzImageService,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private commissioning: CommissioningApiService,
   ) {
   }
 
 
-  roleId = localStorage.getItem('user_role') // 1: Admin, 2: Client, 3: Staff
+  roleId = localStorage.getItem('user_type') // 1: Admin, 2: Client, 3: Staff
   formData: any = {};
   verificationForm!: FormGroup;
   showSebabModal: boolean = false;
   termsOpen: boolean = true;
+  commissioningData :any;
+  applicationId: any; 
 
   userId: any = localStorage.getItem('userId') ?? '';
-
-
   filterData = {
     keywords: '',
     sortBy: 'status',
@@ -77,17 +81,20 @@ export class RenewComponent {
   defaultSort = undefined;
   service = undefined;
 
-  async ngOnInit() {
-    console.log('ngOnInit NewComponent', this.roleId, this.userId);
-    await this.getUsersList();
-
+  async ngOnInit() { 
+    this.applicationId = this.route.snapshot.paramMap.get('userId');    
+    if(this.applicationId){
+      this.getCommissioningData();
+    } else {
+      this.commissioningData = null;
+      this.loadingState = false;
+    }
     // if(this.userId){
     //     this.setUserId(this.userId, true); // don't navigate again if already on this route
     // }
 
-    if (this.roleId == '2') {
-      if (this.termsOpen) {
-        console.log('Open Terms and Conditions Modal');
+    if (this.roleId == 'agency') {
+      if (this.termsOpen) {        
         this.modal.create({
           nzContent: RenewTermsComponent,
           // nzFooter: null,
@@ -120,13 +127,7 @@ export class RenewComponent {
     }
 
 
-    // Subscribe to paramMap to detect changes in userId
-    // this.route.paramMap.subscribe((params) => {
-    //   const userId = params.get('userId');
-    //   if (userId) {
-    //     this.setUserId(userId, false); // don't navigate again if already on this route
-    //   }
-    // });
+    
   }
 
   // setUserId(id: any, navigate: boolean = true) {
@@ -149,6 +150,23 @@ export class RenewComponent {
       },
     });
   }
+
+    getCommissioningData() {
+  this.loadingState = true;
+   // or however you get it
+
+  this.commissioning.getCommissioningById(this.applicationId).subscribe({
+    next: (res) => {      
+      this.commissioningData = res.data; // store whole API data
+      this.loadingState = false;
+    },
+    error: (err) => {
+      console.error('Error:', err);
+      this.loadingState = false;
+    },
+  });
+}
+  
 
   closeTerms() {
     this.termsOpen = false;

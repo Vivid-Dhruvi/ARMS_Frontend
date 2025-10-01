@@ -13,5 +13,6 @@
     </button>
   </div>
   <commissioning-verification-form></commissioning-verification-form>
-</ng-container> -->
-  <commissioning-verification-form></commissioning-verification-form>
+</ng-container> -->  
+<commissioning-verification-form *ngIf="userId && !termsOpen && (!commissioningData || commissioningData?.process === 'commissioning_form')"></commissioning-verification-form>
+<commissioning-bank-guarantee *ngIf="userId && !termsOpen && commissioningData?.process === 'bank_guarantee'"></commissioning-bank-guarantee>
