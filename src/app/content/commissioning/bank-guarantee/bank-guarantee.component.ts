@@ -430,7 +430,6 @@ export class BankGuaranteeComponent {
   //    console.log('Confirmation Data:', this.verificationForm.get('confirmation')?.value);
   // }
 onQuerySubmit() {
-  debugger
   let resultType = '33'; // same for new and renew
   if(this.roleId == 'approver')
   {
@@ -443,7 +442,7 @@ if (this.verificationForm.get('confirmation')?.invalid) {
     const formValue = this.verificationForm.value;
     const confirmation = formValue.confirmation;
 
-    debugger;
+    
     const formData = new FormData();
     formData.append('application_id', this.applicationId);
     formData.append('status', 'query');
@@ -568,7 +567,7 @@ if (this.verificationForm.get('confirmation')?.invalid) {
     // --- Other Required Fields ---
     formData.append('status', 'send');
     formData.append('application_id', this.applicationId); // or use advertisingId if that's the intended mapping
-
+    
     // --- API Call ---
     if(!this.bankGuaranteeId){
       let resultType = '5';

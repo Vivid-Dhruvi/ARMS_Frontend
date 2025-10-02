@@ -402,7 +402,7 @@ export class ListComponent {
       {
         label: 'Lihat',
         icon: 'eye',
-        callback: (row: any) => {debugger; this.setUserId(row.id, true, row.application_type, row.status)},
+        callback: (row: any) => { this.setUserId(row.id, true, row.application_type, row.status)},
       },
     ]  
 

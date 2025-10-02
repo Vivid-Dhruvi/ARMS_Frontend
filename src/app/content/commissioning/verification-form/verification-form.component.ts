@@ -366,7 +366,7 @@ export class VerificationFormComponent {
 
   ngOnInit(): void {
         const url = this.router.url;
-    debugger;
+    
     if (url.includes('/renew/')) {
       this.isRenew = true;
     } else if (url.includes('/new/')) {
@@ -1446,10 +1446,10 @@ export class VerificationFormComponent {
       formData.append(`data[status]`, 'save');
     }
 
-          debugger;
+          
     // Submit the form
     if(this.isRenew && this.responseData?.application_type == 'new' && this.responseData?.process == 'bank_guarantee'){
-      debugger;
+      
               formData.append('application_type', 'renew');
               //formData.append('process', 'commissioning_form');
             }
@@ -1907,7 +1907,7 @@ export class VerificationFormComponent {
     const formValue = this.verificationForm.value;
     const confirmation = formValue.confirmation;
 
-    debugger;
+    
     const formData = new FormData();
     formData.append('application_id', this.applicationId);
     formData.append('status', 'query');
