@@ -86,6 +86,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
   styleUrl: './verification-form.component.scss',
 })
 export class VerificationFormComponent {
+   isRenew = false;
   previewVisible = false;
   previewUrl: string | null = null;
   sanitizedPreviewUrl: SafeResourceUrl | null = null;
@@ -225,8 +226,8 @@ export class VerificationFormComponent {
     this.verificationForm = this.fb.group({
       information: this.fb.group({
         user_type_id: [{ value: userData?.type || null, disabled: true }],
-        companyName: [{ value: null, disabled: true }],
-        ssmNo: [{ value: null, disabled: true }],
+        companyName: [{ value: userData?.company_name, disabled: true }],
+        ssmNo: [{ value: userData?.ssm_no, disabled: true }],
         picName: [{ value: userData?.pic_name || null, disabled: true }],
         email: [{ value: userData?.email || null, disabled: true }],
         phoneNumber: [{ value: userData?.phone_no || null, disabled: true }],
@@ -304,10 +305,10 @@ export class VerificationFormComponent {
       }),
       acknowledgement: [null],
       confirmation: this.fb.group({
-        type: [null],
+        type: [null, Validators.required],
         dataInfo: this.fb.array([this.createConfirmationData()]),
         documentInfo: this.fb.array([this.createConfirmationDocument()]),
-        reviews: [null],
+        reviews: [null, Validators.required],
       }),
     });
   }
@@ -364,9 +365,41 @@ export class VerificationFormComponent {
   }
 
   ngOnInit(): void {
+        const url = this.router.url;
+    debugger;
+    if (url.includes('/renew/')) {
+      this.isRenew = true;
+    } else if (url.includes('/new/')) {
+      this.isRenew = false;
+    }
     this.getUserVerificationData();
     if (this.applicationId) {
       this.setFromDataValue();
+    }
+    if(this.roleId !== 'agency'){
+      this.verificationForm.get('confirmation.type')?.valueChanges.subscribe(type => {
+        const dataInfoArray = this.verificationForm.get('confirmation.dataInfo') as FormArray;
+        const documentInfoArray = this.verificationForm.get('confirmation.documentInfo') as FormArray;
+
+        if (type === '3') {
+          dataInfoArray.controls.forEach(ctrl => ctrl.get('field')?.setValidators([Validators.required]));
+          documentInfoArray.controls.forEach(ctrl => ctrl.get('field')?.setValidators([Validators.required]));
+        } else {
+          dataInfoArray.controls.forEach(ctrl => {
+            ctrl.get('field')?.clearValidators();
+            ctrl.get('field')?.setValue(null);
+            ctrl.get('field')?.updateValueAndValidity();
+          });
+          documentInfoArray.controls.forEach(ctrl => {
+            ctrl.get('field')?.clearValidators();
+            ctrl.get('field')?.setValue(null);
+            ctrl.get('field')?.updateValueAndValidity();
+          });
+        }
+
+        dataInfoArray.updateValueAndValidity();
+        documentInfoArray.updateValueAndValidity();
+      });
     }
   }
   // setvalue
@@ -580,7 +613,7 @@ export class VerificationFormComponent {
     }
 
     // 2. File Size Check (Example: Max 5MB)
-    const MAX_FILE_SIZE_MB = 5;
+    const MAX_FILE_SIZE_MB = 2;
     const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
     for (const file of fileList) {
@@ -822,7 +855,7 @@ export class VerificationFormComponent {
 
   createConfirmationData(): FormGroup {
     return this.fb.group({
-      field: [null],
+      field: [null,  Validators.required],
     });
   }
 
@@ -840,7 +873,7 @@ export class VerificationFormComponent {
 
   createConfirmationDocument(): FormGroup {
     return this.fb.group({
-      field: [null],
+      field: [null,  Validators.required],
     });
   }
 
@@ -885,14 +918,20 @@ export class VerificationFormComponent {
         nzCancelText: 'Tidak',
         nzOnOk: () => {
           const formData = this.convertToFormData(this.verificationForm.value);
+          let resultType = '1';
+          if(this.isRenew)
+            resultType = '21';
           if (this.applicationId) {
             formData.append('application_id', this.applicationId);
-            formData.append('status', 'save');
+            formData.append('status', 'send');
+            if(this.isRenew && this.responseData?.application_type == 'new' && this.responseData?.process == 'bank_guarantee'){
+              formData.append('application_type', 'renew');
+            }
             this.commissioning.updateCommission(formData).subscribe({
               next: (res: any) => {                
                 this.message.success('Permohonan berjaya dihantar.');
                 this.router.navigate(['/result/commissioning'], {
-                  queryParams: { resultType: '1', commissionId: this.userId },
+                  queryParams: { resultType: resultType, commissionId: this.userId },
                 });
               },
               error: (err: any) => {
@@ -902,13 +941,13 @@ export class VerificationFormComponent {
               },
             });
           } else {
-            formData.append('status', 'save');
+            formData.append('status', 'send');
             this.commissioning.storeCommission(formData).subscribe({
               next: (res) => {
                 console.log(res);
                 this.message.success('Permohonan berjaya dihantar.');
                 this.router.navigate(['/result/commissioning'], {
-                  queryParams: { resultType: '1', commissionId: this.userId },
+                  queryParams: { resultType: resultType, commissionId: this.userId },
                 });
               },
               error: (err) => {
@@ -1407,7 +1446,13 @@ export class VerificationFormComponent {
       formData.append(`data[status]`, 'save');
     }
 
+          debugger;
     // Submit the form
+    if(this.isRenew && this.responseData?.application_type == 'new' && this.responseData?.process == 'bank_guarantee'){
+      debugger;
+              formData.append('application_type', 'renew');
+              //formData.append('process', 'commissioning_form');
+            }
     if (this.applicationId) {
       
       formData.append('application_id', this.applicationId);
@@ -1499,9 +1544,16 @@ export class VerificationFormComponent {
   }
 
   confirmApproval(){
-    let status = 'under-review';
-    if(this.roleId == 'approver')
-      status = 'approved'
+    let status = 'send';
+    let resultType = '10';
+    if(!this.isRenew){
+      if(this.roleId == 'approver')
+        resultType = '14'
+    }else{
+      resultType = '30';
+      if(this.roleId == 'approver')
+        resultType = '34'
+    }
     const formData = new FormData();
     formData.append('application_id', this.applicationId);
     formData.append('status', status);
@@ -1510,7 +1562,7 @@ export class VerificationFormComponent {
         console.log(res);
         this.message.success('Permohonan berjaya dihantar.');
         this.router.navigate(['/result/commissioning'], {
-          queryParams: { resultType: '10', commissionId: this.userId },
+          queryParams: { resultType: resultType, commissionId: this.userId },
         });
       },
       error: (err: any) => {
@@ -1848,72 +1900,70 @@ export class VerificationFormComponent {
     // this.message.success(message);
   }
   onQuerySubmit() {
-  const formValue = this.verificationForm.value;
-  const confirmation = formValue.confirmation;
+    if (this.verificationForm.get('confirmation')?.invalid) {
+      this.verificationForm.get('confirmation')?.markAllAsTouched();
+      return;
+    }
+    const formValue = this.verificationForm.value;
+    const confirmation = formValue.confirmation;
 
-  const formData = new FormData();
-  formData.append('application_id', this.applicationId);
-  formData.append('status', 'query');
+    debugger;
+    const formData = new FormData();
+    formData.append('application_id', this.applicationId);
+    formData.append('status', 'query');
 
-  let queryIndex = 0; 
-  
-  if (confirmation.type === 'data-information') {
+    let queryIndex = 0; 
     
+    if (confirmation.type === '1') {
+      // Just reason + review
       formData.append(`query_reason[${queryIndex}][reason]`, 'data-information');
-      
-      confirmation.dataInfo.forEach((data: any, dataIdx: number) => {
-          
-          formData.append(`query_reason[${queryIndex}][reason]`, 'data-information');
-          formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reason || ''); 
-          queryIndex++;
-      });
-  }
-
-  // --- 2. Handle 'supporting-documents' selections ---
-  if (confirmation.type === 'supporting-documents') {
-      // Similar to data-information, treat this as one or more array elements.
-      formData.append(`query_reason[${queryIndex}][reason]`, 'supporting-documents');
-      formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reason || '');
+      formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reviews || '');
       queryIndex++;
-  }
+    }
 
-  // --- 3. Handle 'data-information-and-supporting-documents' (Combined) ---
-  if (confirmation.type === 'data-information-and-supporting-documents' || 
-      (confirmation.dataInfo.length > 0 && confirmation.documentInfo.length > 0) // Example of a trigger
-  ) {
-      // Create one array element for the combined reason
+    if (confirmation.type === '2') {
+      // Just reason + review
+      formData.append(`query_reason[${queryIndex}][reason]`, 'supporting-documents');
+      formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reviews || '');
+      queryIndex++;
+    }
+
+    if (confirmation.type === '3') {
+      // Combined reason + review + sub-arrays
       formData.append(`query_reason[${queryIndex}][reason]`, 'data-information-and-supporting-documents');
-
-      // Append all selected information fields to the 'information' sub-array
-      confirmation.dataInfo.forEach((info: any, infoIdx: number) => {
-          formData.append(`query_reason[${queryIndex}][information][${infoIdx}]`, info.field || '');
-      });
-
-      // Append all selected document fields to the 'document' sub-array
-      confirmation.documentInfo.forEach((doc: any, docIdx: number) => {
-          formData.append(`query_reason[${queryIndex}][document][${docIdx}]`, doc.field || '');
-      });
-
-      // Append the review for the combined reason
       formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reviews || '');
 
-      queryIndex++;
-  }
-  
-  
-   console.log('Final queryIndex:', queryIndex);
-   this.commissioning.updateCommissionStatus(formData).subscribe({
-        next: (res) => {
-          
-        },
-        error: (err) => {
-          this.message.error(
-            err?.error?.message ||
-              'Gagal menghantar Jaminan Bank. Sila cuba lagi.'
-          );
-          console.error(err);
-        },
+      confirmation.dataInfo.forEach((info: any, infoIdx: number) => {
+        formData.append(`query_reason[${queryIndex}][information][${infoIdx}]`, info.field || '');
       });
-  // ... API call logic ...
-}
+
+      confirmation.documentInfo.forEach((doc: any, docIdx: number) => {
+        formData.append(`query_reason[${queryIndex}][document][${docIdx}]`, doc.field || '');
+      });
+
+      queryIndex++;
+    }  
+    console.log('Final queryIndex:', queryIndex);
+    let resultType = '11'; // for provider and approver there is same type for query 
+    if(this.isRenew)
+      resultType = '36' // query
+    this.commissioning.updateCommissionStatus(formData).subscribe({
+      next: (res) => {
+        if(res?.success){
+          this.message.success(res?.message || 'Permohonan telah dihantar');
+          // this.router.navigate(['/dashboard/commissioning/list'])
+          this.router.navigate(['/result/commissioning'], {
+            queryParams: { resultType: resultType, commissionId: this.userId },
+          });
+        }
+      },
+      error: (err) => {
+        this.message.error(
+          err?.error?.message ||
+            'Gagal menghantar Jaminan Bank. Sila cuba lagi.'
+        );
+        console.error(err);
+      },
+    });
+  }
 }

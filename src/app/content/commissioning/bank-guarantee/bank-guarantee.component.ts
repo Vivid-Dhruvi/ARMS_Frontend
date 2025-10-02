@@ -50,6 +50,8 @@ import {
 } from 'ng-zorro-antd/upload';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { BankguaranteeApiService } from '../../../services/bankGuaranteeApi/bankguarantee-api.service';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { NzResultComponent } from "ng-zorro-antd/result";
 
 @Component({
   selector: 'commissioning-bank-guarantee',
@@ -74,7 +76,8 @@ import { BankguaranteeApiService } from '../../../services/bankGuaranteeApi/bank
     NzRadioModule,
     NzSelectModule,
     NzUploadComponent,
-  ],
+    NzResultComponent
+],
   templateUrl: './bank-guarantee.component.html',
   styleUrl: './bank-guarantee.component.scss',
 })
@@ -90,7 +93,8 @@ export class BankGuaranteeComponent {
     private downloadReport: DownloadReportService,
     public datePipe: DatePipe,
     private message: NzMessageService,
-    private bankGuaranteeApi: BankguaranteeApiService
+    private bankGuaranteeApi: BankguaranteeApiService,
+    private sanitizer: DomSanitizer
   ) {
     this.verificationForm = this.fb.group({
       bankGuarantee: this.fb.group({
@@ -111,16 +115,22 @@ export class BankGuaranteeComponent {
       }),
       // confirmations: this.fb.array([])
       confirmation: this.fb.group({
-        reason:[null],
-        reviews:[null],
-        type: [null, [Validators.required]],
+        type: [null, Validators.required],
         dataInfo: this.fb.array([this.createConfirmationData()]),
         documentInfo: this.fb.array([this.createConfirmationDocument()]),
-        comment: [null],
+        reviews: [null, Validators.required],
       }),
     });
   }
-
+ isRenew = false;
+ previewVisible = false;
+   previewUrl: string | null = null;
+   sanitizedPreviewUrl: SafeResourceUrl | null = null;
+   currentPreviewFile: NzUploadFile | null = null;
+   currentFileTitle: any = null;
+   isPreviewPDF = false;
+   isPreviewImage = false;
+   isPreviewDocument = false;
   @Input() roleId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
   @Input() formData: any;
   @Input() verificationForm!: FormGroup;
@@ -131,7 +141,7 @@ export class BankGuaranteeComponent {
   @Output() attachment = new EventEmitter<{ action: string; field: string }>();
   @Input() advertisingId!: string;
   bankGuaranteeId?: any; // add this property
-
+  
   quaryform : boolean = false;
   step: number = 1;
 
@@ -202,7 +212,13 @@ export class BankGuaranteeComponent {
   }
 
   ngOnInit(): void {
-    
+        const url = this.router.url;
+
+    if (url.includes('/renew/')) {
+      this.isRenew = true;
+    } else if (url.includes('/new/')) {
+      this.isRenew = false;
+    }
     this.route.paramMap.subscribe((params) => {
       const appId = params.get('userId'); // "id" must match your route config
       this.applicationId = appId ? Number(appId) : null;
@@ -212,6 +228,31 @@ export class BankGuaranteeComponent {
     if (this.applicationId) {
       // API Call to fetch Existing Data and Patch the Form
       this.loadBankGuaranteeData(this.applicationId);    
+    }
+    if(this.roleId !== 'agency'){
+      this.verificationForm.get('confirmation.type')?.valueChanges.subscribe(type => {
+        const dataInfoArray = this.verificationForm.get('confirmation.dataInfo') as FormArray;
+        const documentInfoArray = this.verificationForm.get('confirmation.documentInfo') as FormArray;
+
+        if (type === '3') {
+          dataInfoArray.controls.forEach(ctrl => ctrl.get('field')?.setValidators([Validators.required]));
+          documentInfoArray.controls.forEach(ctrl => ctrl.get('field')?.setValidators([Validators.required]));
+        } else {
+          dataInfoArray.controls.forEach(ctrl => {
+            ctrl.get('field')?.clearValidators();
+            ctrl.get('field')?.setValue(null);
+            ctrl.get('field')?.updateValueAndValidity();
+          });
+          documentInfoArray.controls.forEach(ctrl => {
+            ctrl.get('field')?.clearValidators();
+            ctrl.get('field')?.setValue(null);
+            ctrl.get('field')?.updateValueAndValidity();
+          });
+        }
+
+        dataInfoArray.updateValueAndValidity();
+        documentInfoArray.updateValueAndValidity();
+      });
     }
   }
 
@@ -264,7 +305,7 @@ export class BankGuaranteeComponent {
       }
     },
     error: (err) => {
-      this.message.error('Gagal memuatkan data Jaminan Bank.');
+      //this.message.error('Gagal memuatkan data Jaminan Bank.');
       console.error(err);
     }
   });
@@ -303,7 +344,7 @@ export class BankGuaranteeComponent {
 
   createConfirmationData(): FormGroup {
     return this.fb.group({
-      field: [null],
+      field: [null, Validators.required],
     });
   }
 
@@ -321,7 +362,7 @@ export class BankGuaranteeComponent {
 
   createConfirmationDocument(): FormGroup {
     return this.fb.group({
-      field: [null],
+      field: [null, Validators.required],
     });
   }
 
@@ -340,7 +381,7 @@ export class BankGuaranteeComponent {
   }
 
   nextStep() {
-    this.step++;
+    
 
     this.markCurrentStepAsTouched(); // mark fields as touched
 
@@ -348,6 +389,7 @@ export class BankGuaranteeComponent {
       //this.message.warning('Sila lengkapkan semua medan wajib sebelum ke langkah seterusnya.');
       return; // stop navigation if invalid
     }
+    this.step++;
   }
 
   prevStep() {
@@ -388,81 +430,63 @@ export class BankGuaranteeComponent {
   //    console.log('Confirmation Data:', this.verificationForm.get('confirmation')?.value);
   // }
 onQuerySubmit() {
-  const formValue = this.verificationForm.value;
-  const confirmation = formValue.confirmation;
+  debugger
+  let resultType = '33'; // same for new and renew
+  if(this.roleId == 'approver')
+  {
+    resultType = '38'; // same for new and renew
+  }
+if (this.verificationForm.get('confirmation')?.invalid) {
+      this.verificationForm.get('confirmation')?.markAllAsTouched();
+      return;
+    }
+    const formValue = this.verificationForm.value;
+    const confirmation = formValue.confirmation;
 
-  const formData = new FormData();
-  formData.append('application_id', this.applicationId);
-  formData.append('status', 'query');
+    debugger;
+    const formData = new FormData();
+    formData.append('application_id', this.applicationId);
+    formData.append('status', 'query');
 
-  let queryIndex = 0; // Initialize a dynamic index for query_reason[]
-
-  // --- 1. Handle 'data-information' selections ---
-  // Assuming confirmation.dataInfo is an array of selected data fields,
-  // and each selection might be a separate query reason.
-  
-  if (confirmation.type === 'data-information') {
-      // You may need to adjust this logic based on how your form groups dataInfo and documentInfo.
-      // If 'data-information' is a single reason for multiple items:
+    let queryIndex = 0; 
+    
+    if (confirmation.type === '1') {
+      // Just reason + review
       formData.append(`query_reason[${queryIndex}][reason]`, 'data-information');
-      // Append all items under this single reason
-      confirmation.dataInfo.forEach((data: any, dataIdx: number) => {
-          // Assuming 'data-information' uses a 'reason' and 'reviews' structure, 
-          // or a more complex structure where each item gets its own reason array element.
-          // Based on your initial image, it looks like a single reason/review pair.
-
-          // Option A: Single reason for all selected data points (like the image suggests)
-          // The image shows 'query_reason[0][reason]' with no information[] sub-array.
-          // If you want each selected item to be a separate entry:
-          // formData.append(`query_reason[${queryIndex}][reason]`, 'data-information');
-          // formData.append(`query_reason[${queryIndex}][reviews]`, data.review || '');
-          // queryIndex++; 
-
-          // Let's stick to the structure that most closely matches the image's first two entries:
-          formData.append(`query_reason[${queryIndex}][reason]`, 'data-information');
-          formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reason || ''); // Use the overall review for the group
-          queryIndex++;
-      });
-  }
-
-  // --- 2. Handle 'supporting-documents' selections ---
-  if (confirmation.type === 'supporting-documents') {
-      // Similar to data-information, treat this as one or more array elements.
-      formData.append(`query_reason[${queryIndex}][reason]`, 'supporting-documents');
-      formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reason || '');
+      formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reviews || '');
       queryIndex++;
-  }
+    }
 
-  // --- 3. Handle 'data-information-and-supporting-documents' (Combined) ---
-  if (confirmation.type === 'data-information-and-supporting-documents' || 
-      (confirmation.dataInfo.length > 0 && confirmation.documentInfo.length > 0) // Example of a trigger
-  ) {
-      // Create one array element for the combined reason
+    if (confirmation.type === '2') {
+      // Just reason + review
+      formData.append(`query_reason[${queryIndex}][reason]`, 'supporting-documents');
+      formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reviews || '');
+      queryIndex++;
+    }
+
+    if (confirmation.type === '3') {
+      // Combined reason + review + sub-arrays
       formData.append(`query_reason[${queryIndex}][reason]`, 'data-information-and-supporting-documents');
-
-      // Append all selected information fields to the 'information' sub-array
-      confirmation.dataInfo.forEach((info: any, infoIdx: number) => {
-          formData.append(`query_reason[${queryIndex}][information][${infoIdx}]`, info.field || '');
-      });
-
-      // Append all selected document fields to the 'document' sub-array
-      confirmation.documentInfo.forEach((doc: any, docIdx: number) => {
-          formData.append(`query_reason[${queryIndex}][document][${docIdx}]`, doc.field || '');
-      });
-
-      // Append the review for the combined reason
       formData.append(`query_reason[${queryIndex}][reviews]`, confirmation.reviews || '');
 
-      // Increment the index after successfully building the combined reason
+      confirmation.dataInfo.forEach((info: any, infoIdx: number) => {
+        formData.append(`query_reason[${queryIndex}][information][${infoIdx}]`, info.field || '');
+      });
+
+      confirmation.documentInfo.forEach((doc: any, docIdx: number) => {
+        formData.append(`query_reason[${queryIndex}][document][${docIdx}]`, doc.field || '');
+      });
+
       queryIndex++;
-  }
-  
-  // 🚀 now send to API
-  
-   console.log('Final queryIndex:', queryIndex); // Check the total number of reasons sent
+    }  
+    console.log('Final queryIndex:', queryIndex);
    this.bankGuaranteeApi.updateStatus(formData).subscribe({
         next: (res) => {
-          
+          this.message.success(res?.message || 'Permohonan telah dihantar');
+          // this.router.navigate(['/dashboard/commissioning/list'])
+          this.router.navigate(['/result/commissioning'], {
+            queryParams: { resultType: resultType, commissionId: this.userId },
+          });
         },
         error: (err) => {
           this.message.error(
@@ -542,23 +566,23 @@ onQuerySubmit() {
     }
 
     // --- Other Required Fields ---
-    formData.append('status', 'save');
+    formData.append('status', 'send');
     formData.append('application_id', this.applicationId); // or use advertisingId if that's the intended mapping
 
     // --- API Call ---
     if(!this.bankGuaranteeId){
+      let resultType = '5';
+      if(this.isRenew)
+        resultType = '25';
       this.bankGuaranteeApi.submitBankGauranteeByAgency(formData).subscribe({
         next: (res) => {
           if (res.status) {
             this.message.success(
               res?.message || 'Maklumat Jaminan Bank berjaya dihantar.'
             );
-            this.router.navigate(['/result/advertisement_material'], {
-              queryParams: {
-                resultType: '14',
-                advertisementId: this.advertisingId || null,
-              },
-            });
+             this.router.navigate(['/result/commissioning'], {
+                  queryParams: { resultType: resultType, commissionId: this.userId },
+                });
           }
         },
         error: (err) => {
@@ -570,6 +594,9 @@ onQuerySubmit() {
         },
       });
     }else{
+      let resultType = '8';
+      if(this.isRenew)
+         resultType = '28';
       this.bankGuaranteeApi.draftBankGauranteeByAgency(formData).subscribe({
         next: (res) => {
           
@@ -577,12 +604,9 @@ onQuerySubmit() {
             this.message.success(
               res?.message || 'Maklumat Jaminan Bank berjaya dihantar.'
             );
-            this.router.navigate(['/result/advertisement_material'], {
-              queryParams: {
-                resultType: '14',
-                advertisementId: this.advertisingId || null,
-              },
-            });
+            this.router.navigate(['/result/commissioning'], {
+                  queryParams: { resultType: resultType, commissionId: this.userId },
+                });
           }
         },
         error: (err) => {
@@ -598,84 +622,220 @@ onQuerySubmit() {
 
   confirmUpdateStatus(){
     const formData = new FormData();
+    let resultType = '32';
     if(this.roleId == 'provider'){
-      formData.append('status', 'under-review');
+      resultType = '32'
+      formData.append('status', 'send');
     }else if(this.roleId == 'approver'){
-      formData.append('status', 'approved ');
+      resultType = '17'
+      formData.append('status', 'send');
     }
 
     formData.append('application_id', this.applicationId);
-    // this.bankGuaranteeApi.updateStatus(formData).subscribe({
-    //   next: (res) => {
-    //     this.message.success(
-    //       res?.message || 'Status berjaya dikemas kini.'
-    //     );
-    //   },
-    //   error: (err) => {
-    //     this.message.error(
-    //       err?.error?.message ||
-    //         'Gagal mengemas kini status. Sila cuba lagi.'
-    //     );
-    //     console.error(err);
-    //   },
-    // });
+    this.bankGuaranteeApi.updateStatus(formData).subscribe({
+      next: (res) => {
+        this.message.success(
+          res?.message || 'Status berjaya dikemas kini.'
+        );
+        this.router.navigate(['/result/commissioning'], {
+          queryParams: { resultType: resultType, commissionId: this.userId },
+        });
+      },
+      error: (err) => {
+        this.message.error(
+          err?.error?.message ||
+            'Gagal mengemas kini status. Sila cuba lagi.'
+        );
+        console.error(err);
+      },
+    });
   }
 
-  handleAttachment(action: 'preview' | 'download', field: string) {
-    const file = this.formData.bankGuarantee.appointmentLetter[field];
-    if (!file) return;
+  // handleAttachment(action: 'preview' | 'download', field: string) {
+  //   const file = this.formData.bankGuarantee.appointmentLetter[field];
+  //   if (!file) return;
 
-    const fileExtension = file.split('.').pop()?.toLowerCase();
-    const url =
-      action === 'preview'
-        ? `/api/attachments/preview/${file}`
-        : `/api/attachments/download/${file}`;
+  //   const fileExtension = file.split('.').pop()?.toLowerCase();
+  //   const url =
+  //     action === 'preview'
+  //       ? `/api/attachments/preview/${file}`
+  //       : `/api/attachments/download/${file}`;
 
+  //   if (action === 'preview') {
+  //     if (fileExtension === 'pdf') {
+  //       this.modal.create({
+  //         nzTitle: 'Preview PDF',
+  //         nzContent: FilePreviewComponent,
+  //         nzData: { fileUrl: url },
+  //         nzWidth: '80vw',
+  //       });
+  //     } else if (
+  //       ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(
+  //         fileExtension || ''
+  //       )
+  //     ) {
+  //       this.image.preview([{ src: url }]);
+  //     } else {
+  //       window.open(url, '_blank');
+  //     }
+  //   } else {
+  //     let fileName = 'Test Report.pdf';
+  //     let docDefinition = {
+  //       content: [
+  //         { text: 'Invoice', style: 'header' },
+  //         { text: `Date: ${new Date().toLocaleDateString()}` },
+  //         { text: ' ' },
+  //         {
+  //           table: {
+  //             headerRows: 1,
+  //             widths: ['*', '*', '*'],
+  //             body: [
+  //               ['Product', 'Quantity', 'Price'],
+  //               ['Test 1', '1', 'RM 1.00'],
+  //               ['Test 2', '10', 'RM 2.00'],
+  //               ['Test 3', '100', 'RM 3.00'],
+  //             ],
+  //           },
+  //         },
+  //         { text: ' ' },
+  //         { text: `Total: RM 6.00`, bold: true },
+  //       ],
+  //       styles: { header: { fontSize: 18, bold: true } },
+  //     };
+  //     this.downloadReport.downloadPdf(docDefinition, fileName);
+  //   }
+  // }
+
+    handleAttachment(action: string, controlName: string, title?: string) {
     if (action === 'preview') {
-      if (fileExtension === 'pdf') {
-        this.modal.create({
-          nzTitle: 'Preview PDF',
-          nzContent: FilePreviewComponent,
-          nzData: { fileUrl: url },
-          nzWidth: '80vw',
-        });
-      } else if (
-        ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(
-          fileExtension || ''
-        )
-      ) {
-        this.image.preview([{ src: url }]);
-      } else {
-        window.open(url, '_blank');
+      this.currentFileTitle = title;
+      this.showPreview(controlName);
+    } else if (action === 'download') {
+      this.downloadFile(controlName);
+    }
+  }
+  showPreview(controlName: string) {
+    const files = this.verificationForm.get(['documents', controlName])        
+      ?.value as NzUploadFile[];      
+      console.log('showPreview files:', files); 
+    if (files && files.length > 0) {
+      const file = files[0];
+      
+      this.currentPreviewFile = file;
+      // Create preview URL
+      if (file.originFileObj) {
+        this.createPreviewUrl(file.originFileObj);
+      } else if (file.url) {
+        this.previewUrl = file.url;
+        this.setPreviewType(file.name);
       }
+
+      this.previewVisible = true;
+    }
+  }
+  createPreviewUrl(file: File) {
+    if (file.type === 'application/pdf') {
+      const blobUrl = URL.createObjectURL(file);
+      // Add viewer params here
+      const finalUrl = blobUrl + '#toolbar=0&navpanes=0&scrollbar=0';
+
+      this.previewUrl = finalUrl;
+      this.sanitizedPreviewUrl =
+        this.sanitizer.bypassSecurityTrustResourceUrl(finalUrl);
+      this.setPreviewType(file.name);
     } else {
-      let fileName = 'Test Report.pdf';
-      let docDefinition = {
-        content: [
-          { text: 'Invoice', style: 'header' },
-          { text: `Date: ${new Date().toLocaleDateString()}` },
-          { text: ' ' },
-          {
-            table: {
-              headerRows: 1,
-              widths: ['*', '*', '*'],
-              body: [
-                ['Product', 'Quantity', 'Price'],
-                ['Test 1', '1', 'RM 1.00'],
-                ['Test 2', '10', 'RM 2.00'],
-                ['Test 3', '100', 'RM 3.00'],
-              ],
-            },
-          },
-          { text: ' ' },
-          { text: `Total: RM 6.00`, bold: true },
-        ],
-        styles: { header: { fontSize: 18, bold: true } },
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        this.previewUrl = result;
+        this.sanitizedPreviewUrl =
+          this.sanitizer.bypassSecurityTrustResourceUrl(result);
+        this.setPreviewType(file.name);
       };
-      this.downloadReport.downloadPdf(docDefinition, fileName);
+      reader.readAsDataURL(file);
     }
   }
 
+  setPreviewType(fileName: string) {
+    const extension = fileName.split('.').pop()?.toLowerCase();
+
+    // Reset all preview types
+    this.isPreviewPDF = false;
+    this.isPreviewImage = false;
+    this.isPreviewDocument = false;
+
+    switch (extension) {
+      case 'pdf':
+        this.isPreviewPDF = true;
+        break;
+      case 'jpg':
+      case 'jpeg':
+      case 'png':
+      case 'gif':
+        this.isPreviewImage = true;
+        break;
+      case 'doc':
+      case 'docx':
+        this.isPreviewDocument = true;
+        break;
+      default:
+        this.isPreviewDocument = true;
+    }
+  }
+triggerFileUpload() {
+    // Close preview modal first
+    this.closePreview();
+
+    // Clear current file to allow new selection
+    this.verificationForm.get(['documents', 'ssm'])?.setValue([]);
+
+    // Small delay to ensure modal is closed before triggering upload
+    setTimeout(() => {
+      // Trigger the nz-upload file selection
+      const uploadElement = document.querySelector(
+        'nz-upload input[type="file"]'
+      ) as HTMLInputElement;
+      if (uploadElement) {
+        uploadElement.click();
+      }
+    }, 100);
+  }
+  closePreview() {
+    this.previewVisible = false;
+
+    // Clean up blob URLs to prevent memory leaks
+    if (this.previewUrl && this.previewUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(this.previewUrl);
+    }
+
+    this.previewUrl = null;
+    this.sanitizedPreviewUrl = null;
+    this.currentPreviewFile = null;
+    this.isPreviewPDF = false;
+    this.isPreviewImage = false;
+    this.isPreviewDocument = false;
+  }
+
+  downloadFile(controlName: string) {
+    const files = this.verificationForm.get(['documents', controlName])
+      ?.value as NzUploadFile[];
+    if (files && files.length > 0) {
+      const file = files[0];
+
+      if (file.originFileObj) {
+        // Create download link for newly uploaded file
+        const url = window.URL.createObjectURL(file.originFileObj);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = file.name;
+        link.click();
+        window.URL.revokeObjectURL(url);
+      } else if (file.url) {
+        // Download from server URL
+        window.open(file.url, '_blank');
+      }
+    }
+  }
   reject() {
     this.step = 4;
   }
@@ -849,7 +1009,7 @@ onQuerySubmit() {
     }
 
     // --- Always include these ---
-    formData.append('status', 'draft'); // 👈 key difference from submit
+    formData.append('status', 'save'); // 👈 key difference from submit
     formData.append('application_id', this.applicationId);
 
     // --- API Call ---

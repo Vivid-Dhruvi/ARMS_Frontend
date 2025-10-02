@@ -120,3 +120,16 @@ $heading-color: #285689;
 .upload-area.invalid {
   border-color: #ff4d4f !important;
 }
+
+.upload-wrapper.error .upload-area {
+  border-color: $error-color !important; // Ensure red border
+}
+
+.upload-area.invalid {
+  border-color: $error-color !important;
+}
+
+// Target the Ant Design upload container
+.custom-upload.invalid-upload .upload-area {
+  border: 1px solid $error-color !important;
+}

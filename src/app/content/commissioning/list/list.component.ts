@@ -267,22 +267,24 @@ export class ListComponent {
       status: {
         'Simpan': '#477DBB',
         'Dalam Semakan': '#F7BE13',
-        'Kemaskini': '#F7BE13',
+        'Kemaskini': '#7a2eddff',
         'Lulus': '#1C6552',
-        'Hantar': '#477DBB',
-        'Kuiri': '#FF8C00',
-        'Draf' : '#ffff'
+        'Hantar': '#e05fcfff',
+        'Kuiri': '#F7BE13',
+        'Draf' : '#ffff',
+        'Semak': '#FF8C00'
       },
     },
     chipsBackground: {
       status: {
         'Simpan': '#D6E1EF',
         'Dalam Semakan': '#FFF7DE',
-        'Kemaskini': '#FFF7DE',
+        'Kemaskini': '#f3dbf7ff',
         'Lulus': '#E1F8EE',
-        'Hantar': '#D6E1EF',
-        'Kuiri': '#FFE5C5',
-        'Draf' : '#d76363'
+        'Hantar': '#efd6e9ff',
+        'Kuiri': '#f8f4d3ff',
+        'Draf' : '#d76363',
+        'Semak': '#fae8d2ff'
       },
     },
     total: 0,
@@ -375,10 +377,14 @@ export class ListComponent {
     this.getDocumentList();
   }
 
-  setUserId(id: any, navigate: boolean = true) {
+  setUserId(id: any, navigate: boolean = true, application_type: any = 'new', status: any = '') {
     this.userId = id;
     if (navigate) {
-      this.router.navigate(['/dashboard/commissioning/new', id]);
+      if(application_type === 'new' && status != 'Lulus'){
+        this.router.navigate(['/dashboard/commissioning/new', id]);
+      }else{
+        this.router.navigate(['/dashboard/commissioning/renew', id]);
+      }
     }
   }
 
@@ -396,8 +402,8 @@ export class ListComponent {
       {
         label: 'Lihat',
         icon: 'eye',
-        callback: (row: any) => this.setUserId(row.id),
-      }
+        callback: (row: any) => {debugger; this.setUserId(row.id, true, row.application_type, row.status)},
+      },
     ]  
 
     await this.commissioning.getCommissionings(params).subscribe({
@@ -489,15 +495,27 @@ export class ListComponent {
       case 'under-review':
         return 'Dalam Semakan';
       case 'update':
+      case 'approver_update':
         return 'Kemaskini';
       case 'passed':
+      case 'approver_pass':
         return 'Lulus';
       case 'approved':
         return 'Hantar';
       case 'query':
+      case 'provider_query':  
         return 'Kuiri';
-       case 'draft':
-        return 'Draf' 
+      case 'draft':
+        return 'Draf';
+      case 'user_save':
+        return 'Simpan';
+      case 'user_send':
+      case 'provider_send':
+      case 'approver_send':  
+        return 'Hantar';
+      case 'provider_check':
+      case 'approver_check':  
+        return 'Semak';      
       default:        
         return '';
     }

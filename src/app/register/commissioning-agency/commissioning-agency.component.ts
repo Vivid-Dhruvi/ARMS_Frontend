@@ -179,7 +179,16 @@ export class CommissioningAgencyComponent {
       if (this.agencyForm.value['ssm_no']) {
         formData.delete('ssm_no');
       }
-      formData.append('business_expiration_date', this.agencyForm.value['business_expiration_date']);
+      let value = this.agencyForm.value['business_expiration_date'];
+      if(value){
+                  const date = new Date(value);
+            if (!isNaN(date.getTime())) {
+              // format: yyyy-mm-dd
+              const formatted = date.toISOString().split('T')[0];
+              value = formatted;
+            }
+      formData.append('business_expiration_date', value);
+          }
     }
 
     if(this.agencyForm.value['terms_and_conditions'] == true) {
