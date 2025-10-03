@@ -122,6 +122,7 @@ export class BankGuaranteeComponent {
       }),
     });
   }
+  bankId: any = null;
  isRenew = false;
  previewVisible = false;
    previewUrl: string | null = null;
@@ -575,7 +576,7 @@ if (this.verificationForm.get('confirmation')?.invalid) {
         resultType = '25';
       this.bankGuaranteeApi.submitBankGauranteeByAgency(formData).subscribe({
         next: (res) => {
-          if (res.status) {
+          if (res.success) {
             this.message.success(
               res?.message || 'Maklumat Jaminan Bank berjaya dihantar.'
             );
@@ -725,7 +726,9 @@ if (this.verificationForm.get('confirmation')?.invalid) {
       if (file.originFileObj) {
         this.createPreviewUrl(file.originFileObj);
       } else if (file.url) {
-        this.previewUrl = file.url;
+        this.previewUrl = file.url + '#toolbar=0&navpanes=0&scrollbar=0';
+        this.sanitizedPreviewUrl =
+        this.sanitizer.bypassSecurityTrustResourceUrl(this.previewUrl);
         this.setPreviewType(file.name);
       }
 
@@ -1011,23 +1014,45 @@ triggerFileUpload() {
     formData.append('status', 'save'); // 👈 key difference from submit
     formData.append('application_id', this.applicationId);
 
-    // --- API Call ---
-    this.bankGuaranteeApi.draftBankGauranteeByAgency(formData).subscribe({
-      next: (res) => {
-        this.message.success(
-          res?.message || 'Permohonan disimpan sebagai draf.'
-        );
-        // this.router.navigate(['/result/commissioning'], {
-        //   queryParams: { resultType: '1', commissionId: this.applicationId },
-        // });
-      },
-      error: (err) => {
-        this.message.error(
-          err?.error?.message || 'Permohonan gagal disimpan. Sila cuba lagi.'
-        );
-        console.error(err);
-      },
-    });
+    if(!this.bankGuaranteeId){
+      this.bankGuaranteeApi.submitBankGauranteeByAgency(formData).subscribe({
+        next: (res) => {
+          if (res.success) {
+            this.bankGuaranteeId = res?.data?.bank_guarantee?.id;
+            this.message.success(
+              res?.message || 'Maklumat Jaminan Bank berjaya dihantar.'
+            );
+            this.bankGuaranteeId = res?.data?.id;
+            this.step++;
+          }
+        },
+        error: (err) => {
+          this.message.error(
+            err?.error?.message ||
+              'Gagal menghantar Jaminan Bank. Sila cuba lagi.'
+          );
+          console.error(err);
+        },
+      });
+    }else{
+      // --- API Call ---
+      this.bankGuaranteeApi.draftBankGauranteeByAgency(formData).subscribe({
+        next: (res) => {
+          this.message.success(
+            res?.message || 'Permohonan disimpan sebagai draf.'
+          );
+          // this.router.navigate(['/result/commissioning'], {
+          //   queryParams: { resultType: '1', commissionId: this.applicationId },
+          // });
+        },
+        error: (err) => {
+          this.message.error(
+            err?.error?.message || 'Permohonan gagal disimpan. Sila cuba lagi.'
+          );
+          console.error(err);
+        },
+      });
+    }
   }
     
 }

@@ -24,6 +24,8 @@ private apiUrl = `${environment.apiUrl}/bank-guarantee`;
    updateStatus(formData: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/update-status`, formData);
   }
-
+  downloadPdfs(formData: any): Observable<any>{
+    return this.http.post(`${this.apiUrl}/download`, formData, { responseType: 'blob' });
+  }
 
 }

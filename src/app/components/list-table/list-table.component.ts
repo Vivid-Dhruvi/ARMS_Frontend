@@ -141,6 +141,14 @@ export class ListTableComponent implements OnInit, OnChanges {
       this.processHeaders();
     }
   }
+  getRowActions(row: any): RowAction[] {
+    return row?.rowActions ?? this.rowActions ?? [];
+  }
+
+  hasAnyActions(): boolean {
+    return (this.rowActions && this.rowActions.length > 0) ||
+          this.tableData.some(r => r.rowActions && r.rowActions.length > 0);
+  }
 
   processHeaders(): void {
     const groups = new Map<string, TableHeader[]>();

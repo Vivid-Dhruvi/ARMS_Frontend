@@ -951,6 +951,10 @@ export class VerificationFormComponent {
                 });
               },
               error: (err) => {
+                if(err?.error?.application_id)
+                {
+                  this.applicationId = err?.error?.application_id;
+                }
                 this.message.error(
                   'Permohonan gagal dihantar. Sila cuba lagi.'
                 );
@@ -1758,6 +1762,7 @@ export class VerificationFormComponent {
 
   // New preview functionality
   showPreview(controlName: string) {
+    debugger;
     const files = this.verificationForm.get(['documents', controlName])        
       ?.value as NzUploadFile[];      
       console.log('showPreview files:', files); 
@@ -1769,7 +1774,10 @@ export class VerificationFormComponent {
       if (file.originFileObj) {
         this.createPreviewUrl(file.originFileObj);
       } else if (file.url) {
-        this.previewUrl = file.url;
+        this.previewUrl = file.url + '#toolbar=0&navpanes=0&scrollbar=0';
+        this.sanitizedPreviewUrl =
+        this.sanitizer.bypassSecurityTrustResourceUrl(this.previewUrl);
+        
         this.setPreviewType(file.name);
       }
 
@@ -1778,6 +1786,7 @@ export class VerificationFormComponent {
   }
 
   createPreviewUrl(file: File) {
+    debugger;
     if (file.type === 'application/pdf') {
       const blobUrl = URL.createObjectURL(file);
       // Add viewer params here

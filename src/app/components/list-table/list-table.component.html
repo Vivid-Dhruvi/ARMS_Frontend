@@ -34,7 +34,7 @@
             [style.text-align]="'center'">
           {{ group.title }}
         </th>
-        <th *ngIf="rowActions?.length" nzAlign="center" [attr.rowspan]="2">Tindakan</th>
+         <th *ngIf="hasAnyActions()" nzAlign="center" [attr.rowspan]="2">Tindakan</th>
       </tr>
 
       <!-- Regular header row -->
@@ -48,7 +48,7 @@
             [nzAlign]="header.textAlign ?? null">
           {{ header.title }}
         </th>
-        <th *ngIf="rowActions?.length && !processedHeaders.hasGroups" nzAlign="center">Tindakan</th>
+         <th *ngIf="hasAnyActions() && !processedHeaders.hasGroups" nzAlign="center">Tindakan</th>
       </tr>
     </thead>
 
@@ -66,14 +66,14 @@
               <span [style.cursor]="columnClickCallbacks?.[header.key] ? 'pointer' : 'default'" (click)="columnClickCallbacks?.[header.key]?.(row)">{{ row[header.key] }}</span>
             </ng-template>
           </td>
-          <td *ngIf="rowActions?.length" style="width: 110px; text-align: center">
-            <ng-container *ngIf="(rowActions?.length || 0) > 2; else iconActions">
+            <td *ngIf="getRowActions(row)?.length" style="width: 110px; text-align: center">
+            <ng-container *ngIf="(getRowActions(row)?.length || 0) > 2; else iconActions">
               <button nz-button nzType="text" nz-dropdown [nzDropdownMenu]="actionMenu" nzTrigger="click">
                 <i nz-icon nzType="ellipsis"></i>
               </button>
               <nz-dropdown-menu #actionMenu="nzDropdownMenu">
                 <ul nz-menu>
-                  <li nz-menu-item *ngFor="let action of rowActions" (click)="executeAction(row, action)">
+                  <li nz-menu-item *ngFor="let action of getRowActions(row)" (click)="executeAction(row, action)">
                     <span *ngIf="action.icon" nz-icon [nzType]="action.icon"></span>
                     {{ action.label }}
                   </li>
@@ -81,7 +81,7 @@
               </nz-dropdown-menu>
             </ng-container>
             <ng-template #iconActions>
-              <ng-container *ngFor="let action of rowActions">
+              <ng-container *ngFor="let action of getRowActions(row)">
                 <button nz-button nzType="default" nzBlock nz-tooltip [nzTooltipTitle]="action.label" (click)="executeAction(row, action)" style="margin: 0 2px">
                   <span *ngIf="action.icon" nz-icon [nzType]="action.icon"></span>
                   <span *ngIf="action.label">{{ action.label }}</span>

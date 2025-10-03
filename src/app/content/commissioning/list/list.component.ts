@@ -56,7 +56,7 @@ export class ListComponent {
   }
 
   private searchTimeout: any;
-  roleId = localStorage.getItem('user_role') // 1: Admin, 2: Client, 3: Staff
+  roleId = localStorage.getItem('user_type') // 1: Admin, 2: Client, 3: Staff
   formData: any = {};
   verificationForm!: FormGroup;
   showSebabModal: boolean = false;
@@ -398,13 +398,6 @@ export class ListComponent {
   async getStatusList(params: any) {
     this.loadingState = true;
 
-    this.rowActions = [
-      {
-        label: 'Lihat',
-        icon: 'eye',
-        callback: (row: any) => { this.setUserId(row.id, true, row.application_type, row.status)},
-      },
-    ]  
 
     await this.commissioning.getCommissionings(params).subscribe({
       next:(res)=>{
@@ -420,73 +413,86 @@ export class ListComponent {
     this.loadingState = false;
   }
 
-  mapdateValue(data:any[]){
-      return data.map((user: any) => ({
-          id: user.id,
-          application_type:  user.application_type,
-          status :this.getStatusClassNames(user.status) ,          
-          date_of_applying: this.datePipe.transform(user.date_of_applying,'dd/MM/yyyy'),          
-        }));
+
+  mapdateValue(data: any[]) {
+    return data.map((user: any) => {
+      const statusText = this.getStatusClassNames(user.status);
+      
+      const actions = [
+        {
+          label: 'Lihat',
+          icon: 'eye',
+          callback: () => {
+            this.setUserId(user.id, true, user.application_type, user.status);
+          }
+        }
+      ];
+
+      // Add "Renew" button if conditions met
+      if (statusText === 'Lulus' && user.application_type === 'new' && this.roleId === 'agency') {
+        actions.push({
+          label: 'Renew',
+          icon: 'reload',
+          callback: () => {
+            this.router.navigate(['/dashboard/commissioning/renew', user.id]);
+          }
+        });
+      }
+
+      return {
+        id: user.id,
+        application_type: user.application_type,
+        status: statusText,
+        date_of_applying: this.datePipe.transform(user.date_of_applying, 'dd/MM/yyyy'),
+        rowActions: actions   // attach actions here
+      };
+    });
   }
 
   async getDocumentList() {
-    this.loadingState = true;
+  this.loadingState = true;
 
-    this.rowActions = []
+  try {
+    const params = {
+      limit: this.filterData.limit,
+      offset: this.filterData.offset,
+      search: this.filterData.search?.trim() || '',
+      filters: this.filterData.filters || {},
+      info: 'full'
+    };
 
-    this.documentList = [
-      {
-        kod: '111',
-        agency_name: 'UA ADVERTISING SDN. BHD.',
-        certificate_number: '1004/2024',
-        commissioning_period: '01/01/2025 - 31/12/2025',
-        commissioning_status: 'Bertauliah',
-        bg_total: '50,000',
-        bg_period: '01/01/2025 - 31/12/2025',
-        bg_status: 'Aktif',
-        claim_date: '31/03/2026',
-        mof_valid_period: '31/10/2022 - 16/01/2026',
-        mof_status: 'Aktif',
-        business_end_date: '31/10/2025',
-        form_d_mof_status: 'Aktif',
-        sst_status: 'Ada',
+    this.commissioning.getCommissionings(params).subscribe({
+      next: (res: any) => {
+        debugger;
+        // Transform API response into the same structure as your dummy data
+        this.documentList = res.data.map((item: any) => ({
+          kod: item.information?.registration_no || '',
+          agency_name: item.user?.company_name || '',
+          certificate_number: item.bank_guarantees?.certificate_code || '',
+          commissioning_period: `${this.datePipe.transform(item.bank_guarantees?.issued_date, 'dd/MM/yyyy')} - ${this.datePipe.transform(item.bank_guarantees?.expiry_date, 'dd/MM/yyyy')}`,
+          commissioning_status: this.getStatusClassNames(item.bank_guarantees?.status),
+          bg_total: item.bank_guarantees?.amount || '',
+          bg_period: `${this.datePipe.transform(item.bank_guarantees?.initial_date, 'dd/MM/yyyy')} - ${this.datePipe.transform(item.bank_guarantees?.deadline_date, 'dd/MM/yyyy')}`,
+          bg_status: this.getStatusClassNames(item.bank_guarantees?.status),
+          claim_date: this.datePipe.transform(item.bank_guarantees?.expiry_date, 'dd/MM/yyyy'),
+          mof_valid_period: `${this.datePipe.transform(item.information?.mof_start_date, 'dd/MM/yyyy')} - ${this.datePipe.transform(item.information?.mof_end_date, 'dd/MM/yyyy')}`,
+          mof_status: this.getStatusClassNames(item.information?.status),
+          business_end_date: this.datePipe.transform(item.company?.business_expiration_date, 'dd/MM/yyyy'),
+          form_d_mof_status: this.getStatusClassNames(item.information?.status),
+          sst_status: item.company?.ssm_no ? 'Ada' : 'Tiada',
+        }));
+
+        this.documentTableProperties.total = res.total;
       },
-      {
-        kod: '2222',
-        agency_name: 'DIGITAL MARKETING SOLUTIONS SDN. BHD.',
-        certificate_number: '2105/2024',
-        commissioning_period: '15/02/2025 - 14/02/2026',
-        commissioning_status: 'Dalam Proses',
-        bg_total: '75,000',
-        bg_period: '15/02/2025 - 14/02/2026',
-        bg_status: 'Dalam Proses',
-        claim_date: '30/04/2027',
-        mof_valid_period: '22/08/2023 - 21/08/2026',
-        mof_status: 'Aktif',
-        business_end_date: '15/05/2026',
-        form_d_mof_status: 'Dalam Proses',
-        sst_status: 'Tiada',
+      error: (err: any) => {
+        this.message.error('Gagal mendapatkan senarai dokumen. Sila cuba lagi.');
       },
-      {
-        kod: '3333',
-        agency_name: 'CREATIVE MEDIA ENTERPRISE',
-        certificate_number: '3207/2024',
-        commissioning_period: '01/03/2025 - 28/02/2026',
-        commissioning_status: 'Tamat Tempoh',
-        bg_total: '30,000',
-        bg_period: '01/03/2025 - 28/02/2026',
-        bg_status: 'Tamat Tempoh',
-        claim_date: '15/06/2027',
-        mof_valid_period: '10/12/2021 - 09/12/2024',
-        mof_status: 'Tamat Tempoh',
-        business_end_date: '28/02/2026',
-        form_d_mof_status: 'Tamat Tempoh',
-        sst_status: 'Ada',
-      }
-    ];
-
+    });
+  } finally {
     this.loadingState = false;
   }
+}
+
 
   getStatusClassNames(statusId: any) {
     switch (statusId) {
@@ -503,7 +509,8 @@ export class ListComponent {
       case 'approved':
         return 'Hantar';
       case 'query':
-      case 'provider_query':  
+      case 'provider_query':
+      case 'approver_query':  
         return 'Kuiri';
       case 'draft':
         return 'Draf';

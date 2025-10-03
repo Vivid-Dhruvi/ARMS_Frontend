@@ -21,6 +21,7 @@ import { VerificationFormComponent } from '../verification-form/verification-for
 import { TermsAndConditionsComponent } from '../terms-and-conditions/terms-and-conditions.component';
 import { CommissioningApiService } from '../../../services/commissioningApi/commissioning-api.service';
 import { BankGuaranteeComponent } from '../bank-guarantee/bank-guarantee.component';
+import { CertificatesComponent } from "../certificates/certificates.component";
 
 @Component({
   selector: 'app-new',
@@ -37,8 +38,9 @@ import { BankGuaranteeComponent } from '../bank-guarantee/bank-guarantee.compone
     NzGridModule,
     NzImageModule,
     VerificationFormComponent,
-    BankGuaranteeComponent
-  ],
+    BankGuaranteeComponent,
+    CertificatesComponent
+],
   templateUrl: './new.component.html',
   styleUrl: './new.component.scss',
 })
@@ -129,6 +131,7 @@ export class NewComponent {
 
   this.commissioning.getCommissioningById(this.applicationId).subscribe({
     next: (res) => {
+      debugger
       console.log('getCommissioningData', res.data);
       this.commissioningData = res.data; // store whole API data
       this.loadingState = false;

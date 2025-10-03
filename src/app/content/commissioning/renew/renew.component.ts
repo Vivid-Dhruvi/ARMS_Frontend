@@ -23,6 +23,7 @@ import { TermsAndConditionsComponent } from '../terms-and-conditions/terms-and-c
 import { RenewTermsComponent } from '../renew-terms/renew-terms.component';
 import { CommissioningApiService } from '../../../services/commissioningApi/commissioning-api.service';
 import { BankGuaranteeComponent } from "../bank-guarantee/bank-guarantee.component";
+import { CertificatesComponent } from "../certificates/certificates.component";
 
 @Component({
   selector: 'app-renew',
@@ -39,7 +40,8 @@ import { BankGuaranteeComponent } from "../bank-guarantee/bank-guarantee.compone
     NzGridModule,
     NzImageModule,
     VerificationFormComponent,
-    BankGuaranteeComponent
+    BankGuaranteeComponent,
+    CertificatesComponent
 ],
   templateUrl: './renew.component.html',
   styleUrl: './renew.component.scss'
@@ -158,6 +160,7 @@ export class RenewComponent {
   this.commissioning.getCommissioningById(this.applicationId).subscribe({
     next: (res) => {      
       this.commissioningData = res.data; // store whole API data
+      debugger
       this.loadingState = false;
     },
     error: (err) => {
