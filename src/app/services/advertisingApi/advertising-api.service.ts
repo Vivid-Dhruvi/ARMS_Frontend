@@ -45,7 +45,7 @@ export class AdvertisingApiService {
       });
     }
 
-    return this.http.get<any>(`${this.apiUrl}/credit-adjustment/fetch/ad-packages`, { params: httpParams });
+    return this.http.get<any>(`${this.apiUrl}/ad-package-cancellations/fetch/cancel-package`, { params: httpParams });
   }
 
   getMediaTypes(): Observable<any> {

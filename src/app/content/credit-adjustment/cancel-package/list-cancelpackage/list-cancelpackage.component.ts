@@ -443,8 +443,8 @@ getClientsList() {
             mediaType: data.media_name || '-',
             mediaTypeDesc: data.media_name || '-',
             receiptDate: data.receipt_date || '-',
-            statusId: this.statusTranslation[data?.status] || data?.status || '-',
-            statusDesc: this.statusTranslation[data?.status] || data?.status || '-',
+            statusId: this.statusTranslation[data?.cancel_status] || data?.cancel_status || '-',
+            statusDesc: this.statusTranslation[data?.cancel_status] || data?.cancel_status || '-',
           }));
           this.tableProperties.total = adsData.totalRecords || 0;
         } else {
