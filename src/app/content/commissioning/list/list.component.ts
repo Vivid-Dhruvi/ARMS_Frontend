@@ -249,7 +249,21 @@ export class ListComponent {
       ],
       textAlign: 'center',
       chips: true
-    }
+    },
+        {
+      title: 'Emel',
+      key: 'email',
+      sortable: true,
+      group: 'Maklumat Agensi / PIC',
+      textAlign: 'center'
+    },
+    {
+      title: 'No. Telefon',
+      key: 'phonenumber',
+      sortable: true,
+      group: 'Maklumat Agensi / PIC',
+      textAlign: 'center'
+    },
   ];
 
   rowActions: any = [
@@ -299,47 +313,65 @@ export class ListComponent {
     chipsColor: {
       commissioning_status: {
         'Bertauliah': '#1C6552',
+        'Aktif': '#1C6552',
         'Dalam Proses': '#F7BE13',
-        'Tamat Tempoh': '#DC3545'
+        'Tamat Tempoh': '#DC3545',
+        'Telah Tamat': '#bd2d3bff'
       },
       bg_status: {
+        'Bertauliah': '#1C6552',
         'Aktif': '#1C6552',
         'Dalam Proses': '#F7BE13',
-        'Tamat Tempoh': '#DC3545'
+        'Tamat Tempoh': '#DC3545',
+        'Telah Tamat': '#bd2d3bff'
       },
       mof_status: {
-        'Aktif': '#1C6552',
-        'Tamat Tempoh': '#DC3545'
-      },
-      form_d_mof_status: {
+        'Bertauliah': '#1C6552',
         'Aktif': '#1C6552',
         'Dalam Proses': '#F7BE13',
-        'Tamat Tempoh': '#DC3545'
+        'Tamat Tempoh': '#DC3545',
+        'Telah Tamat': '#bd2d3bff'
+      },
+      form_d_mof_status: {
+        'Bertauliah': '#1C6552',
+        'Aktif': '#1C6552',
+        'Dalam Proses': '#F7BE13',
+        'Tamat Tempoh': '#DC3545',
+        'Telah Tamat': '#bd2d3bff'
       },
       sst_status: {
         'Ada': '#1C6552',
-        'Tiada': '#DC3545'
+        'Tiada': '#DC3545',
       }
     },
     chipsBackground: {
       commissioning_status: {
+        'Aktif': '#E1F8EE',
         'Bertauliah': '#E1F8EE',
         'Dalam Proses': '#FFF7DE',
-        'Tamat Tempoh': '#F8D7DA'
+        'Tamat Tempoh': '#F8D7DA',
+        'Telah Tamat': '#F8D7DA'
       },
       bg_status: {
         'Aktif': '#E1F8EE',
+        'Bertauliah': '#E1F8EE',
         'Dalam Proses': '#FFF7DE',
-        'Tamat Tempoh': '#F8D7DA'
+        'Tamat Tempoh': '#F8D7DA',
+        'Telah Tamat': '#F8D7DA'
       },
       mof_status: {
-        'Aktif': '#E1F8EE',
-        'Tamat Tempoh': '#F8D7DA'
-      },
-      form_d_mof_status: {
+        'Bertauliah': '#E1F8EE',
         'Aktif': '#E1F8EE',
         'Dalam Proses': '#FFF7DE',
-        'Tamat Tempoh': '#F8D7DA'
+        'Tamat Tempoh': '#F8D7DA',
+        'Telah Tamat': '#F8D7DA'
+      },
+      form_d_mof_status: {
+        'Bertauliah': '#E1F8EE',
+        'Aktif': '#E1F8EE',
+        'Dalam Proses': '#FFF7DE',
+        'Tamat Tempoh': '#F8D7DA',
+        'Telah Tamat': '#F8D7DA'
       },
       sst_status: {
         'Ada': '#E1F8EE',
@@ -466,20 +498,22 @@ export class ListComponent {
         debugger;
         // Transform API response into the same structure as your dummy data
         this.documentList = res.data.map((item: any) => ({
-          kod: item.information?.registration_no || '',
-          agency_name: item.user?.company_name || '',
-          certificate_number: item.bank_guarantees?.certificate_code || '',
-          commissioning_period: `${this.datePipe.transform(item.bank_guarantees?.issued_date, 'dd/MM/yyyy')} - ${this.datePipe.transform(item.bank_guarantees?.expiry_date, 'dd/MM/yyyy')}`,
-          commissioning_status: this.getStatusClassNames(item.bank_guarantees?.status),
-          bg_total: item.bank_guarantees?.amount || '',
-          bg_period: `${this.datePipe.transform(item.bank_guarantees?.initial_date, 'dd/MM/yyyy')} - ${this.datePipe.transform(item.bank_guarantees?.deadline_date, 'dd/MM/yyyy')}`,
-          bg_status: this.getStatusClassNames(item.bank_guarantees?.status),
-          claim_date: this.datePipe.transform(item.bank_guarantees?.expiry_date, 'dd/MM/yyyy'),
-          mof_valid_period: `${this.datePipe.transform(item.information?.mof_start_date, 'dd/MM/yyyy')} - ${this.datePipe.transform(item.information?.mof_end_date, 'dd/MM/yyyy')}`,
-          mof_status: this.getStatusClassNames(item.information?.status),
-          business_end_date: this.datePipe.transform(item.company?.business_expiration_date, 'dd/MM/yyyy'),
-          form_d_mof_status: this.getStatusClassNames(item.information?.status),
-          sst_status: item.company?.ssm_no ? 'Ada' : 'Tiada',
+          kod: item.code || '',
+          agency_name: item.agency_name || '',
+          certificate_number: item.certificate_code || '',
+          commissioning_period: item.commition_period,
+          commissioning_status: item.commition_status,
+          bg_total: item.bank_guarantees_amount || '',
+          bg_period: item.bank_gaurantee_period,
+          bg_status: item.bank_gaurantee_status,
+          claim_date: item.claim_expiration_date,
+          mof_valid_period: item.mof_period,
+          mof_status: item.mof_status,
+          business_end_date: item.business_end_date,
+          form_d_mof_status: item.mof_status,
+          sst_status: item.sst_status == 'Yes' ? 'Ada' : 'Tiada',
+          email: item.agency_email,
+          phonenumber: item.agency_phone
         }));
 
         this.documentTableProperties.total = res.total;
