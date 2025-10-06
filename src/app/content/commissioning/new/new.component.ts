@@ -131,7 +131,7 @@ export class NewComponent {
 
   this.commissioning.getCommissioningById(this.applicationId).subscribe({
     next: (res) => {
-      debugger
+      
       console.log('getCommissioningData', res.data);
       this.commissioningData = res.data; // store whole API data
       this.loadingState = false;

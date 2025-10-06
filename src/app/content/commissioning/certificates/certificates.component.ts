@@ -70,7 +70,7 @@ export class CertificatesComponent {
     if (this.rawPdfData.length === 0) return;
 
     const currentItem = this.rawPdfData[this.currentPage];
-    debugger;
+    
     // Call API with application_id and key
     const payload = {
       application_id: currentItem.application_id,
@@ -106,7 +106,7 @@ export class CertificatesComponent {
   }
 
   private triggerBrowserDownload(url: string) {
-    debugger;
+    
     const link = document.createElement('a');
     link.href = url;
     link.setAttribute(

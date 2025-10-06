@@ -495,7 +495,7 @@ export class ListComponent {
 
     this.commissioning.getCommissionings(params).subscribe({
       next: (res: any) => {
-        debugger;
+        
         // Transform API response into the same structure as your dummy data
         this.documentList = res.data.map((item: any) => ({
           kod: item.code || '',

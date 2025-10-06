@@ -98,6 +98,7 @@ export class VerificationFormComponent {
   applicationId: any;
   responseData: any;  
   userPersonalData :any;
+  company_type: any;
   validationMessages = {
     information: {
       registration_no: { required: 'Medan ini diperlukan' },
@@ -223,15 +224,16 @@ export class VerificationFormComponent {
   ) {
     this.applicationId = this.activatedRoute.snapshot.paramMap.get('userId');
     const userData = JSON.parse(localStorage.getItem('user') || '{}');
+    this.company_type = userData?.company_type;
     this.verificationForm = this.fb.group({
       information: this.fb.group({
-        user_type_id: [{ value: userData?.type || null, disabled: true }],
-        companyName: [{ value: userData?.company_name, disabled: true }],
+        user_type_id: [{ value: userData?.type || null, }],
+        companyName: [{ value: userData?.company_name,  }],
         ssmNo: [{ value: userData?.ssm_no, disabled: true }],
-        picName: [{ value: userData?.pic_name || null, disabled: true }],
-        email: [{ value: userData?.email || null, disabled: true }],
-        phoneNumber: [{ value: userData?.phone_no || null, disabled: true }],
-        businessEndDate: [null],
+        picName: [{ value: userData?.pic_name || null,  }],
+        email: [{ value: userData?.email || null, }],
+        phoneNumber: [{ value: userData?.phone_no || null, }],
+        businessEndDate: [{ value: userData?.business_expiration_date || null}],
         registration_no: [null, [Validators.required]],
         mof_start_date: [null, [Validators.required]],
         mof_end_date: [null, [Validators.required]],
@@ -284,20 +286,26 @@ export class VerificationFormComponent {
           status: [null],
         }),
       }),
-      documents: this.fb.group({
-        ssm: [[], [Validators.required, this.fileValidator]],
-        registered_account_cert: [
-          [],
-          [Validators.required, this.fileValidator],
-        ],
-        business_address_info: [[], [Validators.required, this.fileValidator]],
-        director_info: [[], [Validators.required, this.fileValidator]],
-        shareholder_info: [[], [Validators.required, this.fileValidator]],
-        company_act: [[], [Validators.required, this.fileValidator]],
-        sst_approval_letter: [[], [Validators.required, this.fileValidator]],
-        appointment_letter: [[], [Validators.required, this.fileValidator]],
-        status: [null],
-      }),
+        documents: this.fb.group({
+    // Shared fields for both types
+    registered_account_cert: [[], [Validators.required, this.fileValidator]],
+    appointment_letter: [[], [Validators.required, this.fileValidator]],
+    sst_approval_letter: [[], [Validators.required, this.fileValidator]],
+
+    // Private company only fields
+    ssm: [[], []],
+    director_info: [[], []],
+    company_act: [[], []],
+    business_address_info: [[], []],
+    shareholder_info: [[], []],
+
+    // Sole Ownership only fields
+    business_registration_certificate_form_d: [[], []],
+    owner_info: [[], []],
+    business_info: [[], []],
+
+    status: [null],
+  }),
       bankGuarantee: this.fb.group({
         companyName: [null],
         registration_no: [null],
@@ -356,6 +364,33 @@ export class VerificationFormComponent {
     },
   };
 
+  setDocumentValidators(company_type: string) {
+  const docs = this.verificationForm.get('documents') as FormGroup;
+
+  // Clear all validators first
+  Object.keys(docs.controls).forEach(key => docs.get(key)?.clearValidators());
+
+  // Shared fields
+  ['registered_account_cert', 'appointment_letter', 'sst_approval_letter'].forEach(key => {
+    docs.get(key)?.setValidators([Validators.required, this.fileValidator]);
+  });
+
+  if (company_type === 'private limited') {
+    ['ssm', 'director_info', 'company_act', 'business_address_info', 'shareholder_info'].forEach(key => {
+      docs.get(key)?.setValidators([Validators.required, this.fileValidator]);
+    });
+  }
+
+  if (company_type === 'sole ownership') {
+    ['business_registration_certificate_form_d', 'owner_info', 'business_info'].forEach(key => {
+      docs.get(key)?.setValidators([Validators.required, this.fileValidator]);
+    });
+  }
+
+  // Update validity
+  Object.keys(docs.controls).forEach(key => docs.get(key)?.updateValueAndValidity());
+}
+
   onStepChange(index: number) {    
     this.step = index + 1; // Adjust step to match 1-based index
   }
@@ -376,6 +411,7 @@ export class VerificationFormComponent {
     if (this.applicationId) {
       this.setFromDataValue();
     }
+    this.setDocumentValidators(this.company_type)
     if(this.roleId !== 'agency'){
       this.verificationForm.get('confirmation.type')?.valueChanges.subscribe(type => {
         const dataInfoArray = this.verificationForm.get('confirmation.dataInfo') as FormArray;
@@ -410,11 +446,16 @@ export class VerificationFormComponent {
         const data = res.data;
         this.responseData = data;
         this.userPersonalData = data.user;
+        this.company_type = data?.user?.company_type; 
         if(data.user){
-          this.verificationForm.get('user')?.patchValue({
+          
+          this.verificationForm.get('information')?.patchValue({
             companyName: data.user.company_name,
             ssmNo: data.user.ssm_no,
-
+          picName: data?.user?.pic_name || null,
+          email: data?.user?.email || null,
+          phoneNumber: data?.user?.phone_no || null,
+          businessEndDate: data?.user?.business_expiration_date || null,
           })
         }        
         
@@ -422,6 +463,9 @@ export class VerificationFormComponent {
         if (data.information) {
           this.verificationForm.get('information')?.patchValue({
             companyName: data.user.company_name,
+            businessEndDate: data.user.business_expiration_date
+              ? new Date(data.user.business_expiration_date)
+              : null,
             registration_no: data.information.registration_no,
             mof_start_date: data.information.mof_start_date
               ? new Date(data.information.mof_start_date)
@@ -437,6 +481,11 @@ export class VerificationFormComponent {
             issued_capital: data.information.issued_capital,
             office_address: data.information.office_address,
             status: data.information.status,
+                      picName: data?.user?.pic_name || null,
+          email: data?.user?.email || null,
+          phoneNumber: data?.user?.phone_no || null,
+           ssmNo: data?.user?.ssm_no,
+          //businessEndDate: data?.user?.business_expiration_date || null,
           });
         }
 
@@ -545,7 +594,9 @@ export class VerificationFormComponent {
         if (data.documents) {
           
           const documentControls: any = {};
-          const docMapping = [
+          let docMapping = [];
+          if(this.company_type == 'private limited'){
+          docMapping = [
             { key: 'ssm', location: 'ssm_location', name: 'ssm_original_name' },
             {
               key: 'registered_account_cert',
@@ -582,7 +633,37 @@ export class VerificationFormComponent {
               location: 'appointment_letter_location',
               name: 'appointment_letter_original_name',
             },
+          ];}else{
+            
+            docMapping = [
+            { key: 'business_registration_certificate_form_d', location: 'business_registration_certificate_form_d_location', name: 'business_registration_certificate_form_d_original_name' },
+            {
+              key: 'registered_account_cert',
+              location: 'registered_account_cert_location',
+              name: 'registered_account_cert_original_name',
+            },
+            {
+              key: 'business_info',
+              location: 'business_info_location',
+              name: 'business_info_original_name',
+            },
+            {
+              key: 'owner_info',
+              location: 'owner_info_location',
+              name: 'owner_info_original_name',
+            },
+            {
+              key: 'sst_approval_letter',
+              location: 'sst_approval_letter_location',
+              name: 'sst_approval_letter_original_name',
+            },
+            {
+              key: 'appointment_letter',
+              location: 'appointment_letter_location',
+              name: 'appointment_letter_original_name',
+            },
           ];
+          }
 
           docMapping.forEach((doc) => {
             if (data.documents[doc.location]) {
@@ -713,18 +794,32 @@ export class VerificationFormComponent {
         return this.verificationForm.get('personnel')?.valid || false;
       case 5:
         const documents = this.verificationForm.get('documents');
+         const companyType = this.company_type;
         if (documents) {
           // Check all required documents are uploaded
-          const requiredDocs = [
-            'ssm',
-            'registered_account_cert',
-            'business_address_info',
-            'director_info',
-            'shareholder_info',
-            'company_act',
-            'sst_approval_letter',
-            'appointment_letter',
-          ];
+    let requiredDocs: string[] = [];
+
+    if (companyType === 'Private') {
+      requiredDocs = [
+        'ssm',
+        'registered_account_cert',
+        'business_address_info',
+        'director_info',
+        'shareholder_info',
+        'company_act',
+        'sst_approval_letter',
+        'appointment_letter',
+      ];
+    } else if (companyType === 'Sole Ownership') {
+      requiredDocs = [
+        'business_registration_certificate_form_d', // Sijil Pendaftaran Perniagaan (Form D)
+        'registered_account_cert',
+        'owner_info',
+        'appointment_letter',
+        'business_info',
+        'sst_approval_letter',
+      ];
+    }
 
           const allDocsUploaded = requiredDocs.every(
             (doc) => documents.get(doc)?.value?.length > 0
@@ -1093,64 +1188,66 @@ export class VerificationFormComponent {
     }
 
     // Handle documents (file uploads)
-    if (formGroupValue.documents) {
-      Object.keys(formGroupValue.documents).forEach((key) => {
-        const value = formGroupValue.documents[key];
+if (formGroupValue.documents) {
+  const docs = formGroupValue.documents;
+  const companyType = this.company_type; // get company type
 
-        if (value !== null && value !== undefined) {
-          if (Array.isArray(value)) {
-            // Handle file arrays
-            value.forEach((fileItem, i) => {
-              // Try to extract the actual file from different possible structures
-              let file = null;
+  // Determine allowed document keys based on company type
+  let allowedKeys: string[] = [];
+  if (companyType === 'private limited') {
+    allowedKeys = [
+      'ssm',
+      'registered_account_cert',
+      'director_info',
+      'shareholder_info',
+      'company_act',
+      'appointment_letter',
+      'sst_approval_letter',
+      'business_address_info',
+    ];
+  } else if (companyType === 'sole ownership') {
+    allowedKeys = [
+      'business_registration_certificate_form_d', // Sijil Pendaftaran Perniagaan (Form D)
+      'registered_account_cert',
+      'owner_info',
+      'appointment_letter',
+      'business_info',
+      'sst_approval_letter',
+    ];
+  }
+  
+  Object.keys(docs).forEach((key) => {
+    if (!allowedKeys.includes(key)) return; // Skip fields not allowed for this company type
 
-              if (fileItem instanceof File) {
-                file = fileItem;
-              } else if (fileItem && fileItem.originFileObj) {
-                file = fileItem.originFileObj;
-              } else if (fileItem && fileItem.file) {
-                file = fileItem.file;
-              } else if (
-                fileItem &&
-                typeof fileItem === 'object' &&
-                fileItem.constructor === File
-              ) {
-                file = fileItem;
-              }
+    const value = docs[key];
+    if (value !== null && value !== undefined) {
+      if (Array.isArray(value)) {
+        value.forEach((fileItem, i) => {
+          let file: File | null = null;
 
-              if (file instanceof File) {
-                // For arrays, you might want to use indexed approach or the same key
-                formData.append(`data[documents][${key}]`, file, file.name);
-              } else {
-                console.warn(`Invalid file object for ${key}[${i}]:`, fileItem);
-              }
-            });
-          } else if (value instanceof File) {
-            // Handle single file
-            formData.append(`data[documents][${key}]`, value, value.name);
-          } else if (value && typeof value === 'object') {
-            // Handle object that might contain a file
-            let file = null;
-
-            if (value.originFileObj) {
-              file = value.originFileObj;
-            } else if (value.file) {
-              file = value.file;
-            }
-
-            if (file instanceof File) {
-              formData.append(`data[documents][${key}]`, file, file.name);
-            } else {
-              console.warn(`Invalid file object for ${key}:`, value);
-            }
-          } else {
-            console.warn(`Unsupported document type for ${key}:`, value);
+          if (fileItem instanceof File) {
+            file = fileItem;
+          } else if (fileItem?.originFileObj) {
+            file = fileItem.originFileObj;
+          } else if (fileItem?.file) {
+            file = fileItem.file;
           }
-        }
-      });
-      // Add status once after all documents
-      formData.append(`data[documents][status]`, 'save');
+
+          if (file instanceof File) {
+            formData.append(`data[documents][${key}]`, file, file.name);
+          } else {
+            console.warn(`Invalid file object for ${key}[${i}]:`, fileItem);
+          }
+        });
+      } else if (value instanceof File) {
+        formData.append(`data[documents][${key}]`, value, value.name);
+      }
     }
+  });
+
+  // Add documents step status
+  formData.append(`data[documents][status]`, 'save');
+}
 
     // Handle confirmation object
     if (formGroupValue.confirmation) {
@@ -1190,6 +1287,7 @@ export class VerificationFormComponent {
   }
 
   saveDraft() {
+    
     // Mark current step as touched to show validation errors
     this.markCurrentStepAsTouched();
 
@@ -1273,6 +1371,7 @@ export class VerificationFormComponent {
   }
 
   private proceedWithSaveDraft() {
+    
     let formGroupValue = this.verificationForm.value;
     const formData = new FormData();
 
@@ -1388,67 +1487,68 @@ export class VerificationFormComponent {
         });
       }
     } else if (this.step == 5) {
-      if (formGroupValue.documents) {
-        Object.keys(formGroupValue.documents).forEach((key) => {
-          const value = formGroupValue.documents[key];
+  if (formGroupValue.documents) {
+    const docs = formGroupValue.documents;
+    const companyType = this.company_type; // or wherever your company_type is stored
 
-          if (value !== null && value !== undefined) {
-            if (Array.isArray(value)) {
-              // Handle file arrays
-              value.forEach((fileItem, i) => {
-                // Try to extract the actual file from different possible structures
-                let file = null;
-
-                if (fileItem instanceof File) {
-                  file = fileItem;
-                } else if (fileItem && fileItem.originFileObj) {
-                  file = fileItem.originFileObj;
-                } else if (fileItem && fileItem.file) {
-                  file = fileItem.file;
-                } else if (
-                  fileItem &&
-                  typeof fileItem === 'object' &&
-                  fileItem.constructor === File
-                ) {
-                  file = fileItem;
-                }
-
-                if (file instanceof File) {
-                  formData.append(`data[documents][${key}]`, file, file.name);
-                } else {
-                  console.warn(
-                    `Invalid file object for ${key}[${i}]:`,
-                    fileItem
-                  );
-                }
-              });
-            } else if (value instanceof File) {
-              // Handle single file
-              formData.append(`data[documents][${key}]`, value, value.name);
-            } else if (value && typeof value === 'object') {
-              // Handle object that might contain a file
-              let file = null;
-
-              if (value.originFileObj) {
-                file = value.originFileObj;
-              } else if (value.file) {
-                file = value.file;
-              }
-
-              if (file instanceof File) {
-                formData.append(`data[documents][${key}]`, file, file.name);
-              } else {
-                console.warn(`Invalid file object for ${key}:`, value);
-              }
-            } else {
-              console.warn(`Unsupported document type for ${key}:`, value);
-            }
-          }
-        });
-      }
-      // FIX: Add status for documents step
-      formData.append(`data[status]`, 'save');
+    // Determine allowed document keys based on company type
+    let allowedKeys: string[] = [];
+    if (companyType === 'private limited') {
+      allowedKeys = [
+        'ssm',
+        'registered_account_cert',
+        'director_info',
+        'shareholder_info',
+        'company_act',
+        'appointment_letter',
+        'sst_approval_letter',
+        'business_address_info',
+      ];
+    } else if (companyType === 'sole ownership') {
+      allowedKeys = [
+        'business_registration_certificate_form_d', // Sijil Pendaftaran Perniagaan (Form D)
+        'registered_account_cert',
+        'owner_info',
+        'appointment_letter',
+        'business_info',
+        'sst_approval_letter',
+      ];
     }
+
+    Object.keys(docs).forEach((key) => {
+      if (!allowedKeys.includes(key)) return; // Skip fields not allowed for this company type
+
+      const value = docs[key];
+      if (value !== null && value !== undefined) {
+        if (Array.isArray(value)) {
+          value.forEach((fileItem, i) => {
+            let file = null;
+
+            if (fileItem instanceof File) {
+              file = fileItem;
+            } else if (fileItem?.originFileObj) {
+              file = fileItem.originFileObj;
+            } else if (fileItem?.file) {
+              file = fileItem.file;
+            }
+
+            if (file instanceof File) {
+              formData.append(`data[documents][${key}]`, file, file.name);
+            } else {
+              console.warn(`Invalid file object for ${key}[${i}]:`, fileItem);
+            }
+          });
+        } else if (value instanceof File) {
+          formData.append(`data[documents][${key}]`, value, value.name);
+        }
+      }
+    });
+
+    // Add documents step status
+    formData.append(`data[status]`, 'save');
+  }
+}
+
 
           
     // Submit the form
@@ -1762,7 +1862,7 @@ export class VerificationFormComponent {
 
   // New preview functionality
   showPreview(controlName: string) {
-    debugger;
+    
     const files = this.verificationForm.get(['documents', controlName])        
       ?.value as NzUploadFile[];      
       console.log('showPreview files:', files); 
@@ -1786,7 +1886,7 @@ export class VerificationFormComponent {
   }
 
   createPreviewUrl(file: File) {
-    debugger;
+    
     if (file.type === 'application/pdf') {
       const blobUrl = URL.createObjectURL(file);
       // Add viewer params here

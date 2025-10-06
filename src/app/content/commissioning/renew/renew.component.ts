@@ -160,7 +160,7 @@ export class RenewComponent {
   this.commissioning.getCommissioningById(this.applicationId).subscribe({
     next: (res) => {      
       this.commissioningData = res.data; // store whole API data
-      debugger
+      
       this.loadingState = false;
     },
     error: (err) => {
