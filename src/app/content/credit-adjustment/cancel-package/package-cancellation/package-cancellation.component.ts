@@ -70,6 +70,7 @@ import { NzMessageComponent, NzMessageService } from 'ng-zorro-antd/message';
 export class PackageCancellationComponent implements OnInit {
   filterForm!: FormGroup;
   cancellationForm!: FormGroup;
+  packageId: any;
   clientsList = [
     { value: 'client1', label: 'Media Kreatif Sdn. Bhd' },
     { value: 'client2', label: 'Healthy Fit Sdn. Bhd' },
@@ -90,7 +91,7 @@ export class PackageCancellationComponent implements OnInit {
   role = 1;
 
   initializeUserType() {
-    if (this.userTypeId == 'admin') {
+    if (this.userTypeId == 'admin' || this.userTypeId == 'provider') {
       this.role = 1;
     } else if (this.userTypeId == 'rtm') {
       this.role = 4;
@@ -129,6 +130,7 @@ export class PackageCancellationComponent implements OnInit {
     private activatedRoute: ActivatedRoute,
     private message: NzMessageService
   ) {
+    this.packageId = this.activatedRoute.snapshot.paramMap.get('packageId');
     this.filterForm = this.fb.group({
       mediaType: [null],
       clientNo: [null],
@@ -154,9 +156,25 @@ ngOnInit(): void {
     this.cancellationForm.get('approverReason')?.updateValueAndValidity();
   }
   // ✅ Check if packageData is passed via router state
-  const nav = history.state;
-  if (nav && nav.packageData) {
-        this.packageApi.getPackage(nav.packageData?.contractNo, 28).subscribe({
+  if(this.packageId) {
+    
+    this.getPackageData();
+    this.currentStep = 2;
+  }
+  
+
+  // this.activatedRoute.queryParams.subscribe((params) => {
+  //   if (params['user']) {
+  //     this.userTypeId = params['user'];
+  //   }
+  //   if (!this.packageData) {
+  //     this.initializeFlowBasedOnUserType(); // fallback only if not from SEMAK
+  //   }
+  // });
+}
+
+getPackageData(){
+  this.packageApi.getPackageById(this.packageId).subscribe({
       next: (res) => {
         if (res?.status) {
           this.packageData = res.data;  // ✅ store API response in packageData
@@ -171,18 +189,8 @@ ngOnInit(): void {
         this.message.error(err?.error?.message || 'Ralat semasa memanggil API kontrak.');
       }
     });
-    this.currentStep = 2; // skip search
-  }
-
-  // this.activatedRoute.queryParams.subscribe((params) => {
-  //   if (params['user']) {
-  //     this.userTypeId = params['user'];
-  //   }
-  //   if (!this.packageData) {
-  //     this.initializeFlowBasedOnUserType(); // fallback only if not from SEMAK
-  //   }
-  // });
 }
+
 getCancellationError(): string | undefined {
   const control = this.cancellationForm.get('cancellationReason');
   if (control?.invalid && control.touched) {
@@ -305,16 +313,16 @@ confirmCancellation() {
   else if (this.role === 4) resultType = 8; // ✅ Provider
   else if (this.role === 5) resultType = 9; // ✅ Approver
   const payload = {
-    package_id: this.packageData?.id,
-    reason: this.cancellationReason,
-    user_id: this.userId,
+    ad_package_id: this.packageData?.id,
+    client_cancellation_reason: this.cancellationReason,
   };
 
   console.log('Cancelling package:', payload);
 
   this.packageApi.submitCancellation(payload).subscribe({
     next: (res: any) => {
-      if (res?.status) {
+      if (res?.success) {
+        
         this.message.success('Pembatalan berjaya dihantar.');
         this.router.navigate(['/result/advertisement_material'], {
           queryParams: { resultType, advertisementId: this.advertisingId || null },
@@ -324,6 +332,7 @@ confirmCancellation() {
       }
     },
     error: (err: any) => {
+      
       this.message.error(err?.error?.message || 'Ralat semasa menghantar pembatalan.');
     }
   });
@@ -338,24 +347,37 @@ confirmCancellation() {
       nzContent: 'Adakah anda pasti ingin hantar maklumat pembatalan pakej iklan ini ?',
       nzOkText: 'Ya',
       nzOkType: 'primary',
-      nzOnOk: () => this.confirmSubmission(),
+      nzOnOk: () => this.confirmSubmissionProviderAccept(),
       nzCancelText: 'Tidak',
     });
   }
 
-  confirmSubmission() {
-    let resultType = 0;
-    if (this.role === 2 || this.role === 3) resultType = 7;
-    else if (this.role === 1) resultType = 8;
-    else if (this.role === 5) resultType = 9;
-
+  confirmSubmissionProviderAccept() {
+    let resultType = '15';
+    
     console.log('Submitting to Approver:', {
       contractNumber: this.packageData.contractNo,
     });
 
-    this.router.navigate(['/result/advertisement_material'], {
+    const payload = {
+      ad_package_id: this.packageId,
+      ad_package_cancellation_id: this.packageData?.id,
+    };
+
+this.packageApi.providerApproveCancellation(payload).subscribe({
+    next: (res) => {
+      this.message.success(res?.message || 'Maklumat berjaya dihantar.');
+      this.router.navigate(['/result/advertisement_material'], {
       queryParams: { resultType, advertisementId: this.advertisingId || null },
     });
+    },
+    error: (err: any) => {
+      this.message.error(err?.error?.message ||  'Ralat semasa menghantar maklumat.');
+      console.error(err);
+    },
+  });
+
+    
   }
 
   // --- Approver Methods (role = 5) ---

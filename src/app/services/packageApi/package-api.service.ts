@@ -34,13 +34,23 @@ export class PackageApiService {
     );
   }
 
-submitCancellation(payload: {
-  package_id: any;
-  reason: any;
-  user_id?: any | null;
-}): Observable<any> {
+  getPackageById(package_id: string): Observable<any> {
+    let query = `?package_id=${package_id}`;
+    return this.http.get<any>(
+      `${this.apiUrl}/creditadjustment/fetch/get-ad-package-by-id${query}`
+    );
+  }
+
+submitCancellation(payload: any): Observable<any> {
   return this.http.post<any>(
-    `${this.apiUrl}/creditadjustment/ad-package/reason`,
+    `${this.apiUrl}/ad-package-cancellations/request`,
+    payload
+  );
+}
+
+providerApproveCancellation(payload: any): Observable<any> {
+  return this.http.post<any>(
+    `${this.apiUrl}/ad-package-cancellations/preparer-check`,
     payload
   );
 }

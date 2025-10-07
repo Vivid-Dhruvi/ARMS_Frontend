@@ -82,7 +82,7 @@ export class ListCancelpackageComponent {
   role = 1;
 
   initializeUserType() {
-    if (this.userTypeId == 'admin') {
+    if (this.userTypeId == 'admin' || this.userTypeId == 'provider') {
       this.role = 1;
     } else if (this.userTypeId == 'rtm') {
       this.role = 4;
@@ -192,7 +192,7 @@ export class ListCancelpackageComponent {
     {
       label: 'Lihat',
       icon: 'eye',
-      callback: (row: any) => this.setPackageId(row.id),
+      callback: (row: any) => { this.setPackageId(row.ad_package_id)},
     },
   ];
 
@@ -295,12 +295,13 @@ export class ListCancelpackageComponent {
     this.packageId = id;
     console.log('setpackageId', this.packageId);
     if (navigate) {
-      if (['1', '8', '9', '10'].includes(this.userTypeId)) {
-        this.router.navigate(['/dashboard/advertisement_package/edit', id]);
-      } else if (['2', '3', '4', '5', '6', '7'].includes(this.userTypeId)) {
-        this.router.navigate(['/dashboard/advertisement_package/edit', id]);
-      } else if (['11'].includes(this.userTypeId)) {
-        this.router.navigate(['/dashboard/advertisement_package/receipt', id]);
+      
+      if ([1, 8, 9, 10].includes(this.role)) {
+        this.router.navigate(['/dashboard/credit_adjustment/cancellation', id]);
+      } else if ([2, 3, 4, 5, 6, 7].includes(this.role)) {
+        this.router.navigate(['/dashboard/credit_adjustment/cancellation', id]);
+      } else if ([11].includes(this.role)) {
+        this.router.navigate(['/dashboard/credit_adjustment/cancellation', id]);
       }
     }
   }
@@ -445,6 +446,7 @@ getClientsList() {
             receiptDate: data.receipt_date || '-',
             statusId: this.statusTranslation[data?.cancel_status] || data?.cancel_status || '-',
             statusDesc: this.statusTranslation[data?.cancel_status] || data?.cancel_status || '-',
+            ad_package_id: data.ad_package_id || ''
           }));
           this.tableProperties.total = adsData.totalRecords || 0;
         } else {

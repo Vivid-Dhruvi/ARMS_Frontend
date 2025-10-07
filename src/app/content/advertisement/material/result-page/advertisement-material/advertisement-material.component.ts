@@ -74,7 +74,9 @@ export class AdvertisementMaterialComponent implements OnInit {
        case '13': //MODUL PELARASAN KREDIT -  PEMBAYARAN BALIK ( PELULUS )
         return { heading: 'Maklumat telah dihantar untuk semakan agensi / klien !', text: 'Sila semak emel anda untuk maklumat lanjut' };  
        case '14': //2 Bank gaurantee submit by agency
-        return { heading: 'Tahniah, Maklumat Jaminan Bank anda telah berjaya dihantar untuk disemak!', text: 'Sila semak emel untuk semakan permohonan anda' };  
+        return { heading: 'Tahniah, Maklumat Jaminan Bank anda telah berjaya dihantar untuk disemak!', text: 'Sila semak emel untuk semakan permohonan anda' }; 
+      case '15': //Module 6 Pakej provider submitted
+        return { heading: 'Permohonan berjaya dihantar !', text: 'Permohonan ini dalam proses pembayaran dan telah hantar ke pelulus untuk semakan' }; 
       default:
         return { heading: 'Keputusan', text: '' };
     }

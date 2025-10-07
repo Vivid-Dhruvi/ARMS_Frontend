@@ -431,29 +431,9 @@ export const routes: Routes = [
             data: { breadcrumb: 'Mohon Pembatalan Pakej' },
           },
           {
-            path: 'new/:userId',
-            component: NewComponent,
-            data: { breadcrumb: 'Pentauliahan' },
-          },
-          {
-            path: 'renew',
-            component: RenewComponent,
-            data: { breadcrumb: 'Pentauliahan Pembaharuan' },
-          },
-          {
-            path: 'renew/:userId',
-            component: RenewComponent,
-            data: { breadcrumb: 'Pentauliahan' },
-          },
-          {
-            path: 'bank_guarantee',
-            component: BankGuaranteeComponent,
-            data: { breadcrumb: 'Pentauliahan' },
-          },
-          {
-            path: 'bank_guarantee/:commissionId',
-            component: BankGuaranteeComponent,
-            data: { breadcrumb: 'Pentauliahan' },
+            path: 'cancellation/:packageId',
+            component: PackageCancellationComponent,
+            data: { breadcrumb: 'Mohon Pembatalan Pakej' },
           },
         ],
       },
