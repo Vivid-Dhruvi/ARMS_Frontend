@@ -35,6 +35,7 @@ import { NzStepsModule } from 'ng-zorro-antd/steps';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
 import { PackageApiService } from '../../../../services/packageApi/package-api.service';
 import { NzMessageComponent, NzMessageService } from 'ng-zorro-antd/message';
+import { NzUploadComponent, NzUploadFile } from 'ng-zorro-antd/upload';
 
 @Component({
   selector: 'app-package-cancellation',
@@ -42,7 +43,6 @@ import { NzMessageComponent, NzMessageService } from 'ng-zorro-antd/message';
   imports: [
     CommonModule,
     FormsModule,
-    ListTableComponent,
     NzFormModule,
     NzCheckboxModule,
     ReactiveFormsModule,
@@ -63,6 +63,7 @@ import { NzMessageComponent, NzMessageService } from 'ng-zorro-antd/message';
     NzStepsModule,
     NzDescriptionsModule,
     NzTableComponent,
+    NzUploadComponent,
   ],
   templateUrl: './package-cancellation.component.html',
   styleUrl: './package-cancellation.component.scss',
@@ -84,6 +85,8 @@ export class PackageCancellationComponent implements OnInit {
   contractNumber: string = '';
   packageData: any = null;
   cancellationReason: string = '';
+  workflowStage: 'approverFirst' | 'bppReview' | 'approverFinal' =
+    'approverFirst';
 
   // Roles
   userTypeId = localStorage.getItem('user_type');
@@ -139,46 +142,98 @@ export class PackageCancellationComponent implements OnInit {
 
     this.cancellationForm = this.fb.group({
       contractNumber: ['', Validators.required],
-      cancellationReason: ['',Validators.required],
+      cancellationReason: ['', Validators.required],
       approverReason: [''],
+      approver_document_path: [null],
+      bpp_review_comment: [''],
     });
   }
 
-ngOnInit(): void {
-  this.initializeUserType();
-  if (this.role === 2 || this.role === 3) {
-    this.cancellationForm.get('cancellationReason')?.setValidators([Validators.required]);
-    this.cancellationForm.get('cancellationReason')?.updateValueAndValidity();
+  ngOnInit(): void {
+    this.initializeUserType();
+    if (this.role === 2 || this.role === 3) {
+      this.cancellationForm
+        .get('cancellationReason')
+        ?.setValidators([Validators.required]);
+      this.cancellationForm.get('cancellationReason')?.updateValueAndValidity();
+    }
+
+    if (this.role === 5) {
+      this.cancellationForm
+        .get('approverReason')
+        ?.setValidators([Validators.required]);
+      this.cancellationForm.get('approverReason')?.updateValueAndValidity();
+
+      this.cancellationForm
+        .get('approver_document_path')
+        ?.setValidators([this.fileRequiredValidator]);
+      this.cancellationForm
+        .get('approver_document_path')
+        ?.updateValueAndValidity();
+    }
+    if (this.role === 4) {
+      this.cancellationForm
+        .get('bpp_review_comment')
+        ?.setValidators([Validators.required]);
+      this.cancellationForm.get('bpp_review_comment')?.updateValueAndValidity();
+    }
+
+    if (this.packageId) {
+      this.getPackageData();
+      this.currentStep = 2;
+    }
   }
 
-  if (this.role === 5) {
-    this.cancellationForm.get('approverReason')?.setValidators([Validators.required]);
-    this.cancellationForm.get('approverReason')?.updateValueAndValidity();
-  }
-  // ✅ Check if packageData is passed via router state
-  if(this.packageId) {
-    
-    this.getPackageData();
-    this.currentStep = 2;
-  }
-  
-
-  // this.activatedRoute.queryParams.subscribe((params) => {
-  //   if (params['user']) {
-  //     this.userTypeId = params['user'];
-  //   }
-  //   if (!this.packageData) {
-  //     this.initializeFlowBasedOnUserType(); // fallback only if not from SEMAK
-  //   }
-  // });
-}
-
-getPackageData(){
-  this.packageApi.getPackageById(this.packageId).subscribe({
+  getPackageData() {
+    this.packageApi.getPackageById(this.packageId).subscribe({
       next: (res) => {
         if (res?.status) {
-          this.packageData = res.data;  // ✅ store API response in packageData
+          this.packageData = res.data; // ✅ store API response in packageData
           this.currentStep = 2;
+          debugger;
+          const approverData = this.packageData.cancellation[0];
+
+          if (approverData?.bpp_review_comment) {
+            this.cancellationForm.patchValue({
+              bpp_review_comment: approverData?.bpp_review_comment,
+            });
+            // If BPP has reviewed, approver sees readonly + Accept/Reject
+            if (this.role === 5) {
+              this.workflowStage = 'approverFinal';
+            }
+          } else if (approverData?.approver_comment) {
+            // Approver already submitted, waiting for BPP
+            if (this.role === 4) this.workflowStage = 'bppReview';
+          } else {
+            this.workflowStage = 'approverFirst';
+          }
+          // Patch Approver comment
+          if (approverData?.approver_comment) {
+            this.cancellationForm.patchValue({
+              approverReason: approverData?.approver_comment || null,
+            });
+          }
+
+          // Patch Approver PDF as NzUploadFile
+          if (approverData?.approver_document_url) {
+            const fileObj: NzUploadFile = {
+              uid: '-1',
+              name: approverData.approver_document_name || 'document.pdf',
+              status: 'done',
+              url: approverData.approver_document_url,
+              response: 'Server response',
+            };
+
+            this.cancellationForm
+              .get('approver_document_path')
+              ?.setValue(fileObj);
+          }
+
+          if (approverData?.bpp_review_comment) {
+            this.cancellationForm.patchValue({
+              bpp_review_comment: approverData?.bpp_review_comment || null,
+            });
+          }
         } else {
           this.packageData = null;
           this.message.error('Kontrak tidak ditemui.');
@@ -186,23 +241,48 @@ getPackageData(){
       },
       error: (err) => {
         console.error('Error fetching contract:', err);
-        this.message.error(err?.error?.message || 'Ralat semasa memanggil API kontrak.');
-      }
+        this.message.error(
+          err?.error?.message || 'Ralat semasa memanggil API kontrak.'
+        );
+      },
     });
-}
-
-getCancellationError(): string | undefined {
-  const control = this.cancellationForm.get('cancellationReason');
-  if (control?.invalid && control.touched) {
-    if (control.errors?.['required']) {
-      return 'Sila masukkan ulasan sebab pembatalan.';
-    }
   }
-  return undefined; // <-- changed from null
-}
 
+  getCancellationError(): string | undefined {
+    const control = this.cancellationForm.get('cancellationReason');
+    if (control?.invalid && control.touched) {
+      if (control.errors?.['required']) {
+        return 'Sila masukkan ulasan sebab pembatalan.';
+      }
+    }
+    return undefined; // <-- changed from null
+  }
 
+  uploadChange(event: any, controlName: string): void {
+    debugger;
+    const file = event.file?.originFileObj;
+    if (!file) return;
 
+    const validTypes = ['application/pdf'];
+    if (!validTypes.includes(file.type)) {
+      this.cancellationForm.get(controlName)?.setErrors({ fileInvalid: true });
+      return;
+    }
+
+    // Save the File object directly
+    this.cancellationForm.get(controlName)?.setValue(file);
+    this.cancellationForm.get(controlName)?.updateValueAndValidity();
+  }
+
+  fileRequiredValidator(control: any) {
+    return control.value ? null : { fileRequired: true };
+  }
+
+  getFileName(controlName: string): string {
+    debugger;
+    const file = this.cancellationForm.get(controlName)?.value as File;
+    return file ? file.name : '';
+  }
   initializeFlowBasedOnUserType() {
     if (!(this.role === 2 || this.role === 3)) {
       // Provider or Approver → skip search
@@ -233,7 +313,7 @@ getCancellationError(): string | undefined {
     this.packageApi.getPackage(contractNo, this.userId).subscribe({
       next: (res) => {
         if (res?.status) {
-          this.packageData = res.data;  // ✅ store API response in packageData
+          this.packageData = res.data; // ✅ store API response in packageData
           this.currentStep = 2;
         } else {
           this.packageData = null;
@@ -243,108 +323,81 @@ getCancellationError(): string | undefined {
       error: (err) => {
         this.packageData = null;
         console.error('Error fetching contract:', err);
-        this.message.error(err?.error?.message || 'Ralat semasa memanggil API kontrak.');
-      }
+        this.message.error(
+          err?.error?.message || 'Ralat semasa memanggil API kontrak.'
+        );
+      },
     });
   }
-
 
   proceedToReason() {
     this.currentStep = 3;
   }
 
-  // submitCancellation() {
-  //   this.cancellationReason =
-  //     this.cancellationForm.get('cancellationReason')?.value;
-
-  //   this.modal.confirm({
-  //     nzTitle: 'Adakah anda pasti?',
-  //     nzContent: 'Adakah anda pasti ingin batal pakej iklan ini ?',
-  //     nzOkText: 'Ya',
-  //     nzOkType: 'primary',
-  //     nzOnOk: () => this.confirmCancellation(),
-  //     nzCancelText: 'Tidak',
-  //   });
-  // }
-
-  // confirmCancellation() {
-  //   let resultType = 0;
-  //   if (this.role === 2 || this.role === 3) resultType = 7; // ✅ Client
-  //   else if (this.role === 4) resultType = 8; // ✅ Provider
-  //   else if (this.role === 5) resultType = 9; // ✅ Approver
-
-  //   console.log('Cancelling package from Client:', {
-  //     contractNumber: this.contractNumber,
-  //     reason: this.cancellationReason,
-  //   });
-
-  //   this.router.navigate(['/result/advertisement_material'], {
-  //     queryParams: { resultType, advertisementId: this.advertisingId || null },
-  //   });
-  // }
-
   submitCancellation() {
-  if (this.cancellationForm.invalid) {
-    // Mark all controls as touched to trigger nzErrorTip
-    this.cancellationForm.markAllAsTouched();
-    //this.message.error('Sila isi semua maklumat yang diperlukan.');
-    return;
-  }
-  this.cancellationReason = this.cancellationForm.get('cancellationReason')?.value;
-
-  if (!this.cancellationReason || this.cancellationReason.trim() === '') {
-    this.message.error('Sila isi ulasan sebab pembatalan.');
-    return;
-  }
-
-  this.modal.confirm({
-    nzTitle: 'Adakah anda pasti?',
-    nzContent: 'Adakah anda pasti ingin batal pakej iklan ini?',
-    nzOkText: 'Ya',
-    nzOkType: 'primary',
-    nzOnOk: () => this.confirmCancellation(),
-    nzCancelText: 'Tidak',
-  });
-}
-
-confirmCancellation() {
-  let resultType = 0;
-  if (this.role === 2 || this.role === 3) resultType = 7; // ✅ Client
-  else if (this.role === 4) resultType = 8; // ✅ Provider
-  else if (this.role === 5) resultType = 9; // ✅ Approver
-  const payload = {
-    ad_package_id: this.packageData?.id,
-    client_cancellation_reason: this.cancellationReason,
-  };
-
-  console.log('Cancelling package:', payload);
-
-  this.packageApi.submitCancellation(payload).subscribe({
-    next: (res: any) => {
-      if (res?.success) {
-        
-        this.message.success('Pembatalan berjaya dihantar.');
-        this.router.navigate(['/result/advertisement_material'], {
-          queryParams: { resultType, advertisementId: this.advertisingId || null },
-        });
-      } else {
-        this.message.error(res.message || 'Pembatalan gagal.');
-      }
-    },
-    error: (err: any) => {
-      
-      this.message.error(err?.error?.message || 'Ralat semasa menghantar pembatalan.');
+    if (this.cancellationForm.invalid) {
+      this.cancellationForm.markAllAsTouched();
+      return;
     }
-  });
-}
+    this.cancellationReason =
+      this.cancellationForm.get('cancellationReason')?.value;
 
+    if (!this.cancellationReason || this.cancellationReason.trim() === '') {
+      this.message.error('Sila isi ulasan sebab pembatalan.');
+      return;
+    }
+
+    this.modal.confirm({
+      nzTitle: 'Adakah anda pasti?',
+      nzContent: 'Adakah anda pasti ingin batal pakej iklan ini?',
+      nzOkText: 'Ya',
+      nzOkType: 'primary',
+      nzOnOk: () => this.confirmCancellation(),
+      nzCancelText: 'Tidak',
+    });
+  }
+
+  confirmCancellation() {
+    let resultType = 0;
+    if (this.role === 2 || this.role === 3) resultType = 7; // ✅ Client
+    else if (this.role === 4) resultType = 8; // ✅ Provider
+    else if (this.role === 5) resultType = 9; // ✅ Approver
+    const payload = {
+      ad_package_id: this.packageData?.id,
+      client_cancellation_reason: this.cancellationReason,
+    };
+
+    console.log('Cancelling package:', payload);
+
+    this.packageApi.submitCancellation(payload).subscribe({
+      next: (res: any) => {
+        if (res?.success) {
+          this.message.success('Pembatalan berjaya dihantar.');
+          this.router.navigate(['/result/advertisement_material'], {
+            queryParams: {
+              resultType,
+              advertisementId: this.advertisingId || null,
+            },
+          });
+        } else {
+          this.message.error(res.message || 'Pembatalan gagal.');
+        }
+      },
+      error: (err: any) => {
+        this.message.error(
+          err?.error?.message || 'Ralat semasa menghantar pembatalan.'
+        );
+      },
+    });
+  }
 
   // --- Provider Methods (role = 4) ---
 
   submitToApprover() {
     this.modal.confirm({
       nzTitle: 'Adakah anda pasti?',
-      nzContent: 'Adakah anda pasti ingin hantar maklumat pembatalan pakej iklan ini ?',
+      nzContent:
+        'Adakah anda pasti ingin hantar maklumat pembatalan pakej iklan ini ?',
       nzOkText: 'Ya',
       nzOkType: 'primary',
       nzOnOk: () => this.confirmSubmissionProviderAccept(),
@@ -354,30 +407,33 @@ confirmCancellation() {
 
   confirmSubmissionProviderAccept() {
     let resultType = '15';
-    
+
     console.log('Submitting to Approver:', {
       contractNumber: this.packageData.contractNo,
     });
-
+    debugger;
     const payload = {
-      ad_package_id: this.packageId,
-      ad_package_cancellation_id: this.packageData?.id,
+      ad_package_id: this.packageData?.cancellation[0]?.ad_package_id,
+      ad_package_cancellation_id: this.packageData?.cancellation[0]?.id,
     };
 
-this.packageApi.providerApproveCancellation(payload).subscribe({
-    next: (res) => {
-      this.message.success(res?.message || 'Maklumat berjaya dihantar.');
-      this.router.navigate(['/result/advertisement_material'], {
-      queryParams: { resultType, advertisementId: this.advertisingId || null },
+    this.packageApi.providerApproveCancellation(payload).subscribe({
+      next: (res) => {
+        this.message.success(res?.message || 'Maklumat berjaya dihantar.');
+        this.router.navigate(['/result/advertisement_material'], {
+          queryParams: {
+            resultType,
+            advertisementId: this.advertisingId || null,
+          },
+        });
+      },
+      error: (err: any) => {
+        this.message.error(
+          err?.error?.message || 'Ralat semasa menghantar maklumat.'
+        );
+        console.error(err);
+      },
     });
-    },
-    error: (err: any) => {
-      this.message.error(err?.error?.message ||  'Ralat semasa menghantar maklumat.');
-      console.error(err);
-    },
-  });
-
-    
   }
 
   // --- Approver Methods (role = 5) ---
@@ -396,7 +452,13 @@ this.packageApi.providerApproveCancellation(payload).subscribe({
   }
 
   submitApproval() {
-    if (this.cancellationForm.get('approverReason')?.valid) {
+    const approverControl = this.cancellationForm.get('approverReason');
+    const documentControl = this.cancellationForm.get('approver_document_path');
+
+    approverControl?.markAsTouched();
+    documentControl?.markAsTouched();
+
+    if (approverControl?.valid && documentControl?.valid) {
       this.modal.confirm({
         nzTitle: 'Adakah anda pasti?',
         nzContent:
@@ -409,35 +471,99 @@ this.packageApi.providerApproveCancellation(payload).subscribe({
     }
   }
 
-confirmApproval() {
-  const reason = this.cancellationForm.get('approverReason')?.value;
+  confirmApproval() {
+    const reason = this.cancellationForm.get('approverReason')?.value;
+    const file = this.cancellationForm.get('approver_document_path')?.value;
 
-  if (!this.selectedStatus) {
-    this.message.error('Sila pilih Setuju atau Tidak Setuju terlebih dahulu.');
-    return;
+    debugger;
+    const formData = new FormData();
+    formData.append(
+      'ad_package_id',
+      this.packageData?.cancellation[0]?.ad_package_id
+    );
+    formData.append(
+      'ad_package_cancellation_id',
+      this.packageData?.cancellation[0]?.id
+    );
+    formData.append('approver_document_path', file);
+    formData.append('approver_comment', reason);
+
+    // Call service instead of direct HTTP
+    this.packageApi.approveCancellation(formData).subscribe({
+      next: (res) => {
+        this.message.success(res?.message || 'Maklumat berjaya dihantar.');
+        let resultType = '12';
+        this.router.navigate(['/result/advertisement_material'], {
+          queryParams: {
+            resultType,
+            advertisementId: this.advertisingId || null,
+          },
+        });
+        this.cancellationForm.reset();
+      },
+      error: (err: any) => {
+        this.message.error(
+          err?.error?.message || 'Ralat semasa menghantar maklumat.'
+        );
+        console.error(err);
+      },
+    });
   }
 
-  const payload = {
-    reason: reason,
-    ad_package_id: this.packageData.ad_package_id,
-    checked: this.selectedStatus as 'agree' | 'disagree', // 👈 cast her
-    user_id: null
-  };
+  submitBPPApproval() {
+    const bppControl = this.cancellationForm.get('bpp_review_comment');
 
-  // Call service instead of direct HTTP
-  this.packageApi.approveCancellation(payload).subscribe({
-    next: (res) => {
-      this.message.success('Maklumat berjaya dihantar.');
-      this.showApproverForm = false;
-      this.cancellationForm.get('approverReason')?.reset();
-      this.selectedStatus = null;
-    },
-    error: (err: any) => {
-      this.message.error('Ralat semasa menghantar maklumat.');
-      console.error(err);
-    },
-  });
-}
+    bppControl?.markAsTouched();
+
+    if (bppControl?.valid) {
+      this.modal.confirm({
+        nzTitle: 'Adakah anda pasti?',
+        nzContent:
+          'Adakah anda pasti ingin hantar maklumat pembatalan pakej iklan ini ?',
+        nzOkText: 'Ya',
+        nzOkType: 'primary',
+        nzOnOk: () => this.confirmBPPApproval(),
+        nzCancelText: 'Tidak',
+      });
+    }
+  }
+
+  confirmBPPApproval() {
+    const reason = this.cancellationForm.get('bpp_review_comment')?.value;
+
+    debugger;
+    const formData = new FormData();
+    formData.append(
+      'ad_package_id',
+      this.packageData?.cancellation[0]?.ad_package_id
+    );
+    formData.append(
+      'ad_package_cancellation_id',
+      this.packageData?.cancellation[0]?.id
+    );
+    formData.append('bpp_review_comment', reason);
+
+    // Call service instead of direct HTTP
+    this.packageApi.approveBPPCancellation(formData).subscribe({
+      next: (res) => {
+        this.message.success(res?.message || 'Maklumat berjaya dihantar.');
+        let resultType = '12';
+        this.router.navigate(['/result/advertisement_material'], {
+          queryParams: {
+            resultType,
+            advertisementId: this.advertisingId || null,
+          },
+        });
+        this.cancellationForm.reset();
+      },
+      error: (err: any) => {
+        this.message.error(
+          err?.error?.message || 'Ralat semasa menghantar maklumat.'
+        );
+        console.error(err);
+      },
+    });
+  }
 
   // --- Common ---
   goBack() {

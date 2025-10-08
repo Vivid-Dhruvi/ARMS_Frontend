@@ -55,18 +55,19 @@ providerApproveCancellation(payload: any): Observable<any> {
   );
 }
 
-  approveCancellation(payload: {
-    reason?: any;
-    ad_package_id?: any;
-    checked?: 'agree' | 'disagree';
-    user_id?: any | null;
-  }): Observable<any> {
+  approveCancellation(payload: any): Observable<any> {
     return this.http.post<any>(
-      `${this.apiUrl}/creditadjustment/status/check`,
+      `${this.apiUrl}/ad-package-cancellations/approver-check`,
       payload
     );
   }
 
+  approveBPPCancellation(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}/ad-package-cancellations/bpp-review`,
+      payload
+    );
+  }
 
   getPackageDataDummy(): Observable<any> {
     return new Observable((observer) => {
