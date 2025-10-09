@@ -77,6 +77,14 @@ export class AdvertisementMaterialComponent implements OnInit {
         return { heading: 'Tahniah, Maklumat Jaminan Bank anda telah berjaya dihantar untuk disemak!', text: 'Sila semak emel untuk semakan permohonan anda' }; 
       case '15': //Module 6 Pakej provider submitted
         return { heading: 'Permohonan berjaya dihantar !', text: 'Permohonan ini dalam proses pembayaran dan telah hantar ke pelulus untuk semakan' }; 
+      case '16': //Module 6 Pakej approved by approver
+        return { heading: 'Permohonan ini telah diluluskan dan berjaya dihantar untuk tindakan admin !', text: 'Permohonan ini telah disemak, status dalam penjadualan, tempahan ini belum disiarkan' };
+      case '17': //Module 6 Pakej approver completed 1
+        return { heading: 'Maklumat telah berjaya disahkan !', text: 'Notifikasi refund akan dihantar kepada klien' };
+      case '18': //Module 6 Pakej approver completed 2 
+        return { heading: 'Maklumat telah berjaya disahkan !', text: 'Baki deposit telah dikreditkan ke dalam hasil' };
+      case '19': //Module 6 Pakej approver completed 3
+        return { heading: 'Maklumat telah berjaya disahkan !', text: 'Baki deposit akan dibawa ke hadapan untuk transaksi seterusnya' };
       default:
         return { heading: 'Keputusan', text: '' };
     }

@@ -69,6 +69,27 @@ providerApproveCancellation(payload: any): Observable<any> {
     );
   }
 
+  approveApproverCancellation(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}/ad-package-cancellations/approver-cancel-ad-package-confirmation`,
+      payload
+    );
+  }
+
+  submitAdjustment(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}/ad-package-cancellations/select-refund`,
+      payload
+    );
+  }
+
+  approverCompleteCancellation(payload: any): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}/ad-package-cancellations/approver-finalized`,
+      payload
+    );
+  }
+
   getPackageDataDummy(): Observable<any> {
     return new Observable((observer) => {
       observer.next({

@@ -99,7 +99,52 @@ export class ListCancelpackageComponent {
     } else {
       this.role = 3;
     }
+
+    // Set listGroup based on role
+    switch (this.role) {
+      case 1:
+        this.listGroup = [
+          { value: null, label: 'Semua', translation: 'all' },
+          { value: 1, label: 'Belum Selesai', translation: 'pending' },
+          { value: 2, label: 'Selesai', translation: 'completed' },
+        ];
+        break;
+      case 2:
+      case 3:
+        this.listGroup = [
+          { value: null, label: 'Semua', translation: 'all' },
+          { value: 1, label: 'Semak', translation: 'check' },
+          { value: 2, label: 'Kemaskini', translation: 'update' },
+          { value: 3, label: 'Kuiri', translation: 'query' },
+          { value: 4, label: 'Hantar', translation: 'send' },
+        ];
+        break;
+      case 4:
+        this.listGroup = [
+          { value: null, label: 'Semua', translation: 'all' },
+          { value: 1, label: 'Semakan BPP', translation: 'bpp_review' },
+          { value: 2, label: 'Hantar', translation: 'send' },
+        ];
+        break;
+      case 5:
+        this.listGroup = [
+          { value: null, label: 'Semua', translation: 'all' },
+          { value: 1, label: 'Semak', translation: 'check' },
+          { value: 2, label: 'Semakan BPP', translation: 'bpp_review' },
+          { value: 3, label: 'Semakan Agensi', translation: 'agency_review' },
+          { value: 4, label: 'Kuiri', translation: 'query' },
+          { value: 5, label: 'Lulus', translation: 'approved' },
+        ];
+        break;
+      default:
+        this.listGroup = [
+          { value: null, label: 'Semua', translation: 'all' },
+        ];
+    }
+
+    this.selectedGroup = this.listGroup[0].label;
   }
+
   formData: any = {};
   verificationForm!: FormGroup;
   showSebabModal: boolean = false;
@@ -203,29 +248,32 @@ export class ListCancelpackageComponent {
     bordered: true,
     searchable: true,
     chipsColor: {
-      statusDesc: {
-        Semak: '#285689',
-        Kemaskini: '#F7BE13',
-        Kuiri: '#FF8C00',
-        'Telah Bayar': '#1C6552',
-        'Semak Unit': '#285689',
-        'Kemaskini Unit': '#F7BE13',
-        'Kuiri Unit': '#FF8C00',
-        'Telah Bayar Octak': '#1C6552',
-      },
-    },
-    chipsBackground: {
-      statusDesc: {
-        Semak: '#D6EFFF',
-        Kemaskini: '#FFF7DE',
-        Kuiri: '#FFE5C5',
-        'Telah Bayar': '#E1F8EE',
-        'Semak Unit': '#D6EFFF',
-        'Kemaskini Unit': '#FFF7DE',
-        'Kuiri Unit': '#FFE5C5',
-        'Telah Bayar Octak': '#E1F8EE',
-      },
-    },
+  statusDesc: {
+    Semak: '#285689',
+    Kemaskini: '#F7BE13',
+    Kuiri: '#FF8C00',
+    Hantar: '#6A1B9A',
+    'Belum Selesai': '#ff0000ff',
+    Selesai: '#1C6552',
+    'Semakan BPP': '#F7BE13',
+    'Semakan Agensi': '#F7BE13',
+    lulus: '#4CAF50',
+  },
+},
+chipsBackground: {
+  statusDesc: {
+    Semak: '#D6EFFF',
+    Kemaskini: '#FFF7DE',
+    Kuiri: '#FFE5C5',
+    Hantar: '#EDE7F6',
+    'Belum Selesai': '#ffb2b2ff',
+    Selesai: '#E1F8EE',
+    'Semakan BPP': '#FFF7DE',
+    'Semakan Agensi': '#FFF7DE',
+    lulus: '#C8E6C9',
+  },
+},
+
     total: 0,
   };
 
