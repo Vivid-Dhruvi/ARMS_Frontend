@@ -621,7 +621,7 @@ this.packageId = this.activatedRoute.snapshot.paramMap.get('userId');
     let resultType = 13;
 
     const payload = {
-      ad_package_refund_id: this.packageData?.cancellation?.id,
+      ad_package_refund_id: this.packageData?.refund?.id,
       is_approve: true,
     };
 

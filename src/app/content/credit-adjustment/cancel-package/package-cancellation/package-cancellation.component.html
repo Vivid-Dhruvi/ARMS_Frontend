@@ -61,11 +61,11 @@
           </tr>
           <tr>
             <td><strong>Nama Klien / Agensi</strong></td>
-            <td>{{ packageData.client_name }}</td>
+            <td>{{ packageData?.cancellation?.client?.name || packageData?.client?.name}}</td>
           </tr>
           <tr>
             <td><strong>Kod Klien / Agensi</strong></td>
-            <td>{{ packageData.clientCode }}</td>
+            <td>{{ packageData?.cancellation?.client?.id || packageData?.client?.id }}</td>
           </tr>
           <tr>
             <td><strong>Jenis Media</strong></td>
