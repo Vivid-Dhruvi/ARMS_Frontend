@@ -115,7 +115,7 @@ export class ListCancelpackageComponent {
           { value: null, label: 'Semua', translation: 'all' },
           { value: 1, label: 'Semak', translation: 'check' },
           { value: 2, label: 'Kemaskini', translation: 'update' },
-          { value: 3, label: 'Kuiri', translation: 'query' },
+          { value: 3, label: 'Tidak_Diluluskan', translation: 'query' },
           { value: 4, label: 'Hantar', translation: 'send' },
         ];
         break;
@@ -132,7 +132,7 @@ export class ListCancelpackageComponent {
           { value: 1, label: 'Semak', translation: 'check' },
           { value: 2, label: 'Semakan BPP', translation: 'bpp_review' },
           { value: 3, label: 'Semakan Agensi', translation: 'agency_review' },
-          { value: 4, label: 'Kuiri', translation: 'query' },
+          { value: 4, label: 'Tidak_Diluluskan', translation: 'query' },
           { value: 5, label: 'Lulus', translation: 'approved' },
         ];
         break;
@@ -168,7 +168,7 @@ export class ListCancelpackageComponent {
     },
     {
       value: 3,
-      label: 'Kuiri',
+      label: 'Tidak_Diluluskan',
       translation: 'query',
     },
     {
@@ -251,20 +251,21 @@ export class ListCancelpackageComponent {
   statusDesc: {
     Semak: '#285689',
     Kemaskini: '#F7BE13',
-    Kuiri: '#FF8C00',
+    Tidak_Diluluskan: '#ff0000ff',
     Hantar: '#6A1B9A',
     'Belum Selesai': '#ff0000ff',
     Selesai: '#1C6552',
     'Semakan BPP': '#F7BE13',
     'Semakan Agensi': '#F7BE13',
     lulus: '#4CAF50',
+    
   },
 },
 chipsBackground: {
   statusDesc: {
     Semak: '#D6EFFF',
     Kemaskini: '#FFF7DE',
-    Kuiri: '#FFE5C5',
+    Tidak_Diluluskan: '#ffb2b2ff',
     Hantar: '#EDE7F6',
     'Belum Selesai': '#ffb2b2ff',
     Selesai: '#E1F8EE',
@@ -295,7 +296,7 @@ chipsBackground: {
     All: 'Semua',
     Review: 'Semak',
     Update: 'Kemaskini',
-    Query: 'Kuiri',
+    Query: 'Tidak_Diluluskan',
     Paid: 'Telah Bayar',
   };
 

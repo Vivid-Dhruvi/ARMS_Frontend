@@ -170,7 +170,7 @@ export class PackageCancellationComponent implements OnInit {
 
   ngOnInit(): void {
     this.initializeUserType();
-    debugger;
+    
 
     if (this.role === 2 || this.role === 3) {
       this.cancellationForm
@@ -209,10 +209,10 @@ export class PackageCancellationComponent implements OnInit {
     this.packageApi.getPackageById(this.packageId).subscribe({
       next: (res) => {
         if (res?.status) {
-          debugger;
+          
           this.packageData = res.data; // ✅ store API response in packageData
           this.currentStep = 2;
-          debugger;
+          
           const approverData = this.packageData.cancellation;
 
           if (approverData?.bpp_review_comment) {
@@ -231,7 +231,7 @@ export class PackageCancellationComponent implements OnInit {
           }
 
           if (
-            approverData?.status === 'Hantar' ||
+            
             approverData?.status === 'Semak' ||
             approverData?.refund_method
           ) {
@@ -247,7 +247,7 @@ export class PackageCancellationComponent implements OnInit {
 
           // Patch Approver PDF as NzUploadFile
           if (approverData?.documents && approverData.documents.length) {
-            debugger;
+            
             const approverDoc = approverData.documents.find(
               (doc: any) => doc.document_type === 'approver_doc'
             );
@@ -276,6 +276,13 @@ export class PackageCancellationComponent implements OnInit {
               this.packageData.cancellation.documents.filter((doc: any) =>
                 doc.document_type.startsWith('client_doc_')
               );
+          }
+          
+          if(this.packageData?.cancellation?.status === 'Tidak_Diluluskan')
+          {
+            this.cancellationForm.patchValue({
+              rejectReason: this.packageData?.cancellation?.approver_decision_reason
+            });
           }
         } else {
           this.packageData = null;
@@ -309,7 +316,7 @@ export class PackageCancellationComponent implements OnInit {
       this.adjustmentForm
         .get('selectedAction')
         ?.valueChanges.subscribe((value: string) => {
-          debugger;
+          
           console.log('Selected Action changed to:', value);
           const ulasanCtrl = this.adjustmentForm.get('ulasan');
           const receiptCtrl = this.adjustmentForm.get('receiptFile');
@@ -380,7 +387,7 @@ export class PackageCancellationComponent implements OnInit {
   }
 
   uploadChange(event: any, controlName: string): void {
-    debugger;
+    
     const file = event.file?.originFileObj;
     if (!file) return;
 
@@ -400,13 +407,13 @@ export class PackageCancellationComponent implements OnInit {
   }
 
   getFileName(controlName: string): string {
-    debugger;
+    
     const file = this.cancellationForm.get(controlName)?.value as File;
     return file ? file.name : '';
   }
 
   uploadChangeAdjustment(event: any, controlName: string): void {
-    debugger;
+    
     const file = event.file?.originFileObj;
     if (!file) return;
 
@@ -416,7 +423,7 @@ export class PackageCancellationComponent implements OnInit {
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     ];
     if (!validTypes.includes(file.type)) {
-      debugger;
+      
       this.adjustmentForm.get(controlName)?.setErrors({ fileInvalid: true });
       this.adjustmentForm.get(controlName)?.markAsTouched();
       this.adjustmentForm.get(controlName)?.updateValueAndValidity();
@@ -447,7 +454,7 @@ export class PackageCancellationComponent implements OnInit {
   }
 
   fileSizeValidator(maxSizeMB: number) {
-    debugger;
+    
     return (control: any) => {
       const files = control.value as NzUploadFile[];
       if (!files || files.length === 0) return null;
@@ -572,7 +579,7 @@ export class PackageCancellationComponent implements OnInit {
     console.log('Submitting to Approver:', {
       contractNumber: this.packageData.contractNo,
     });
-    debugger;
+    
     const payload = {
       ad_package_id: this.packageData?.cancellation?.ad_package_id,
       ad_package_cancellation_id: this.packageData?.cancellation?.id,
@@ -636,7 +643,7 @@ export class PackageCancellationComponent implements OnInit {
     const reason = this.cancellationForm.get('approverReason')?.value;
     const file = this.cancellationForm.get('approver_document_path')?.value;
 
-    debugger;
+    
     const formData = new FormData();
     formData.append(
       'ad_package_id',
@@ -692,7 +699,7 @@ export class PackageCancellationComponent implements OnInit {
   confirmBPPApproval() {
     const reason = this.cancellationForm.get('bpp_review_comment')?.value;
 
-    debugger;
+    
     const formData = new FormData();
     formData.append(
       'ad_package_id',
@@ -829,7 +836,7 @@ export class PackageCancellationComponent implements OnInit {
   }
 
   onSubmitClientDecision() {
-    debugger;
+    
     if (this.adjustmentForm.invalid) {
       this.adjustmentForm.markAllAsTouched();
       return;
@@ -939,6 +946,16 @@ export class PackageCancellationComponent implements OnInit {
       },
     });
   }
+
+  getDocumentUrl(type: string): string | null {
+  const doc = this.packageData?.documents?.find((d : any) => d.document_type === type);
+  return doc ? doc.file_url : null;
+}
+
+getFileName2(type: string): string {
+  const doc = this.packageData?.documents?.find((d : any) => d.document_type === type);
+  return doc ? doc.file_path.split('/').pop() || '' : 'Tiada fail';
+}
 
   // --- Common ---
   goBack() {

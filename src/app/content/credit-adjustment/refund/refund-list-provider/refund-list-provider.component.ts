@@ -1,602 +1,385 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { NzFormItemComponent, NzFormModule } from "ng-zorro-antd/form";
-import { NzColDirective, NzGridModule, NzRowDirective } from "ng-zorro-antd/grid";
-import { NzInputNumberComponent } from "ng-zorro-antd/input-number";
-import { NzRadioGroupComponent, NzRadioModule } from "ng-zorro-antd/radio";
-import { NzSelectComponent, NzOptionComponent, NzSelectModule } from "ng-zorro-antd/select";
-import { NzBreadCrumbComponent } from "ng-zorro-antd/breadcrumb";
+import { NzFormModule } from "ng-zorro-antd/form";
+import { NzGridModule } from "ng-zorro-antd/grid";
+import { NzRadioModule } from "ng-zorro-antd/radio";
+import { NzSelectModule } from "ng-zorro-antd/select";
 import { NzCardComponent } from "ng-zorro-antd/card";
-import { NzTabSetComponent, NzTabComponent } from "ng-zorro-antd/tabs";
 import { CommonModule } from '@angular/common';
-import { ListTableComponent, TableHeader, TableProperties } from '../../../../components/list-table/list-table.component';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzImageModule, NzImageService } from 'ng-zorro-antd/image';
-import { VerificationFormComponent } from '../../../commissioning/verification-form/verification-form.component';
-import { NzTableQueryParams } from 'ng-zorro-antd/table';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UsersApiService } from '../../../../services/usersApi/users-api.service';
 import { NzTableModule } from 'ng-zorro-antd/table';
-
+import { PackageApiService } from '../../../../services/packageApi/package-api.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
+import { NzInputModule } from 'ng-zorro-antd/input';
+import { RefundApiService } from '../../../../services/refundApi/refund-api.service';
 
 @Component({
   selector: 'app-refund-list-provider',
   standalone: true,
   imports: [
-      CommonModule,
-      FormsModule,
-      ListTableComponent,
-      NzFormModule,
-      NzCheckboxModule,
-      ReactiveFormsModule,
-      NzButtonModule,
-      NzModalModule,
-      NzIconModule,
-      NzDividerModule,
-      NzGridModule,
-      NzImageModule,
-      VerificationFormComponent,
-      NzRadioModule,
-      NzTableModule,
-      NzSelectModule
-    ],
+    CommonModule,
+    FormsModule,
+    NzFormModule,
+    NzCheckboxModule,
+    ReactiveFormsModule,
+    NzButtonModule,
+    NzModalModule,
+    NzIconModule,
+    NzDividerModule,
+    NzGridModule,
+    NzImageModule,
+    NzRadioModule,
+    NzTableModule,
+    NzSelectModule,
+    NzCardComponent,
+    NzInputNumberModule,
+    NzInputModule
+],
   templateUrl: './refund-list-provider.component.html',
   styleUrl: './refund-list-provider.component.scss'
 })
-export class RefundList2Component {
+export class RefundList2Component implements OnInit {
+  refundForm!: FormGroup;
+
   constructor(
-     private route: ActivatedRoute,
-     private fb: FormBuilder,
-     private router: Router,
-     private users: UsersApiService,
-     private modal: NzModalService,
-     private image: NzImageService,
-     private activatedRoute: ActivatedRoute
-   ) {
+      private route: ActivatedRoute,
+      private fb: FormBuilder,
+      private router: Router,
+      private users: UsersApiService,
+      private modal: NzModalService,
+      private image: NzImageService,
+      private activatedRoute: ActivatedRoute,
+      private packageApi: PackageApiService,
+      private message: NzMessageService,
+      private refundApi: RefundApiService
+    ) {
+    this.packageId = this.activatedRoute.snapshot.paramMap.get('userId');
    }
- 
- 
-   roleId = localStorage.getItem('user_role') // 1: Admin, 2: Client, 3: Staff
-   formData: any = {};
-   verificationForm!: FormGroup;
-   showSebabModal: boolean = false;
-   listGroup: string[] = ['Maklumat Resit', 'Maklumat Dokumen', 'Pelarasan Kredit'];
-   selectedGroup: string = 'Maklumat Resit';
- 
-   userId: any = '';
-   usersList: any = [];
- 
-   listData: any = [];
-   statusList: any = [];
-   documentList: any = [];
-  radioValue = 'Pulangan Balik';
-   tableHeaders: TableHeader[] = [
-   ];
- 
-   statusHeaders: TableHeader[] = [
-     {
-       title: 'No.',
-       key: 'index',
-       sortable: true,
-       width: '50px'
-     },
-     {
-       title: 'Jenis Pentauliahan',
-       key: 'commissioning_type',
-       sortable: true,
-       filterable: true,
-       filterOptions: [
-         { text: 'Baharu', value: 'new' },
-         { text: 'Pembaharuan', value: 'renew' },
-       ]
-     },
-     {
-       title: 'Tarikh Permohonan',
-       key: 'application_date',
-       sortable: true,
-     },
-     {
-       title: 'Status',
-       width: '150px',
-       key: 'status',
-       sortable: true,
-       filterable: true,
-       filterOptions: [
-         { text: 'Simpan', value: '1' },
-         { text: 'Dalam Semakan', value: '2' },
-         { text: 'Kemaskini', value: '3' },
-         { text: 'Lulus', value: '4' },
-         { text: 'Hantar', value: '5' },
-         { text: 'Kuiri', value: '6' },
-       ],
-       chips: true,
-     },
-   ]
- 
-   documentHeaders: TableHeader[] = [
-     // Ungrouped columns
-     {
-       title: 'Kod',
-       key: 'kod',
-       sortable: true,
-       width: '80px',
-       textAlign: 'center'
-     },
-     {
-       title: 'Nama Agensi',
-       key: 'agency_name',
-       sortable: true,
-     },
-     // Status Pentauliahan group
-     {
-       title: 'No. Sijil',
-       key: 'certificate_number',
-       sortable: true,
-       group: 'Status Pentauliahan',
-       textAlign: 'center'
-     },
-     {
-       title: 'Tempoh Pentauliahan',
-       key: 'commissioning_period',
-       sortable: true,
-       group: 'Status Pentauliahan',
-       textAlign: 'center'
-     },
-     {
-       title: 'Status',
-       key: 'commissioning_status',
-       sortable: true,
-       filterable: true,
-       filterOptions: [
-         { text: 'Bertauliah', value: 'Bertauliah' },
-         { text: 'Dalam Proses', value: 'Dalam Proses' },
-         { text: 'Tamat Tempoh', value: 'Tamat Tempoh' }
-       ],
-       group: 'Status Pentauliahan',
-       textAlign: 'center',
-       chips: true
-     },
- 
-     // Jaminan Bank group
-     {
-       title: 'Jumlah (RM)',
-       key: 'bg_total',
-       sortable: true,
-       group: 'Jaminan Bank',
-       textAlign: 'right'
-     },
-     {
-       title: 'Tempoh',
-       key: 'bg_period',
-       sortable: true,
-       group: 'Jaminan Bank',
-       textAlign: 'center'
-     },
-     {
-       title: 'Status',
-       key: 'bg_status',
-       sortable: true,
-       filterable: true,
-       filterOptions: [
-         { text: 'Aktif', value: 'Aktif' },
-         { text: 'Dalam Proses', value: 'Dalam Proses' },
-         { text: 'Tamat Tempoh', value: 'Tamat Tempoh' }
-       ],
-       group: 'Jaminan Bank',
-       textAlign: 'center',
-       chips: true
-     },
-     {
-       title: 'Tarikh Tuntutan',
-       key: 'claim_date',
-       sortable: true,
-       group: 'Jaminan Bank',
-       textAlign: 'center'
-     },
- 
-     // Sijil MOF group
-     {
-       title: 'Tempoh Sah',
-       key: 'mof_valid_period',
-       sortable: true,
-       group: 'Sijil MOF',
-       textAlign: 'center'
-     },
-     {
-       title: 'Status',
-       key: 'mof_status',
-       sortable: true,
-       filterable: true,
-       filterOptions: [
-         { text: 'Aktif', value: 'Aktif' },
-         { text: 'Tamat Tempoh', value: 'Tamat Tempoh' }
-       ],
-       group: 'Sijil MOF',
-       textAlign: 'center',
-       chips: true
-     },
- 
-     // Sijil Pendaftaran Perniagaan (Form D) group
-     {
-       title: 'Tarikh Tamat',
-       key: 'business_end_date',
-       sortable: true,
-       group: 'Sijil Pendaftaran Perniagaan (Form D)',
-       textAlign: 'center'
-     },
-     {
-       title: 'Status',
-       key: 'form_d_mof_status',
-       sortable: true,
-       filterable: true,
-       filterOptions: [
-         { text: 'Aktif', value: 'Aktif' },
-         { text: 'Dalam Proses', value: 'Dalam Proses' },
-         { text: 'Tamat Tempoh', value: 'Tamat Tempoh' }
-       ],
-       group: 'Sijil Pendaftaran Perniagaan (Form D)',
-       textAlign: 'center',
-       chips: true
-     },
- 
-     {
-       title: 'Status SST',
-       key: 'sst_status',
-       sortable: true,
-       filterable: true,
-       filterOptions: [
-         { text: 'Ada', value: 'Ada' },
-         { text: 'Tiada', value: 'Tiada' }
-       ],
-       textAlign: 'center',
-       chips: true
-     }
-   ];
- 
-   rowActions: any = [
-   ];
- 
-   tableProperties: any;
- 
-   statusTableProperties: TableProperties = {
-     showPagination: true,
-     pageIndex: 1,
-     pageSize: 10,
-     bordered: true,
-     searchable: true,
-     chipsColor: {
-       status: {
-         'Simpan': '#477DBB',
-         'Dalam Semakan': '#F7BE13',
-         'Kemaskini': '#F7BE13',
-         'Lulus': '#1C6552',
-         'Hantar': '#477DBB',
-         'Kuiri': '#FF8C00',
-       },
-     },
-     chipsBackground: {
-       status: {
-         'Simpan': '#D6E1EF',
-         'Dalam Semakan': '#FFF7DE',
-         'Kemaskini': '#FFF7DE',
-         'Lulus': '#E1F8EE',
-         'Hantar': '#D6E1EF',
-         'Kuiri': '#FFE5C5',
-       },
-     },
-     total: 6,
-   };
- 
-   documentTableProperties: TableProperties = {
-     showPagination: true,
-     pageIndex: 1,
-     pageSize: 10,
-     bordered: true,
-     searchable: true,
-     chipsColor: {
-       commissioning_status: {
-         'Bertauliah': '#1C6552',
-         'Dalam Proses': '#F7BE13',
-         'Tamat Tempoh': '#DC3545'
-       },
-       bg_status: {
-         'Aktif': '#1C6552',
-         'Dalam Proses': '#F7BE13',
-         'Tamat Tempoh': '#DC3545'
-       },
-       mof_status: {
-         'Aktif': '#1C6552',
-         'Tamat Tempoh': '#DC3545'
-       },
-       form_d_mof_status: {
-         'Aktif': '#1C6552',
-         'Dalam Proses': '#F7BE13',
-         'Tamat Tempoh': '#DC3545'
-       },
-       sst_status: {
-         'Ada': '#1C6552',
-         'Tiada': '#DC3545'
-       }
-     },
-     chipsBackground: {
-       commissioning_status: {
-         'Bertauliah': '#E1F8EE',
-         'Dalam Proses': '#FFF7DE',
-         'Tamat Tempoh': '#F8D7DA'
-       },
-       bg_status: {
-         'Aktif': '#E1F8EE',
-         'Dalam Proses': '#FFF7DE',
-         'Tamat Tempoh': '#F8D7DA'
-       },
-       mof_status: {
-         'Aktif': '#E1F8EE',
-         'Tamat Tempoh': '#F8D7DA'
-       },
-       form_d_mof_status: {
-         'Aktif': '#E1F8EE',
-         'Dalam Proses': '#FFF7DE',
-         'Tamat Tempoh': '#F8D7DA'
-       },
-       sst_status: {
-         'Ada': '#E1F8EE',
-         'Tiada': '#F8D7DA'
-       }
-     },
-     total: 3
-   };
- 
-   filterData = {
-     keywords: '',
-     sortBy: 'status',
-     sortDir: 'asc',
-     pageSize: 10,
-     pageNumber: 1,
-     filters: {},
-   };
- 
-   total = this.listData.length;
-   loadingState = false;
-   defaultSort = undefined;
-   service = undefined;
- 
-   async ngOnInit() {
-     this.route.paramMap.subscribe((params: any) => {
-       const userId = params.get('userId');
-       if (userId) {
-         this.setUserId(userId, false); // don't navigate again if already on this route
-       } else {
-         this.resetUserId(false);
-       }
-     });
- 
-     this.getStatusList();
-     this.getDocumentList();
-   }
- 
-   setUserId(id: any, navigate: boolean = true) {
-     this.userId = id;
-     if (navigate) {
-       this.router.navigate(['/dashboard/commissioning/new', id]);
-     }
-   }
- 
-   resetUserId(navigate: boolean = true) {
-     this.userId = '';
-     if (navigate) {
-       this.router.navigate(['/dashboard/commissioning/new']);
-     }
-   }
- 
-   async getStatusList() {
-     this.loadingState = true;
- 
-     this.rowActions = [
-       {
-         label: 'Lihat',
-         icon: 'eye',
-         callback: (row: any) => this.setUserId(row.id),
-       }
-     ]
- 
-     this.statusList = [
-       {
-         index: '1.',
-         id: 1,
-         commissioning_type: 'renew',
-         application_date: '24 Jul 2025',
-         statusId: 1,
-         status: this.getStatusClassNames(1),
-       },
-       {
-         index: '2.',
-         id: 2,
-         commissioning_type: 'new',
-         application_date: '22 Jul 2025',
-         statusId: 2,
-         status: this.getStatusClassNames(2),
-       },
-       {
-         index: '3.',
-         id: 3,
-         commissioning_type: 'renew',
-         application_date: '24 Jul 2025',
-         statusId: 3,
-         status: this.getStatusClassNames(3),
-       },
-       {
-         index: '4.',
-         id: 4,
-         commissioning_type: 'new',
-         application_date: '22 Jul 2025',
-         statusId: 4,
-         status: this.getStatusClassNames(4),
-       },
-       {
-         index: '5.',
-         id: 5,
-         commissioning_type: 'renew',
-         application_date: '24 Jul 2025',
-         statusId: 5,
-         status: this.getStatusClassNames(5),
-       },
-       {
-         index: '6.',
-         id: 6,
-         commissioning_type: 'new',
-         application_date: '22 Jul 2025',
-         statusId: 6,
-         status: this.getStatusClassNames(6),
-       },
-     ]
- 
-     this.loadingState = false;
-   }
- 
-   async getDocumentList() {
-     this.loadingState = true;
- 
-     this.rowActions = []
- 
-     this.documentList = [
-       {
-         kod: '111',
-         agency_name: 'UA ADVERTISING SDN. BHD.',
-         certificate_number: '1004/2024',
-         commissioning_period: '01/01/2025 - 31/12/2025',
-         commissioning_status: 'Bertauliah',
-         bg_total: '50,000',
-         bg_period: '01/01/2025 - 31/12/2025',
-         bg_status: 'Aktif',
-         claim_date: '31/03/2026',
-         mof_valid_period: '31/10/2022 - 16/01/2026',
-         mof_status: 'Aktif',
-         business_end_date: '31/10/2025',
-         form_d_mof_status: 'Aktif',
-         sst_status: 'Ada',
-       },
-       {
-         kod: '2222',
-         agency_name: 'DIGITAL MARKETING SOLUTIONS SDN. BHD.',
-         certificate_number: '2105/2024',
-         commissioning_period: '15/02/2025 - 14/02/2026',
-         commissioning_status: 'Dalam Proses',
-         bg_total: '75,000',
-         bg_period: '15/02/2025 - 14/02/2026',
-         bg_status: 'Dalam Proses',
-         claim_date: '30/04/2027',
-         mof_valid_period: '22/08/2023 - 21/08/2026',
-         mof_status: 'Aktif',
-         business_end_date: '15/05/2026',
-         form_d_mof_status: 'Dalam Proses',
-         sst_status: 'Tiada',
-       },
-       {
-         kod: '3333',
-         agency_name: 'CREATIVE MEDIA ENTERPRISE',
-         certificate_number: '3207/2024',
-         commissioning_period: '01/03/2025 - 28/02/2026',
-         commissioning_status: 'Tamat Tempoh',
-         bg_total: '30,000',
-         bg_period: '01/03/2025 - 28/02/2026',
-         bg_status: 'Tamat Tempoh',
-         claim_date: '15/06/2027',
-         mof_valid_period: '10/12/2021 - 09/12/2024',
-         mof_status: 'Tamat Tempoh',
-         business_end_date: '28/02/2026',
-         form_d_mof_status: 'Tamat Tempoh',
-         sst_status: 'Ada',
-       }
-     ];
- 
-     this.loadingState = false;
-   }
- 
-   getStatusClassNames(statusId: any) {
-     switch (statusId) {
-       case 1:
-         return 'Simpan';
-       case 2:
-         return 'Dalam Semakan';
-       case 3:
-         return 'Kemaskini';
-       case 4:
-         return 'Lulus';
-       case 5:
-         return 'Hantar';
-       case 6:
-         return 'Kuiri';
-       default:
-         return '';
-     }
-   }
- 
-   onStatusQueryParamsChange(params: NzTableQueryParams) {
-     // Handle pagination
-     this.filterData.pageNumber = params.pageIndex;
-     this.filterData.pageSize = params.pageSize;
- 
-     // Handle sorting
-     const sort = params.sort.find((item) => item.value !== null);
-     if (sort) {
-       this.filterData.sortBy = sort.key;
-       this.filterData.sortDir = sort.value === 'ascend' ? 'asc' : 'desc';
-     }
- 
-     // Handle filters
-     const filters: { [key: string]: any[] } = {};
-     params.filter.forEach((item: any) => {
-       if (item.value && item.value.length > 0) {
-         filters[item.key] = item.value;
-       }
-     });
-     this.filterData.filters = filters;
-     console.log('onStatusQueryParamsChange', this.filterData)
- 
-     this.getStatusList(); // Call your API with the updated filterData
-   }
- 
-   onStatusSearchChange(keyword: string) {
-     this.filterData.keywords = keyword;
-     this.filterData.pageNumber = 1; // Reset to first page on search
- 
-     console.log('onStatusSearchChange', this.filterData)
-     this.getStatusList(); // Call your API with the updated filterData
-   }
- 
-   onDocumentQueryParamsChange(params: NzTableQueryParams) {
-     // Handle pagination
-     this.filterData.pageNumber = params.pageIndex;
-     this.filterData.pageSize = params.pageSize;
- 
-     // Handle sorting
-     const sort = params.sort.find((item) => item.value !== null);
-     if (sort) {
-       this.filterData.sortBy = sort.key;
-       this.filterData.sortDir = sort.value === 'ascend' ? 'asc' : 'desc';
-     }
- 
-     // Handle filters
-     const filters: { [key: string]: any[] } = {};
-     params.filter.forEach((item: any) => {
-       if (item.value && item.value.length > 0) {
-         filters[item.key] = item.value;
-       }
-     });
-     this.filterData.filters = filters;
- 
-     console.log('onDocumentQueryParamsChange', this.filterData)
-     this.getDocumentList(); // Call your API with the updated filterData
-   }
- 
-   onDocumentSearchChange(keyword: string) {
-     this.filterData.keywords = keyword;
-     this.filterData.pageNumber = 1; // Reset to first page on search
-     console.log('onDocumentSearchChange', this.filterData)
-     this.getDocumentList(); // Call your API with the updated filterData
-   }
+  
+  
+    roleId = localStorage.getItem('user_role') // 1: Admin, 2: Client, 3: Staff
+    formData: any = {};
+    showSebabModal: boolean = false;
+    listGroup: string[] = ['Maklumat Resit', 'Maklumat Dokumen', 'Pelarasan Kredit'];
+    selectedGroup: string = 'Maklumat Resit';
+  
+    userId: any = '';
+    
+    packageData: any = null; // Will hold the full API response
+    packageId: any;
+
+    // Dynamic arrays initialized to empty
+    resitDocumentData: any[] = [];
+    resitHeaderData: any[] = [];
+    documentData: any[] = [];
+
+    // --- Helper for Formatting ---
+    formatCurrency(amount: string | number | null | undefined): string {
+      if (amount === null || amount === undefined) return 'RM 0.00';
+      const num = typeof amount === 'string' ? parseFloat(amount) : amount;
+      if (isNaN(num)) return 'RM 0.00';
+      return `RM ${num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+    }
+
+    // --- Data Initialization from API Response ---
+    private initializeData() {
+      if (!this.packageData) return;
+
+      const data = this.packageData;
+      
+      // Calculate Baki Resit (Remaining Balance)
+      const totalAmount = parseFloat(data.total_amount || 0);
+      const itemAmount = parseFloat(data.item_amount || 0); // Amount available for refund/credit
+
+      // A. Maklumat Resit Header Data (Table layout)
+      this.resitHeaderData = [
+        { label: 'No. Resit', value: data.receipt_no || '-', key: 'noResit' },
+        { label: 'Tarikh Resit', value: data.receipt_date || '-', key: 'tarikhResit' },
+        { label: 'No. Klien / Agensi', value: data.client?.id || '-', key: 'noKlien' },
+        { label: 'Nama Klien / Agensi', value: data.client?.name || '-', key: 'namaKlien' },
+        { label: 'No. Rujukan', value: data.contract_no || '-', key: 'noRujukan' },
+        // Dynamic: Now uses data.payment_type and data.receipt_type, defaulting to '-'
+        { label: 'Jenis Bayaran', value: data.payment_type || '-', key: 'jenisBayaran' },
+        { label: 'Jenis Resit', value: data.receipt_type || '-', key: 'jenisResit' },
+        { label: 'Jumlah', value: this.formatCurrency(data.total_amount), key: 'jumlah' },
+        { label: 'Catatan', value: data.remark || '-', key: 'catatan' },
+        // Documents array is available under data.documents, using optional chaining for safety
+        { 
+          label: 'Bukti Bayaran', 
+          value: data.documents?.find((d: any) => d.document_name === 'Invois Rasmi')?.original_name || 'Tiada Bukti', 
+          key: 'buktiBayaran',
+          url: data.documents?.find((d: any) => d.document_name === 'Invois Rasmi')?.file_url
+        }
+      ];
+
+      // B. Maklumat Resit & Maklumat Dokumen Table Data (uses 'items' from API)
+      this.resitDocumentData = (data.items || []).map((item: any, index: number) => {
+        // Dynamic: Use actual API fields for financial data, defaulting to 0 for calculation
+        const tunggakan = parseFloat(item.amount || 0); // Assuming 'amount' is the primary amount/tunggakan
+        const komisen = parseFloat(item.commission || 0);
+        const sst = parseFloat(item.tax || 0);
+        const jumlahBersih = tunggakan + komisen + sst; // Calculated using actual data
+
+        return {
+          no: index + 1,
+          // Dynamic: Use actual document number or a fallback ID
+          noDokumen: item.document_number || item.id ? `RD-${item.id}` : '-', 
+          // Dynamic: Use actual dates/months, defaulting to '-'
+          tarikh: item.document_date || '-', 
+          bulanSiaran: item.broadcast_month || '-', 
+          saluran: data.media?.name || '-',
+          tunggakan: this.formatCurrency(tunggakan), 
+          komisen: this.formatCurrency(komisen), 
+          sst: this.formatCurrency(sst), 
+          jumlahBersih: this.formatCurrency(jumlahBersih), 
+          // Dynamic: Use actual paid status, defaulting to false
+          bayaranChecked: item.is_paid === true, 
+          // Dynamic: Use actual paid amount, defaulting to tunggakan amount
+          bayaranSebenar: this.formatCurrency(parseFloat(item.actual_paid_amount || tunggakan)), 
+          itemDescription: item.description // Store description for reference
+        }
+      });
+      
+      // For Maklumat Dokumen tab, we use the same data
+      this.documentData = this.resitDocumentData;
+    }
+
+    // --- Getter for Baki Resit (Used in the Maklumat Resit tab) ---
+    get totalBakiResit(): string {
+        if (!this.packageData) return 'RM 0.00';
+        const totalAmount = parseFloat(this.packageData.total_amount || 0);
+        const itemAmount = parseFloat(this.packageData.item_amount || 0);
+        // Baki Resit = Amount remaining from the receipt/package total
+        return this.formatCurrency(itemAmount); 
+    }
+
+    // --- Getter for Pelarasan Kredit Tab Data ---
+    getPelarasanKreditData() {
+        if (!this.packageData) {
+          return {
+            noPelarasan: '-', tarikhPelarasan: '-', noKlien: '-', namaKlien: '-', 
+            jenisResit: '-', jumlahResit: 'RM 0.00', jumlahTelahGuna: 'RM 0.00', bakiResit: 'RM 0.00'
+          };
+        }
+        
+        const data = this.packageData;
+        const refund = data.refund;
+        const totalAmount = parseFloat(data.total_amount || 0);
+        const itemAmount = parseFloat(data.item_amount || 0); // Amount available for refund/credit
+
+        return {
+            // Check for refund existence before accessing its properties
+            noPelarasan: refund?.id || '-',
+            tarikhPelarasan: refund?.updated_at ? new Date(refund.updated_at).toLocaleDateString() : '-',
+            noKlien: data.client?.id || '-',
+            namaKlien: data.client?.name || '-',
+            // Dynamic: Now uses data.receipt_type, defaulting to '-'
+            jenisResit: data.receipt_type || '-', 
+            jumlahResit: this.formatCurrency(totalAmount),
+            jumlahTelahGuna: this.formatCurrency(totalAmount - itemAmount),
+            bakiResit: this.formatCurrency(itemAmount) // Amount available
+        };
+    }
+
+    // --- Lifecycle and API Methods ---
+    async ngOnInit() {
+      // ... (existing route subscription)
+      this.route.paramMap.subscribe((params: any) => {
+        const userId = params.get('userId');
+        if (userId) {
+          this.setUserId(userId, false);
+        } else {
+          this.resetUserId(false);
+        }
+      });
+
+      this.refundForm = this.fb.group({
+        jenisPelarasan: ['Pulangan Balik', Validators.required],
+        jumlahPulangan: [null, Validators.required],
+        catatanPulangan: [''],
+        jumlahKredit: [null],
+        catatanKredit: ['']
+      });
+
+       this.refundForm.get('jenisPelarasan')?.valueChanges.subscribe((value) => {
+      if (value === 'Pulangan Balik') {
+        this.refundForm.patchValue({
+          jumlahKredit: null,
+          catatanKredit: null
+        });
+        this.refundForm.get('jumlahPulangan')?.setValidators([Validators.required]);
+        this.refundForm.get('catatanPulangan')?.setValidators([]);
+        this.refundForm.get('jumlahKredit')?.clearValidators();
+        this.refundForm.get('catatanKredit')?.clearValidators();
+      } else {
+        this.refundForm.patchValue({
+          jumlahPulangan: null,
+          catatanPulangan: null
+        });
+        this.refundForm.get('jumlahKredit')?.setValidators([Validators.required]);
+        this.refundForm.get('catatanKredit')?.setValidators([]);
+        this.refundForm.get('jumlahPulangan')?.clearValidators();
+        this.refundForm.get('catatanPulangan')?.clearValidators();
+      }
+
+      this.refundForm.get('jumlahPulangan')?.updateValueAndValidity();
+      this.refundForm.get('catatanPulangan')?.updateValueAndValidity();
+      this.refundForm.get('jumlahKredit')?.updateValueAndValidity();
+      this.refundForm.get('catatanKredit')?.updateValueAndValidity();
+    });
+      
+      // Initialize data on load
+      if (this.packageId) {
+        await this.getPackageData();
+      } else {
+        this.message.info('Sila berikan ID pakej untuk memuatkan data.');
+      }
+    }
+
+    // --- Added missing methods to resolve TS2339 error ---
+    setUserId(id: any, navigate: boolean = true) {
+      this.userId = id;
+      if (navigate) {
+        this.router.navigate(['/dashboard/commissioning/new', id]);
+      }
+    }
+
+    resetUserId(navigate: boolean = true) {
+      this.userId = '';
+      if (navigate) {
+        this.router.navigate(['/dashboard/commissioning/new']);
+      }
+    }
+    // --- End of missing methods ---
+
+    getPackageData() {
+        this.packageApi.getPackageById(this.packageId).subscribe({
+          next: (res) => {
+            if (res?.status) {
+              this.packageData = res.data; 
+              this.initializeData(); // ❗ Call initialization after data is set
+            }
+          },
+          error: (err) => {
+            console.error('Error fetching contract:', err);
+            this.message.error(
+              err?.error?.message || 'Ralat semasa memanggil API kontrak.'
+            );
+          },
+        });
+    }
+
+    onSubmit() {
+      this.modal.confirm({
+      nzTitle: 'Adakah anda pasti?',
+      nzContent: 'Adakah anda pasti ingin simpan maklumat ini  ?',
+      nzOkText: 'Ya',
+      nzOkType: 'primary',
+      nzOnOk: () => this.confirmSubmit(),
+      nzCancelText: 'Tidak',
+      nzOnCancel: () => console.log('Submission cancelled')
+    });
+    }
+
+    confirmSubmit(){
+      if (this.refundForm.valid) {
+        console.log('✅ Form Pelarasan Kredit Submitted:', this.refundForm.value);
+        const ctrl = this.refundForm.get('jenisPelarasan')?.value;
+        const formData = new FormData();
+        formData.append('ad_package_refund_id', this.packageData?.refund?.id);
+
+            if (ctrl === 'Pulangan Balik') {
+      formData.append('adjustment_amount_method', 'Pulangan Balik');
+      formData.append(
+        'total_refund_return_amount',
+        this.refundForm.get('jumlahPulangan')?.value || ''
+      );
+      formData.append(
+        'return_note',
+        this.refundForm.get('catatanPulangan')?.value || ''
+      );
+    } else if (ctrl === 'Kredit ke Hasil') {
+      formData.append('adjustment_amount_method', 'Kredit ke Hasil');
+      formData.append(
+        'total_refund_return_amount',
+        this.refundForm.get('jumlahKredit')?.value || ''
+      );
+      formData.append(
+        'return_note',
+        this.refundForm.get('catatanKredit')?.value || ''
+      );
+      
+    }
+     // Add API call to submit refund/credit adjustment
+       this.refundApi.provideCreditAdjustment(formData).subscribe({
+        next: (res) => {
+          this.message.success(res?.message || 'Maklumat berjaya disimpan.');
+          let resultType = '21';
+          this.router.navigate(['/result/advertisement_material'], {
+            queryParams: {
+              resultType,
+              advertisementId: null,
+            },
+          });
+          this.refundForm.reset();
+        },
+        error: (err: any) => {
+          this.message.error(
+            err?.error?.message || 'Ralat semasa menghantar maklumat.'
+          );
+          console.error(err);
+        },
+      
+      });
+       
+      } else {
+        this.refundForm.markAllAsTouched();
+      }
+     
+    }
+
+    viewPaymentProof() {
+      const buktiData = this.resitHeaderData.find(item => item.key === 'buktiBayaran');
+      if (buktiData?.url) {
+          window.open(buktiData.url, '_blank');
+          this.message.success('Muat turun Bukti Bayaran dimulakan.');
+      } else {
+          this.message.warning('Pautan Bukti Bayaran tidak tersedia.');
+      }
+    }
+
+    // New method for the "Simpan" button on Maklumat Resit tab (for updating checkboxes)
+    saveResitInfo() {
+      console.log('✅ Saving Maklumat Resit (Checkbox) updates...');
+      
+      const documentsToUpdate = this.resitDocumentData.map(doc => ({
+        // Assuming your backend expects the item ID and its status
+        itemId: doc.itemDescription, // Using description as a unique identifier placeholder
+        isChecked: doc.bayaranChecked,
+        amount: doc.bayaranSebenar,
+        documentNumber: doc.noDokumen
+      }));
+
+      console.log('Updated document statuses ready for API:', documentsToUpdate);
+      this.message.success('Status bayaran dokumen telah disimpan.');
+      
+      // Implement your actual API call here to save documentsToUpdate
+      /* this.packageApi.updateDocumentStatuses(this.packageData.id, documentsToUpdate).subscribe({
+        next: (res) => {
+          this.message.success('Status bayaran dokumen telah dikemaskini.');
+        },
+        error: (err) => {
+          this.message.error('Gagal mengemaskini status bayaran.');
+        }
+      });
+      */
+    }
 }

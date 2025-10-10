@@ -1,4 +1,9 @@
 import { Component } from '@angular/core';
+import {
+  ListTableComponent,
+  TableHeader,
+  TableProperties,
+} from '../../../../components/list-table/list-table.component';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -10,16 +15,14 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzImageModule, NzImageService } from 'ng-zorro-antd/image';
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { ActivatedRoute, Router } from '@angular/router';
-import { NzTableQueryParams, NzTableComponent } from 'ng-zorro-antd/table';
+import { NzTableQueryParams } from 'ng-zorro-antd/table';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { NzPopoverModule } from 'ng-zorro-antd/popover';
-import { AdvertisingApiService } from '../../../../services/advertisingApi/advertising-api.service';
-import { TableHeader,ListTableComponent, TableProperties} from '../../../../components/list-table/list-table.component';
 
 @Component({
-  selector: 'app-refund',
+  selector: 'app-refund-list',
   standalone: true,
   imports: [
     CommonModule,
@@ -38,298 +41,228 @@ import { TableHeader,ListTableComponent, TableProperties} from '../../../../comp
     NzSelectModule,
     NzDropDownModule,
     NzPopoverModule,
-    NzTableComponent
-],
+  ],
   templateUrl: './refund-list.component.html',
-  styleUrl: './refund-list.component.scss'
+  styleUrl: './refund-list.component.scss',
 })
+export class RefundListComponent {
+  filterForm!: FormGroup;
+      userTypeId = localStorage.getItem('user_type');
+  userId = localStorage.getItem('userId');
+  role = 1;
+  packageId: any = '';
+  selectedGroup: any | null = null;
+  isFilterVisible = false;
+  loadingState = false;
 
-export class RefundComponent {
- filterForm!: FormGroup;
-    clientsList = [
-    { value: 'client1', label: 'Media Kreatif Sdn. Bhd' },
-    { value: 'client2', label: 'Healthy Fit Sdn. Bhd' },
-    { value: 'client3', label: 'D’bakery' },
-    { value: 'client4', label: 'Mega Kreatif Sdn. Bhd' },
-    { value: 'client5', label: 'Kementerian Komunikasi' },
-  ];
-
-  
-   constructor(
-     private route: ActivatedRoute,
-     private fb: FormBuilder,
-     private router: Router,
-     private advertising: AdvertisingApiService,
-     private modal: NzModalService,
-     private image: NzImageService,
-     private activatedRoute: ActivatedRoute
-   ) {
-      this.filterForm = this.fb.group({
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private modal: NzModalService,
+    private image: NzImageService,
+    private route: ActivatedRoute
+  ) {
+    this.filterForm = this.fb.group({
       mediaType: [null],
       clientNo: [null],
       clientName: [null],
     });
+  }
+
+  /** 🧩 Role Initialization (mocked for static demo) */
+  ngOnInit() {
+    // You can replace this with localStorage.getItem('user_role')
+    this.initializeUserType();
+
+    this.setListGroupByRole();
+    this.setTableHeadersByRole();
+    this.getRefundList();
+  }
+initializeUserType() {
+    
+    if (this.userTypeId == 'admin' || this.userTypeId == 'provider') {
+      this.role = 1;
+    } else if (this.userTypeId == 'rtm') {
+      this.role = 4;
+    } else if (
+      this.userTypeId == 'government' ||
+      this.userTypeId == 'company' ||
+      this.userTypeId == 'user'
+    ) {
+      this.role = 3;
+    } else if (this.userTypeId == 'agency') {
+      this.role = 2;
+    } else if (this.userTypeId == 'approver') {
+      this.role = 5;
+    } else {
+      this.role = 3;
     }
- 
-   roleId: any = localStorage.getItem('user_role'); // 1: Admin, 2: Client, 3: Staff
-   //userTypeId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
- userTypeId: any = '1'; // 1: Admin, 2: Client, 3: Staff
-
-   formData: any = {};
-   verificationForm!: FormGroup;
-   showSebabModal: boolean = false;
-   isFilterVisible: boolean = false;
- 
-   listGroup: { value: number | null, label: string }[] = [
-     {
-       value: null,
-       label: 'Semua'
-     },
-     {
-       value: 1,
-       label: 'Semak'
-     },
-     {
-       value: 2,
-       label: 'Kemaskini'
-     },
-     {
-       value: 3,
-       label: 'Kuiri'
-     },
-     {
-       value: 4,
-       label: 'Telah Bayar'
-     }
-   ];
- 
-   selectedGroup: number | null = null;
- 
-   packageId: any = '';
-   platformId: any = '';
-   usersList: any = [];
- 
-   tableHeaders: TableHeader[] = [
-     {
-       title: 'Bil.',
-       key: 'no',
-       sortable: false,
-       filterable: false,
-     },
-     {
-       title: 'No. Resit',
-       key: 'receiptNo',
-       sortable: false,
-       filterable: false,
-     },
-     {
-       title: 'Tarikh Resit',
-       key: 'dateofReceipt',
-       sortable: false,
-       filterable: false,
-     },
-     {
-       title: 'Jenis Bayaran',
-       key: 'paymentType',
-       sortable: true,
-       filterable: true,
-     },
-     {
-       title: 'Jumlah Resit',
-       key: 'totalReceipts',
-       sortable: false,
-       filterable: true,
-     },
-     {
-       title: 'Baki Resit',
-       key: 'receiptBalance',
-       sortable: true,
-       filterable: false,
-     }
-   ];
- 
-   listData: any = [];
- 
-   rowActions = [
-     {
-       label: 'Lihat',
-       icon: 'eye',
-       callback: (row: any) => this.setPackageId(row.id),
-     },
-   ];
- 
-   tableProperties: TableProperties = {
-     showPagination: true,
-     pageIndex: 1,
-     pageSize: 10,
-     bordered: true,
-     searchable: false,
-     chipsColor: {
-       statusDesc: { // Changed from 'status' to 'statusDesc' to match the key in your data
-         'Semakan BPP': '#F7BE13',
-       },
-     },
-     chipsBackground: {
-       statusDesc: { // Changed from 'status' to 'statusDesc' to match the key in your data
-         'Semakan BPP': '#FFF7DE',
-       },
-     },
-     total: 0,
-   };
- 
-   filterData = {
-     keywords: '',
-     sortBy: 'statusDesc',
-     sortDir: 'asc',
-     pageSize: 10,
-     pageNumber: 1,
-     filters: {},
-   };
- 
-   total = this.listData.length;
-   loadingState = false;
-   defaultSort = undefined;
-   service = undefined;
- 
-   async ngOnInit() {
-      // if (['1', '3'].includes(this.userTypeId)) { // example criteria
-      if (['1', '3'].includes('1')) { 
-    this.tableHeaders.push({
-      title: 'Status',
-      key: 'statusDesc',
-      sortable: true,
-      filterable: true,
-    });
   }
-     await this.getAdvertisingList();
- 
-     // Subscribe to paramMap to detect changes in packageId
-     this.route.paramMap.subscribe((params) => {
-       const packageId = params.get('packageId');
-       console.log('ngOnInit', params.get('packageId'))
-       if (packageId) {
-         this.setPackageId(packageId, false);
-       } else {
-         this.resetPackageId(false);
-       }
-     });
-     console.log('ngOnInit', this.packageId)
-   }
- 
-   setPackageId(id: any, navigate: boolean = true) {
-     this.packageId = id;
-     
-     console.log('setpackageId', this.packageId)
-     if (navigate) {
-       if (['1','8','9','10'].includes(this.userTypeId)){
-         this.router.navigate(['/dashboard/credit_adjustment/refund/receipt_infromation', id]);
-       } else if (['2','3','4','5','6','7'].includes(this.userTypeId)){
-         this.router.navigate(['/dashboard/credit_adjustment/refund/receipt_infromation', id]);
-       } else if (['11'].includes(this.userTypeId)){
-         this.router.navigate(['/dashboard/credit_adjustment/refund/receipt_infromation', id]);
-       }
-     }
-   }
- 
-   resetPackageId(navigate: boolean = true) {
-     this.packageId = '';
-     this.platformId = '';
-     if (navigate) {
-       this.router.navigate(['/dashboard/credit_adjustment/refund/receipt_infromation']);
-     }
-   }
- 
-   async getAdvertisingList() {
-     console.log('getAdvertisingList', this.filterData);
-     this.loadingState = true;
-     
-     // Use setTimeout to simulate API call
-     setTimeout(() => {
-       let adsData = this.advertising.getPackageListDummy();
- 
-       this.listData = adsData.content.map((data: any, index: number) => ({
-         no: index + 1,
-         id: data.id,
-         receiptNo: data.receiptNo || '-',
-         contractNo: data.contractNo || '-',
-         clientName: data.clientName || '-',
-         mediaType: data.mediaType || '-',
-         mediaTypeDesc: data.mediaTypeDesc || '-',
-         receiptDate: data.receiptDate || '-',
-         statusId: data.statusId || '-',
-         statusDesc: data.statusDesc || '-',
-       }));
- 
-       this.tableProperties.total = adsData.totalRecords;
-       this.loadingState = false;
-     }, 500);
-   }
- 
-   onGroupChange(value: number | null) {
-     this.filterData.filters = {
-       ...this.filterData.filters,
-       statusId: value !== null ? [value] : [] // Changed to statusId to match the filter
-     };
- 
-     this.getAdvertisingList();
-   }
- 
-   onTableQueryParamsChange(params: NzTableQueryParams) {
-     console.log('onTableQueryParamsChange', params);
- 
-     // Handle pagination
-     this.filterData.pageNumber = params.pageIndex;
-     this.filterData.pageSize = params.pageSize;
- 
-     // Handle sorting
-     const sort = params.sort.find((item) => item.value !== null);
-     if (sort) {
-       this.filterData.sortBy = sort.key;
-       this.filterData.sortDir = sort.value === 'ascend' ? 'asc' : 'desc';
-     }
- 
-     // Handle filters - merge instead of replacing
-     const filters: { [key: string]: any[] } = { ...this.filterData.filters };
- 
-     params.filter.forEach((item: any) => {
-       if (item.value && item.value.length > 0) {
-         filters[item.key] = item.value;
-       } else {
-         delete filters[item.key];
-       }
-     });
- 
-     this.filterData.filters = filters;
- 
-     this.getAdvertisingList();
-   }
- 
-   onTableSearchChange(keyword: string) {
-     this.filterData.keywords = keyword;
-     this.filterData.pageNumber = 1;
-     this.getAdvertisingList();
-   }
- 
-   goToCreatePackage() {
-     this.router.navigate(['/dashboard/credit_adjustment/new_cancellation']);
-   }
-
-     resetFilters() {
-    this.filterForm.reset();
+  /** 🧩 Tabs based on Role */
+  listGroup: { value: number | null; label: string }[] = [];
+  setListGroupByRole() {
+    if (this.role === 1) {
+      this.listGroup = [
+        { value: null, label: 'Semua' },
+        { value: 1, label: 'Belum Selesai' },
+        { value: 2, label: 'Selesai' },
+      ];
+    } else if (this.role === 4 || this.role === 5) {
+      this.listGroup = [
+        { value: null, label: 'Semua' },
+        { value: 1, label: 'Semakan BPP' },
+        { value: 2, label: 'Semakan Agensi' },
+      ];
+    } else {
+      this.listGroup = [{ value: null, label: 'Semua' }];
+    }
+    this.selectedGroup = this.listGroup[0].label;
   }
 
-  applyFilters() {
-    const values = this.filterForm.value;
-    console.log('Applied Filters:', values);
+  /** 🧩 Table Headers (dynamic by role) */
+  tableHeaders: TableHeader[] = [];
+  setTableHeadersByRole() {
+    if ([2, 3].includes(this.role)) {
+      // Client
+      this.tableHeaders = [
+        { title: 'Bil', key: 'no' },
+        { title: 'No. Resit', key: 'noReceipt' },
+        { title: 'Tarikh Resit', key: 'dateOfReceipt' },
+        { title: 'Jenis Bayaran', key: 'paymentType' },
+        { title: 'Jumlah Resit', key: 'totalReceipts' },
+        { title: 'Baki Resit', key: 'receiptBalance' },
+      ];
+    } else if (this.role === 1) {
+      // Provider
+      this.tableHeaders = [
+        { title: 'No.', key: 'no' },
+        { title: 'No. Resit', key: 'noReceipt' },
+        { title: 'Tarikh Resit', key: 'dateOfReceipt' },
+        { title: 'Kod Klien / Agensi', key: 'clientCode' },
+        { title: 'Nama Klien / Agensi', key: 'clientName' },
+        { title: 'Jumlah Dokumen', key: 'totalDocuments' },
+        { title: 'Jumlah Bayaran', key: 'totalPayments' },
+        { title: 'No. Rujukan', key: 'referenceNo' },
+        { title: 'Tarikh Rujukan', key: 'referenceDate' },
+        { title: 'Status', key: 'statusDesc' },
+      ];
+    } else if ([4, 5].includes(this.role)) {
+      // BPP / Approver
+      this.tableHeaders = [
+        { title: 'No', key: 'no' },
+        { title: 'No. Klien', key: 'noClient' },
+        { title: 'Nama Klien / Agensi', key: 'clientName' },
+        { title: 'No. Resit', key: 'noReceipt' },
+        { title: 'Tarikh Resit', key: 'dateOfReceipt' },
+        { title: 'Jenis Bayaran', key: 'paymentType' },
+        { title: 'Jumlah Resit', key: 'totalReceipts' },
+        { title: 'Penggunaan', key: 'usage' },
+        { title: 'Baki Resit', key: 'receiptBalance' },
+        { title: 'Status', key: 'statusDesc' },
+      ];
+    }
 
-    this.filterData.filters = {
-      ...this.filterData.filters,
-      mediaType: values.mediaType ? [values.mediaType] : [],
-      clientNo: values.clientNo ? [values.clientNo] : [],
-      clientName: values.clientName ? [values.clientName] : [],
-    };
+    // Common Action column
+    this.rowActions = [
+      {
+        label: 'Lihat',
+        icon: 'eye',
+        callback: (row: any) => this.viewRefund(row),
+      },
+    ];
+  }
 
-    this.getAdvertisingList();
+  /** 🧩 Static Table Data */
+  listData: any[] = [];
+  getRefundList() {
+    this.loadingState = true;
+
+    setTimeout(() => {
+      const mockData = [
+        {
+          no: 1,
+          noClient: 'CL001',
+          clientName: 'RTM Broadcast',
+          noReceipt: 'R12345',
+          dateOfReceipt: '2025-10-01',
+          paymentType: 'Online',
+          totalReceipts: 'RM 1,200.00',
+          usage: 'RM 200.00',
+          receiptBalance: 'RM 1,000.00',
+          clientCode: 'A-003',
+          totalDocuments: 3,
+          totalPayments: 'RM 1,200.00',
+          referenceNo: 'REF-7781',
+          referenceDate: '2025-10-02',
+          statusDesc: 'Semakan BPP',
+        },
+        {
+          no: 2,
+          noClient: 'CL002',
+          clientName: 'Mega Kreatif Sdn Bhd',
+          noReceipt: 'R12346',
+          dateOfReceipt: '2025-09-25',
+          paymentType: 'Tunai',
+          totalReceipts: 'RM 500.00',
+          usage: 'RM 100.00',
+          receiptBalance: 'RM 400.00',
+          clientCode: 'B-007',
+          totalDocuments: 2,
+          totalPayments: 'RM 500.00',
+          referenceNo: 'REF-7782',
+          referenceDate: '2025-09-27',
+          statusDesc: 'Semakan Agensi',
+        },
+      ];
+
+      this.listData = mockData;
+      this.loadingState = false;
+    }, 600);
+  }
+
+  /** 🧩 Table Config */
+  tableProperties: TableProperties = {
+    showPagination: true,
+    pageIndex: 1,
+    pageSize: 10,
+    bordered: true,
+    searchable: true,
+    chipsColor: {
+      statusDesc: {
+        'Semakan BPP': '#F7BE13',
+        'Semakan Agensi': '#6A1B9A',
+      },
+    },
+    chipsBackground: {
+      statusDesc: {
+        'Semakan BPP': '#FFF7DE',
+        'Semakan Agensi': '#EDE7F6',
+      },
+    },
+    total: 0,
+  };
+
+  rowActions: any[] = [];
+
+  /** 🧩 Handlers */
+  onGroupChange(value: string | null) {
+    console.log('Group changed to:', value);
+    this.selectedGroup = value;
+    this.getRefundList();
+  }
+
+  onTableQueryParamsChange(params: NzTableQueryParams) {
+    console.log('Table Params Changed:', params);
+  }
+
+  onTableSearchChange(keyword: string) {
+    console.log('Searching for:', keyword);
+  }
+
+  viewRefund(row: any) {
+    
+    console.log('Viewing refund:', row);
+    this.router.navigate(['/dashboard/credit_adjustment/refund/receipt_infromation', row.no]);
   }
 
   toggleFilterDropdown() {
@@ -338,5 +271,16 @@ export class RefundComponent {
 
   closeFilterDropdown() {
     this.isFilterVisible = false;
+  }
+
+  resetFilters() {
+    this.filterForm.reset();
+    this.getRefundList();
+  }
+
+  applyFilters() {
+    const values = this.filterForm.value;
+    console.log('Applied Filters:', values);
+    this.getRefundList();
   }
 }

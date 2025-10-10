@@ -69,14 +69,14 @@
           </tr>
           <tr>
             <td><strong>Jenis Media</strong></td>
-            <td>{{ packageData.media_name }}</td>
+            <td>{{ packageData?.media?.name }}</td>
           </tr>
           <tr>
             <td><strong>Dokumen Pakej Iklan</strong></td>
             <td>
               <a href="#" class="document-link">
                 <i class="far fa-file-pdf"></i>
-                <span>{{ packageData.advertising_package_document }}</span>
+                <span>{{ getFileName2('package') }}</span>
                 <span style="float: right">
                   <button nz-button nzType="primary">Lihat</button>
                 </span>
@@ -88,7 +88,7 @@
             <td>
               <a href="#" class="document-link">
                 <i class="far fa-file-pdf"></i>
-                <span>{{ packageData.claim }}</span>
+                <span>{{ getFileName2('claim') }}</span>
                 <span style="float: right">
                   <button nz-button nzType="primary">Lihat</button>
                 </span>
@@ -100,7 +100,7 @@
             <td>
               <a href="#" class="document-link">
                 <i class="far fa-file-pdf"></i>
-                <span>{{ packageData.proof_of_charge }}</span>
+                <span>{{ getFileName2('proof') }}</span>
                 <span style="float: right">
                   <button nz-button nzType="primary">Lihat</button>
                 </span>
@@ -501,7 +501,46 @@
         </div>
       </form>
     </ng-container>
-
+<ng-container
+      *ngIf="
+        (role === 2 || role === 3) &&
+        packageData &&
+        packageData?.cancellation?.status === 'Tidak_Diluluskan'
+      "
+    >
+      <form [formGroup]="cancellationForm" nz-form nzLayout="vertical">
+        <div>
+          <nz-form-item>
+            <nz-form-label
+              nzFor="rejectReason"
+              nzRequired
+              style="text-align: left"
+            >
+              <strong>Ulasan sebab tidak diluluskan</strong>
+            </nz-form-label>
+            <nz-form-control
+              [nzValidateStatus]="cancellationForm.get('rejectReason')!"
+            >
+              <textarea
+                nz-input
+                formControlName="rejectReason"
+                rows="4"
+                placeholder="Sila nyatakan sebab penolakan"
+                required
+                readonly
+                [value]="this.packageData?.cancellation?.approver_decision_reason"
+              >
+              </textarea>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div class="button-container" style="margin-top: 24px">
+          <button nz-button nzType="primary">
+            Tutup
+          </button>
+        </div>
+      </form>
+    </ng-container>
     <!-- Action buttons -->
     <div style="margin-top: 24px; text-align: right">
       <!-- Client (role 2 or 3) -->
@@ -689,7 +728,7 @@
           </nz-form-item>
 
           <!-- BPP Review -->
-          <nz-form-item *ngIf="workflowStage !== 'approverFirst'">
+          <nz-form-item *ngIf="workflowStage === 'approverFinal'">
             <nz-form-label
               nzFor="bpp_review_comment"
               nzRequired
@@ -715,7 +754,7 @@
               nzRequired
               style="text-align: left"
             >
-              <strong>Ulasan Sebab Tolak Permohonan</strong>
+              <strong>Ulasan sebab tidak diluluskan</strong>
             </nz-form-label>
             <nz-form-control
               [nzValidateStatus]="cancellationForm.get('rejectReason')!"
@@ -897,7 +936,7 @@
               (click)="rejectAfterBPP()"
               style="margin-right: 10px"
             >
-              Tolak Permohonan
+              Tidak Diluluskan
             </button>
             <button nz-button nzType="primary" (click)="acceptAfterBPP()">
               Hantar untuk Semakan

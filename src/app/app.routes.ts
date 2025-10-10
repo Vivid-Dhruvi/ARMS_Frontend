@@ -3,7 +3,7 @@ import { LandingComponent } from './landing/landing.component';
 import { RegisterComponent } from './register/register.component';
 import { LayoutComponent } from './layout/layout.component';
 import { DashboardComponent } from './content/dashboard/dashboard.component';
-import { RefundComponent } from './content/credit-adjustment/refund/refund-list/refund-list.component';
+import {  RefundListComponent } from './content/credit-adjustment/refund/refund-list/refund-list.component';
 import { LoginComponent } from './login/login.component';
 import { ReceiptManualComponent } from './content/credit-adjustment/receipt-manual/receipt-manual.component';
 import { ReceiptOnlineComponent } from './content/credit-adjustment/receipt-online/receipt-online.component';
@@ -334,11 +334,6 @@ export const routes: Routes = [
         ],
       },
       {
-        path: 'refund',
-        component: RefundComponent,
-        data: { breadcrumb: 'Bayaran (Refund)' },
-      },
-      {
         path: 'report',
         canActivate: [roleGuard([1, 3])], // Only roles 1 and 3 can access
         data: { breadcrumb: 'Laporan' },
@@ -415,7 +410,7 @@ export const routes: Routes = [
             children :[
               {
                 path:'',
-                component : RefundLayoutComponent,
+                component : RefundListComponent,
                 data :{breadcrumb: 'Senarai Resit'}
               },
               {              

@@ -85,6 +85,10 @@ export class AdvertisementMaterialComponent implements OnInit {
         return { heading: 'Maklumat telah berjaya disahkan !', text: 'Baki deposit telah dikreditkan ke dalam hasil' };
       case '19': //Module 6 Pakej approver completed 3
         return { heading: 'Maklumat telah berjaya disahkan !', text: 'Baki deposit akan dibawa ke hadapan untuk transaksi seterusnya' };
+       case '20': //MODUL PELARASAN KREDIT -  PEMBAYARAN BALIK ( BPP )
+        return { heading: 'Ulasan BPP telah dihantar !', text: 'Ulasan telah dihantar untuk semakan ' }; 
+      case '21':
+        return { heading: 'Surat baki deposit berjaya dijana !', text: 'Notifikasi telah dihantar kepada klien untuk tindakan selanjutnya' }; 
       default:
         return { heading: 'Keputusan', text: '' };
     }
