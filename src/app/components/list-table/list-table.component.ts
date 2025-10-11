@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, TemplateRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { NzTableQueryParams } from 'ng-zorro-antd/table';
 import { NzAutocompleteModule } from 'ng-zorro-antd/auto-complete';
 import { NzInputModule } from 'ng-zorro-antd/input';
@@ -13,6 +13,7 @@ import { NzTagModule } from 'ng-zorro-antd/tag';
 import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
+import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 
 export interface TableHeader {
   key: string;
@@ -23,6 +24,10 @@ export interface TableHeader {
   width?: string;
   textAlign?: 'center' | 'left' | 'right' | null;
   chips?: boolean;
+  link?: boolean;
+  linkKey?: string;
+  checkbox?: boolean;
+  html?: boolean; // Support HTML content
   // New properties for grouping
   group?: string; // Group name this header belongs to
 }
@@ -79,6 +84,7 @@ interface SortData {
     NzAutocompleteModule,
     NzInputModule,
     NzRadioModule,
+    NzCheckboxModule,
     FormsModule,
     NzButtonModule,
     NzIconModule,
@@ -110,8 +116,7 @@ export class ListTableComponent implements OnInit, OnChanges {
 
   @Output() queryParamsChange = new EventEmitter<NzTableQueryParams>();
   @Output() searchChange = new EventEmitter<string>();
-
-  @Input() columnClickCallbacks?: { [columnKey: string]: (row: any) => void } = {};
+  @Output() linkRowClick = new EventEmitter<any>();
 
   pageSizeOptions: number[] = [10, 20, 50, 100];
   currentFilter: { [key: string]: any[] } = {};
@@ -124,10 +129,10 @@ export class ListTableComponent implements OnInit, OnChanges {
     hasGroups: boolean;
     regularHeaders: TableHeader[];
   } = {
-    groupHeaders: [],
-    hasGroups: false,
-    regularHeaders: []
-  };
+      groupHeaders: [],
+      hasGroups: false,
+      regularHeaders: []
+    };
 
   ngOnInit(): void {
     if (this.defaultSort) {
@@ -140,14 +145,6 @@ export class ListTableComponent implements OnInit, OnChanges {
     if (changes['tableHeaders']) {
       this.processHeaders();
     }
-  }
-  getRowActions(row: any): RowAction[] {
-    return row?.rowActions ?? this.rowActions ?? [];
-  }
-
-  hasAnyActions(): boolean {
-    return (this.rowActions && this.rowActions.length > 0) ||
-          this.tableData.some(r => r.rowActions && r.rowActions.length > 0);
   }
 
   processHeaders(): void {
@@ -236,4 +233,11 @@ export class ListTableComponent implements OnInit, OnChanges {
   getChipsColor(headerKey: string, value: string): string | undefined {
     return this.tableProperties.chipsColor?.[headerKey]?.[value];
   }
+
+  onLinkClick(link: string, value: any) {
+    console.log(`Link clicked for ${link}:`, value);
+    const data = { link, value };
+    this.linkRowClick.emit(data);
+  }
+
 }

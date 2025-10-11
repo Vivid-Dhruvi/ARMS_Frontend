@@ -7,6 +7,7 @@ import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { Router, RouterLink } from '@angular/router';
 import { NotificationService } from '../../../services/notificationsApi/notification.service';
+import { AuthenticationService } from '../../../services/authentication/authentication.service';
 import { CommonModule } from '@angular/common';
 
 
@@ -25,8 +26,9 @@ import { CommonModule } from '@angular/common';
   styleUrl: './header-menu.component.scss',
 })
 export class HeaderMenuComponent implements OnInit {
-  user: any;
-  company_name: string = '';
+  userName?: string;
+  userEmail?: string;
+  companyName?: string;
   count: number = 0;
   notificationList: any[] = []
   isDropdownOpen = false;
@@ -50,15 +52,17 @@ export class HeaderMenuComponent implements OnInit {
   constructor(
     private iconService: NzIconService,
     private notifications: NotificationService,
+    private authService: AuthenticationService,
     private router: Router
   ) {
     this.iconService.addIconLiteral('custom:bellIcon', this.bellIcon);
   }
 
   ngOnInit() {
-    this.user = localStorage.getItem('user')
-      ? JSON.parse(localStorage.getItem('user') as string) : '';
-    this.company_name = localStorage.getItem('company_name') || '';
+    this.userName = localStorage.getItem('user_name') ?? ''
+    this.userEmail = localStorage.getItem('user_email') ?? ''
+    this.companyName = localStorage.getItem('company_name') ?? ''
+
     this.getNotifications();
 
     this.notificationInterval = setInterval(() => {
@@ -77,17 +81,27 @@ export class HeaderMenuComponent implements OnInit {
     console.log('Notification clicked');
   }
 
-  onDropdownOpenChange(open: any): void {    
+  onDropdownOpenChange(open: any): void {
+    console.log('Dropdown open state changed:', open);
     this.isDropdownOpen = open;
   }
 
   logout(event: Event): void {
     event.preventDefault();
-    localStorage.clear();
-    this.router.navigate(['/login']);
+    this.authService.logout().subscribe({
+      next: () => {
+        // Logout successful, navigation handled in service
+      },
+      error: (err) => {
+        console.error('Logout failed:', err);
+        // Even if logout fails, clear local data and redirect
+        localStorage.clear();
+        this.router.navigate(['/login']);
+      }
+    });
   }
 
-  getNotifications() {    
+  getNotifications() {
     this.notificationList = []
 
     this.filterData.sortBy = 'created_at'
@@ -95,6 +109,8 @@ export class HeaderMenuComponent implements OnInit {
     this.filterData.filters = {
       "receiver_user_id": localStorage.getItem('userId')
     }
+
+    console.log('inside')
 
     this.notifications.getNotifications(this.filterData).subscribe({
       next: (response) => {

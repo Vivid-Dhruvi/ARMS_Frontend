@@ -39,7 +39,7 @@ import { NzDescriptionsModule, NzDescriptionsItemComponent } from 'ng-zorro-antd
     NzGridModule,
     NzImageModule,
     StepsComponent,
-      NzDescriptionsModule,
+    NzDescriptionsModule,
     NzDescriptionsItemComponent,
   ],
   templateUrl: './document-form.component.html',
@@ -78,7 +78,7 @@ export class DocumentFormComponent implements OnInit {
 
 
 
-  ngOnInit(): void {
+  ngOnInit(): void {    
     this.verificationForm = this.fb.group({
       id: [false],
       clientName: [false],
@@ -135,8 +135,8 @@ export class DocumentFormComponent implements OnInit {
   }
 
   getAdvertisingVerification() {
-    this.formData = this.advertising.getAdvertisingDetailsDummy();
-    this.verificationForm.patchValue(this.formData.content[0]);
+    this.formData = this.advertising.getTvMaterials();
+    // this.verificationForm.patchValue(this.formData.content[0]);
   }
 
 

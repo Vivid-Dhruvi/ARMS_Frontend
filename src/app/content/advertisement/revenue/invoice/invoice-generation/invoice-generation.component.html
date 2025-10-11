@@ -1,0 +1,201 @@
+<div class="invoice-generation-container">
+  <!-- Header -->
+  <div class="header-section">
+    <a (click)="goBack()" class="back-link">
+      <i nz-icon nzType="left"></i> Kembali
+    </a>
+    
+    <div class="breadcrumb">
+      <span>Papan Pemuka</span> / 
+      <span>Invois</span> / 
+      <span>Senarai Maklumat Tempahan</span> / 
+      <span>Maklumat Pakej</span> / 
+      <span>Jana Invois</span>
+    </div>
+    
+    <h1 class="page-title">Invois</h1>
+  </div>
+
+  <!-- Calculation Adjustment Section -->
+  <div class="calculation-adjustment-section">
+    <h4 class="section-title">Pengiraan Invois</h4>
+    
+    <div class="calculation-controls">
+      <div class="control-group">
+        <label class="control-label">Jumlah Asas (Subtotal)</label>
+        <input type="number" 
+               [(ngModel)]="subtotal" 
+               (ngModelChange)="calculateFinalAmount()"
+               class="amount-input"
+               step="0.01">
+      </div>
+      
+      <div class="control-group">
+        <label class="control-label">
+          <input type="checkbox" 
+                 [(ngModel)]="commissionEnabled" 
+                 (ngModelChange)="onCommissionChange()">
+          Komisen 15% (-)
+        </label>
+        <span class="amount-display">{{ formatCurrency(commissionAmount) }}</span>
+      </div>
+      
+      <div class="control-group">
+        <label class="control-label">
+          <input type="checkbox" 
+                 [(ngModel)]="sstRate8" 
+                 (ngModelChange)="onSSTChange()">
+          Cukai Barangan 8% (+)
+        </label>
+        <span class="amount-display">{{ formatCurrency(sstAmount) }}</span>
+      </div>
+      
+      <div class="control-group">
+        <label class="control-label">Jumlah Penyelarasan (+/-)</label>
+        <input type="number" 
+               [(ngModel)]="adjustmentAmount" 
+               (ngModelChange)="calculateFinalAmount()"
+               class="amount-input"
+               step="0.01">
+      </div>
+      
+      <div class="control-group final-amount-control">
+        <label class="control-label">JUMLAH PATUT DIBAYAR</label>
+        <span class="final-amount-display">{{ formatCurrency(finalAmount) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invoice Document -->
+  <div class="invoice-document" id="invoice-document">
+    <!-- Government Header -->
+    <div class="government-header">
+      <div class="logo-section">
+        <div class="malaysia-logo">🇲🇾</div>
+      </div>
+      <div class="header-info">
+        <h2>KEMENTERIAN KOMUNIKASI</h2>
+        <h3>CAWANGAN PERDAGANGAN, BAHAGIAN KEWANGAN,</h3>
+        <p>ARAS 3, LOT 4G9, PERSIARAN PERDANA, PRESINT 4</p>
+        <p>PUSAT PENTADBIRAN KERAJAAN PERSEKUTUAN</p>
+        <p>62100 PUTRAJAYA</p>
+        <p>Tel: 03-89115131 Faks: 03-89115166 https://www.komunikasi.gov.my</p>
+      </div>
+    </div>
+
+    <hr class="header-divider">
+
+    <!-- Invoice Identification -->
+    <div class="invoice-identification">
+      <div class="invoice-title">
+        <h1>INBOIS BERCUKAI</h1>
+        <p>NO. PENDAFTARAN GST JABATAN PENYIARAN MALAYSIA 000998236160</p>
+        <hr>
+        <h2>BIL BERCUKAI BULANAN KLIEN UNTUK BULAN {{ invoiceData.bulanSiaran || 'OKTOBER 2024' }}</h2>
+        <h3>{{ invoiceData.saluran || 'RADIO M\'SIA AI FM' }}</h3>
+      </div>
+    </div>
+
+    <!-- Client Details -->
+    <div class="client-details">
+      <div class="client-name">
+        <strong>{{ invoiceData.namaKlien || 'JASMINE FOOD CORPORATION SDN BHD**' }}</strong>
+      </div>
+      
+      <div class="client-info-grid">
+        <div class="left-column">
+          <p><strong>TARIKH BIL :</strong> {{ invoiceData.tarikhBil || '11/11/2024' }}</p>
+          <p><strong>NO AKAUN KLIEN :</strong> {{ invoiceData.noAkaunKlien || 'K0017' }}</p>
+          <p><strong>BARANGAN :</strong> {{ invoiceData.barang || 'MAKANAN [B01001]' }}</p>
+        </div>
+        <div class="right-column">
+          <p><strong>NO BIL :</strong> {{ invoiceData.noBil || 'BLK-076867' }}</p>
+          <p><strong>NO RUJUKAN :</strong> {{ invoiceData.noRujukan || 'BLA-63286' }}</p>
+          <p><strong>{{ invoiceData.kodAgensi || 'A0224' }} - {{ invoiceData.namaAgensi || 'MOTION MEDIA SERVICES SDN BHD' }}</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Line Items Table -->
+    <div class="line-items-section">
+      <table class="line-items-table">
+        <thead>
+          <tr>
+            <th>TARIKH/MASA SIARAN</th>
+            <th>BUTIR-BUTIR</th>
+            <th>ZON</th>
+            <th>SAAT</th>
+            <th>AMAUN (RM)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of lineItems; let i = index">
+            <td>{{ item.tarikhMasa || '28/10/2024 08:30:00' }}</td>
+            <td>{{ item.butirButir || '00050015424-R JASMINE FOOD CORPORATION SDN BHD-JASMINE PUSACREAM' }}</td>
+            <td>{{ item.zon || 'A' }}</td>
+            <td>{{ item.saat || '30' }}</td>
+            <td class="amount">{{ formatCurrency(item.amaun || 330.00) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Calculation Summary -->
+    <div class="calculation-summary">
+      <div class="calculation-row">
+        <span class="label">JUMLAH</span>
+        <span class="amount">{{ formatCurrency(subtotal) }}</span>
+      </div>
+      <div class="calculation-row">
+        <span class="label">+ CUKAI BARANGAN 8%</span>
+        <span class="amount">{{ formatCurrency(sstAmount) }}</span>
+      </div>
+      <div class="calculation-row">
+        <span class="label">JUMLAH SEBELUM PENGGENAPAN</span>
+        <span class="amount">{{ formatCurrency(amountBeforeRounding) }}</span>
+      </div>
+      <div class="calculation-row">
+        <span class="label">+/- JUMLAH PENYELARASAN</span>
+        <span class="amount">{{ formatCurrency(adjustmentAmount) }}</span>
+      </div>
+      <div class="calculation-row final-total">
+        <span class="label">JUMLAH PATUT DIBAYAR</span>
+        <span class="amount">{{ formatCurrency(finalAmount) }}</span>
+      </div>
+    </div>
+
+    <!-- Terms and Conditions -->
+    <div class="terms-section">
+      <p class="computer-generated">BIL INI ADALAH JANAAN KOMPUTER DAN TIDAK MEMERLUKAN TANDATANGAN</p>
+      
+      <h4>CATATAN</h4>
+      <ol>
+        <li>Bayaran lewat akan dikenakan caj sebanyak 1% daripada jumlah agregat bagi setiap tempoh tiga puluh hari sehingga tempoh maksimum dua belas bulan.</li>
+        <li>Pembayaran dengan cek/pos pesanan/draf bank hendaklah dicoret "Akaun Penerima Sahaja" dan dibayar kepada "AKAUNTAN NEGARA MALAYSIA-KOMM-T".</li>
+        <li>Cek bertarikh hadapan tidak akan diterima.</li>
+        <li>Semua aduan mengenai Bil Agensi Klien Langsung, Bil Tambahan untuk Caj Pembatalan/Bayaran Lewat atau Nota Debit hendaklah diserahkan kepada Cawangan Perdagangan, Kementerian Komunikasi tidak lewat daripada 2 minggu dari tarikh bil. Aduan yang diterima selepas tarikh ini tidak akan dilayan.</li>
+        <li>Resit rasmi dari Cawangan Perdagangan, Kementerian Komunikasi adalah satu-satunya bukti pembayaran yang sah.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="action-section">
+    <button nz-button 
+            nzType="default" 
+            (click)="printInvoice()"
+            class="print-button">
+      <i nz-icon nzType="printer"></i>
+      Cetak Invois
+    </button>
+    
+    <button nz-button 
+            nzType="primary" 
+            nzSize="large"
+            [nzLoading]="loading"
+            (click)="generateInvoice()"
+            class="generate-button">
+      Jana Invois
+    </button>
+  </div>
+</div>

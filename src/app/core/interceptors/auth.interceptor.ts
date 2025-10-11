@@ -3,25 +3,28 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 export function authInterceptor(req: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> {
-  // Get token from localStorage
-  const token = localStorage.getItem('authToken');
-  let authReq = req;
+  // Only prepend base URL if the request URL is relative (doesn't start with http:// or https://)
+  const url = req.url.startsWith('http://') || req.url.startsWith('https://')
+    ? req.url
+    : `${environment.apiUrl}${req.url.startsWith('/') ? req.url : '/' + req.url}`;
 
-  // Prepend apiUrl if the request URL is relative (optional, uncomment if needed)
-  // if (!req.url.startsWith('http')) {
-  //   authReq = authReq.clone({
-  //     url: `${environment.apiUrl}${req.url}`
-  //   });
-  // }
+  // Check if request body is FormData - if so, don't set Content-Type (let browser set it with boundary)
+  const isFormData = req.body instanceof FormData;
 
-  // Add Authorization header if token exists
-  if (token) {
-    authReq = authReq.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`
-      }
-    });
-  }
+  // Only set Content-Type if:
+  // 1. Request body is NOT FormData, AND
+  // 2. Content-Type header is not already set
+  const shouldSetContentType = !isFormData && !req.headers.get('Content-Type');
+
+  const authReq = req.clone({
+    url,
+    withCredentials: true,
+    setHeaders: {
+      'Accept': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+      ...(shouldSetContentType ? { 'Content-Type': 'application/json' } : {})
+    }
+  });
 
   return next(authReq);
 }

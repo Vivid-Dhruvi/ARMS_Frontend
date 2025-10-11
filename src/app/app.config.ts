@@ -10,7 +10,7 @@ import { provideRouterStore } from '@ngrx/router-store';
 
 import { IconService } from '@ant-design/icons-angular';
 import { UserOutline } from '@ant-design/icons-angular/icons';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXsrfConfiguration } from '@angular/common/http';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
@@ -32,6 +32,12 @@ export const appConfig: ApplicationConfig = {
       deps: [IconService],
       multi: true
     },
-    provideHttpClient(withInterceptors([authInterceptor]))
+    provideHttpClient(
+      withInterceptors([authInterceptor]),
+      withXsrfConfiguration({
+        cookieName: 'XSRF-TOKEN',
+        headerName: 'X-XSRF-TOKEN'
+      })
+    )
   ]
 }

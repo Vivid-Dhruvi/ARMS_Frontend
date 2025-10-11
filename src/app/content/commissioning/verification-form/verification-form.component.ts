@@ -99,6 +99,8 @@ export class VerificationFormComponent {
   responseData: any;  
   userPersonalData :any;
   company_type: any;
+  user_id: any;
+  userData: any;
   validationMessages = {
     information: {
       registration_no: { required: 'Medan ini diperlukan' },
@@ -222,18 +224,20 @@ export class VerificationFormComponent {
     private message: NzMessageService,
     private sanitizer: DomSanitizer
   ) {
+
+    this.user_id = localStorage.getItem('user_id');
     this.applicationId = this.activatedRoute.snapshot.paramMap.get('userId');
-    const userData = JSON.parse(localStorage.getItem('user') || '{}');
-    this.company_type = userData?.company_type;
+    //const userData = JSON.parse(localStorage.getItem('user') || '{}');
+    this.company_type = this.userData?.profile?.company_type;
     this.verificationForm = this.fb.group({
       information: this.fb.group({
-        user_type_id: [{ value: userData?.type || null, }],
-        companyName: [{ value: userData?.company_name,  }],
-        ssmNo: [{ value: userData?.ssm_no, disabled: true }],
-        picName: [{ value: userData?.pic_name || null,  }],
-        email: [{ value: userData?.email || null, }],
-        phoneNumber: [{ value: userData?.phone_no || null, }],
-        businessEndDate: [{ value: userData?.business_expiration_date || null}],
+        user_type_id: [{ value: this.userData?.type || null, }],
+        companyName: [{ value: this.userData?.profile?.company_name,  }],
+        ssmNo: [{ value: this.userData?.profile?.ssm_no, disabled: true }],
+        picName: [{ value: this.userData?.profile?.pic_name || null,  }],
+        email: [{ value: this.userData?.email || null, }],
+        phoneNumber: [{ value: this.userData?.phone_no || null, }],
+        businessEndDate: [{ value: this.userData?.profile?.business_expiration_date || null}],
         registration_no: [null, [Validators.required]],
         mof_start_date: [null, [Validators.required]],
         mof_end_date: [null, [Validators.required]],
@@ -321,7 +325,7 @@ export class VerificationFormComponent {
     });
   }
 
-  @Input() roleId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
+  @Input() roleId: any = localStorage.getItem('user_role'); // 1: Admin, 2: Client, 3: Staff
   @Input() formData: any;
   @Input() verificationForm!: FormGroup;
   @Input() showSebabModal: boolean = false;
@@ -332,7 +336,7 @@ export class VerificationFormComponent {
   @Output() sebabCancel = new EventEmitter<void>();
   @Output() sebabSubmit = new EventEmitter<void>();
 
-  user_type_id: any = localStorage.getItem('user_type');
+  user_type_id: any = localStorage.getItem('user_role');
 
   confirmationType = [
     { value: '1', label: 'Maklumat Data' },
@@ -400,6 +404,8 @@ export class VerificationFormComponent {
   }
 
   ngOnInit(): void {
+    debugger
+    this.getUserById();
         const url = this.router.url;
     
     if (url.includes('/renew/')) {
@@ -2064,6 +2070,23 @@ if (formGroupValue.documents) {
           this.router.navigate(['/result/commissioning'], {
             queryParams: { resultType: resultType, commissionId: this.userId },
           });
+        }
+      },
+      error: (err) => {
+        this.message.error(
+          err?.error?.message ||
+            'Gagal menghantar Jaminan Bank. Sila cuba lagi.'
+        );
+        console.error(err);
+      },
+    });
+  }
+
+  getUserById(){
+    this.commissioning.getUserById(this.user_id).subscribe({
+      next: (res) => {
+        if(res?.success){
+          this.userData = res?.content;
         }
       },
       error: (err) => {

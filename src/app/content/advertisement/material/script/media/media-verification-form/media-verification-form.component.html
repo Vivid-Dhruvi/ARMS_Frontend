@@ -1,19 +1,20 @@
 <div class="form-container">
-    <!-- Dynamic Title based on roleId -->
-    <h2 *ngIf="roleId === '2'" style="margin-top: 24px; margin-bottom: 12px;">
+
+
+  <h2 *ngIf="roleId == 'agency'" style="margin-top: 24px; margin-bottom: 12px;">
         Borang Permohonan Semakan Skrip Media Digital
     </h2>
-    <p *ngIf="roleId === '2'"
+    <p *ngIf="roleId == 'agency'"
         style="margin-top: -10px; margin-bottom: 20px; font-weight: 500; font-size: 16px; color: #333;">
         Sila isi maklumat borang permohonan dibawah
     </p>
 
-    <h2 *ngIf="roleId === '1' || roleId === '3'" style="margin-top: 24px; margin-bottom: 24px;">
+    <h2 *ngIf="roleId !== 'agency'" style="margin-top: 24px; margin-bottom: 24px;">
         Semak Maklumat Permohonan
     </h2>
 
     <!-- Form View for roleId = 2 -->
-    <form *ngIf="roleId === '2'" [formGroup]="verificationForm" style="margin-top: 24px;">
+    <form *ngIf="roleId == 'agency'" [formGroup]="verificationForm" style="margin-top: 24px;">
         <fieldset>
             <h4 style="margin-top: 14px; font-size: 16px; color: #326EB3;">Maklumat Pendaftar</h4>
             <div nz-row [nzGutter]="16">
@@ -372,7 +373,7 @@
     </form>
 
     <!-- Description View for roleId = 1 or 3 -->
-    <div *ngIf="roleId === '1' || roleId === '3'">
+    <div *ngIf="roleId !== 'agency'">
         <!-- Section: Maklumat Pendaftar -->
         <h3 class="section-title">Maklumat Pendaftar</h3>
         <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">

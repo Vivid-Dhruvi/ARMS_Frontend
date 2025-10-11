@@ -23,6 +23,7 @@ import { TvApplicationFormComponent } from './tv-application-form/tv-application
 import { DocumentFormComponent } from './document-form/document-form.component';
 import { TvVerificationFormComponent } from './tv-verification-form/tv-verification-form.component';
 import { StepsComponent, StepsProperties } from '../../../../../components/steps/steps.component';
+import { lastValueFrom } from 'rxjs';
 
 
 @Component({
@@ -199,21 +200,19 @@ updateStepStatus(current: number) {
   defaultSort = undefined;
   service = undefined;
 
-  async ngOnInit() {
-    await this.getAdvertisingList();
-    this.updateStepStatus(this.step); // ensure it's correct at start
+ngOnInit() {
+  this.getAdvertisingList(); 
 
-
-    // Subscribe to paramMap to detect changes in advertisingId
-    this.route.paramMap.subscribe((params) => {
-      const advertisingId = params.get('advertisingId');
-      if (advertisingId) {
-        this.setadvertisingId(advertisingId, null, false); // You may need to fetch platformId if needed
-      } else {
-        this.resetadvertisingId(false);
-      }
-    });
-  }
+  this.updateStepStatus(this.step); 
+  this.route.paramMap.subscribe((params) => {
+    const advertisingId = params.get('advertisingId');
+    if (advertisingId) {
+      this.setadvertisingId(advertisingId, null, false);
+    } else {
+      this.resetadvertisingId(false);
+    }
+  });
+}
 
   setadvertisingId(id: any, platform: any, navigate: boolean = true) {
     this.step = 1;
@@ -232,39 +231,32 @@ updateStepStatus(current: number) {
     }
   }
 
-  async getAdvertisingList() {
-    // this.loadingState = true;
-    // this.users.getUsers(this.filterData).subscribe({
-    //   next: (data) => {
-    //     this.listData = data.content.map((user: any) => ({
-    //       id: user.id,
-    //       name: user.company_name ?? user.department_name ?? user.name,
-    //       email: user.email,
-    //       user_type_name: user.user_type_name,
-    //       status: user.status,
-    //     }));
-    //     this.tableProperties.total = data.totalElements || this.listData.length;
-    //     this.loadingState = false;
-    //   },
-    //   error: (err) => {
-    //     console.error('Error:', err);
-    //     this.loadingState = false;
-    //   },
-    // });
+getAdvertisingList() {
+  this.advertising.getTvMaterials().subscribe({
+    next: (adsData: any) => {
+      const list = adsData?.data?.data || []; 
+      this.listData = list.map((data: any) => ({
+        id: data.id,
+        number: data.application_no,
+        agencyName: data.client_name || data.client?.name,
+        applicationType: data.application_type,
+        applicationDate: data.application_date || '-',
+        status: data.status,
+        platformId: data.platform_id
+      }));
 
-    let adsData = this.advertising.getScriptTvDummy();
+      // Total records
+      this.tableProperties.total = adsData?.data?.total || this.listData.length;
 
-    this.listData = adsData.content.map((data: any) => ({
-      id: data.id,
-      number: data.number,
-      agencyName: data.agencyName,
-      applicationType: data.applicationType,
-      applicationDate: data.applicationDate,
-      status: data.statusDesc,
-    }));
+      console.log('Mapped TV list:', this.listData);
+    },
+    error: (err: any) => {
+      console.error('Error fetching TV advertising list', err);
+    }
+  });
+}
 
-    this.tableProperties.total = adsData.totalRecords;
-  }
+
 
   onTableQueryParamsChange(params: NzTableQueryParams) {
     // Handle pagination

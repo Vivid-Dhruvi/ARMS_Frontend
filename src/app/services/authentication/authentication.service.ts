@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap, switchMap, delay, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Router } from '@angular/router';
 
@@ -17,114 +17,133 @@ interface filterData {
   providedIn: 'root',
 })
 export class AuthenticationService {
-  private apiUrl = `${environment.apiUrl}`;
-
-  constructor(private http: HttpClient, private router: Router) {}
-
-  loginUser(params: any): Observable<any> {
-    const formData = new FormData();
-    for (const key in params) {
-      if (params.hasOwnProperty(key)) {
-        formData.append(key, params[key]);
-      }
-    }
-
-    return this.http
-      .post<any>(`${this.apiUrl}/login`, formData, {        
-      })
-      .pipe(
-        tap((response) => {
-          if (response && response.token) {
-            localStorage.setItem('authToken', response.token);
-
-            if (response.user) {
-              // if (response.user.status === 'active') {
-
-              let userType = '';
-              if (response.user.certified_agencies)
-                userType = 'certified_agencies';
-              else if (response.user.client_private)
-                userType = 'client_private';
-              else if (response.user.client_government)
-                userType = 'client_government';
-              else if (response.user.client_individual)
-                userType = 'client_individual';
-              else if (response.user.user_staff) userType = 'user_staff';
-
-              localStorage.setItem(
-                'user',
-                JSON.stringify(response?.user ?? '')
-              );
-              localStorage.setItem('user_type', response.user.type ?? '');
-              localStorage.setItem(
-                'userId',
-                JSON.stringify(response.user.id ?? '')
-              );
-
-              // switch (userType) {
-              //   case 'certified_agencies':
-              //     localStorage.setItem(
-              //       'user',
-              //       JSON.stringify(response.user.certified_agencies.name ?? '')
-              //     );
-              //     localStorage.setItem(
-              //       'company_name',
-              //       response.user.certified_agencies.company_name ?? ''
-              //     );
-              //     break;
-              //   case 'client_private':
-              //     localStorage.setItem(
-              //       'user',
-              //       JSON.stringify(response.user.client_private.name ?? '')
-              //     );
-              //     localStorage.setItem(
-              //       'company_name',
-              //       response.user.client_private.company_name ?? ''
-              //     );
-              //     break;
-              //   case 'client_government':
-              //     localStorage.setItem(
-              //       'user',
-              //       JSON.stringify(response.user.client_government.name ?? '')
-              //     );
-              //     localStorage.setItem(
-              //       'company_name',
-              //       response.user.client_government.department_name ?? ''
-              //     );
-              //     break;
-              //   case 'client_individual':
-              //     localStorage.setItem(
-              //       'user',
-              //       JSON.stringify(response.user.client_individual.name ?? '')
-              //     );
-              //     break;
-              //   case 'user_staff':
-              //     localStorage.setItem(
-              //       'user',
-              //       JSON.stringify(response.user.user_staff.staff_name ?? '')
-              //     );
-              //     break;
-              // }
-              // }
-            }
-          }
-        })
-      );
+  constructor(
+    private http: HttpClient,
+    private router: Router
+  ) {
   }
 
-  logout(): void {
-    localStorage.clear();
 
-    // Delay to ensure guards see cleared storage
-    setTimeout(() => {
-      this.router.navigate(['/login']);
-    }, 0);
+
+  private getCookie(name: string): string | null {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) {
+      return parts.pop()?.split(';').shift() || null;
+    }
+    return null;
+  }
+
+  getCsrfCookie(): Observable<any> {
+    return this.http.get(`${environment.domain}/sanctum/csrf-cookie`);
+  }
+
+  loginUser(params: { id: string; password: string }): Observable<any> {
+    return this.getCsrfCookie().pipe(
+      delay(100),
+      switchMap(() => {
+        const xsrfToken = this.getCookie('XSRF-TOKEN');
+        const headers = new HttpHeaders({
+          'X-XSRF-TOKEN': decodeURIComponent(xsrfToken || '')
+        });
+
+        return this.http.post<any>('/login', params, { headers });
+      }),
+      tap((response) => {
+        if (response.success) {
+          const { user } = response;
+          localStorage.setItem('user_name', user.name);
+          localStorage.setItem('user_email', user.email);
+          localStorage.setItem('user_role', user.type);
+          localStorage.setItem('user_id', user.id);
+          localStorage.setItem('company_name', user.company_name ?? '');
+        }
+      })
+    );
+  }
+
+  logout(): Observable<any> {
+    return this.http.post<any>('/logout', {}).pipe(
+      tap(() => {
+        localStorage.clear();
+        this.router.navigate(['/login']);
+      })
+    );
   }
 
   checkEmailRegistered(email: string) {
-    return this.http.post<{ exists: boolean }>(
-      `${this.apiUrl}/forgot-password`,
-      { email }
-    );
+    return this.http.post<{ exists: boolean }>('/check-email', { email });
   }
+
+  forgotPassword(email: string): Observable<any> {
+    return this.http.post<any>('/forgot-password', { email });
+  }
+
+  resetPassword(token: string, email: string, password: string, password_confirmation: string): Observable<any> {
+    return this.http.post<any>('/reset-password', {
+      token,
+      email,
+      password,
+      password_confirmation
+    });
+  }
+
+  isAuthenticated(): boolean {
+    const userId = localStorage.getItem('user_id');
+    const userRole = localStorage.getItem('user_role');
+    return !!(userId && userRole);
+  }
+
+  getNormalizedRole(): string | null {
+    const role = localStorage.getItem('user_role');
+    if (!role) return null;
+
+    if (!['1', '2', '3'].includes(role)) {
+      return role;
+    }
+
+    switch (role) {
+      case '1': return 'admin';
+      case '2': return 'company';
+      case '3': return 'rtm';
+      default: return role;
+    }
+  }
+
+  getCurrentUser(): Observable<any> {
+    return this.http.get<any>('/user');
+  }
+
+  getUserRole(): string | null {
+    return localStorage.getItem('user_role');
+  }
+
+  hasRole(allowedRoles: string[]): boolean {
+    const userRole = this.getUserRole();
+    return userRole ? allowedRoles.includes(userRole) : false;
+  }
+
+  isAdmin(): boolean {
+    return this.getNormalizedRole() === 'admin';
+  }
+
+  isClient(): boolean {
+    const role = this.getNormalizedRole();
+    return ['company', 'user', 'agency', 'government'].includes(role || '');
+  }
+
+  isStaff(): boolean {
+    const role = this.getNormalizedRole();
+    return ['rtm', 'approver'].includes(role || '');
+  }
+
+  hasLegacyRole(numericRole: string): boolean {
+    switch (numericRole) {
+      case '1': return this.isAdmin();
+      case '2': return this.isClient();
+      case '3': return this.isStaff();
+      default: return false;
+    }
+  }
+
 }

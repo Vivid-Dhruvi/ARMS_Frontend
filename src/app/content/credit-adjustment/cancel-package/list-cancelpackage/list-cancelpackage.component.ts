@@ -26,6 +26,7 @@ import { AdvertisingApiService } from '../../../../services/advertisingApi/adver
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { NzPopoverModule } from 'ng-zorro-antd/popover';
+import { CancellationApiService } from '../../../../services/cancellationApi/cancellation-api.service';
 
 @Component({
   selector: 'app-list-cancelpackage',
@@ -65,7 +66,7 @@ export class ListCancelpackageComponent {
     private route: ActivatedRoute,
     private fb: FormBuilder,
     private router: Router,
-    private advertising: AdvertisingApiService,
+    private cancelApi: CancellationApiService,
     private modal: NzModalService,
     private image: NzImageService,
     private activatedRoute: ActivatedRoute
@@ -77,12 +78,12 @@ export class ListCancelpackageComponent {
     });
   }
 
-  roleId: any = localStorage.getItem('user_role'); // 1: Admin, 2: Client, 3: Staff
-  userTypeId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
+  roleId: any; // 1: Admin, 2: Client, 3: Staff
+  userTypeId: any = localStorage.getItem('user_role'); // 1: Admin, 2: Client, 3: Staff
   role = 1;
 
   initializeUserType() {
-    if (this.userTypeId == 'admin' || this.userTypeId == 'provider') {
+    if (this.userTypeId == 'provider') {
       this.role = 1;
     } else if (this.userTypeId == 'rtm') {
       this.role = 4;
@@ -364,7 +365,7 @@ chipsBackground: {
   }
 
   async getMediaTypes() {
-    this.advertising.getMediaTypes().subscribe({
+    this.cancelApi.getMediaTypes().subscribe({
       next: (res: any) => {
         if (res?.status && Array.isArray(res.data)) {
           this.mediaTypes = res.data.map((item: any) => ({
@@ -380,7 +381,7 @@ chipsBackground: {
   }
 
 getClientsList() {
-  this.advertising.getClients().subscribe({
+  this.cancelApi.getClients().subscribe({
     next: (res: any) => {
       if (res?.status && Array.isArray(res.data)) {
         this.clientsList = res.data.map((client: any) => ({
@@ -479,7 +480,7 @@ getClientsList() {
     // Use provided params or build new ones
     const apiParams = params || this.buildApiParams();
 
-    this.advertising.getListAdvertisingPackages(apiParams).subscribe({
+    this.cancelApi.getListAdvertisingPackages(apiParams).subscribe({
       next: (res: any) => {
         const adsData = res;
         

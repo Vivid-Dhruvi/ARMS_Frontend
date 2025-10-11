@@ -47,8 +47,8 @@ import { NzPopoverModule } from 'ng-zorro-antd/popover';
 })
 export class RefundListComponent {
   filterForm!: FormGroup;
-      userTypeId = localStorage.getItem('user_type');
-  userId = localStorage.getItem('userId');
+      userTypeId = localStorage.getItem('user_role');
+  userId = localStorage.getItem('user_id');
   role = 1;
   packageId: any = '';
   selectedGroup: any | null = null;
@@ -80,7 +80,7 @@ export class RefundListComponent {
   }
 initializeUserType() {
     
-    if (this.userTypeId == 'admin' || this.userTypeId == 'provider') {
+    if (this.userTypeId == 'provider') {
       this.role = 1;
     } else if (this.userTypeId == 'rtm') {
       this.role = 4;

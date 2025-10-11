@@ -20,6 +20,7 @@ import { NzMessageService } from 'ng-zorro-antd/message';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { RefundApiService } from '../../../../services/refundApi/refund-api.service';
+import { CancellationApiService } from '../../../../services/cancellationApi/cancellation-api.service';
 
 @Component({
   selector: 'app-refund-list-provider',
@@ -59,7 +60,8 @@ export class RefundList2Component implements OnInit {
       private activatedRoute: ActivatedRoute,
       private packageApi: PackageApiService,
       private message: NzMessageService,
-      private refundApi: RefundApiService
+      private refundApi: RefundApiService,
+      private cancelApi: CancellationApiService
     ) {
     this.packageId = this.activatedRoute.snapshot.paramMap.get('userId');
    }
@@ -261,7 +263,7 @@ export class RefundList2Component implements OnInit {
     // --- End of missing methods ---
 
     getPackageData() {
-        this.packageApi.getPackageById(this.packageId).subscribe({
+        this.cancelApi.getPackageById(this.packageId).subscribe({
           next: (res) => {
             if (res?.status) {
               this.packageData = res.data; 

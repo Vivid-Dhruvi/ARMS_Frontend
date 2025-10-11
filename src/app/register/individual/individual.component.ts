@@ -60,7 +60,7 @@ export class IndividualComponent {
     Validators.required,
     Validators.minLength(12),
     Validators.maxLength(12),
-    Validators.pattern(/^[0-9]*$/) // only numbers
+    Validators.pattern(/^[0-9\-]{12,14}$/) // only numbers
   ] ],
       identity_document: [[], Validators.required],
       terms_and_conditions: [false, Validators.requiredTrue] // Use requiredTrue for checkboxes

@@ -192,19 +192,23 @@ export class MaterialsComponent {
     //   },
     // });
 
-    let adsData = this.advertising.getAdvertisingDummy();
-
-    this.listData = adsData.content.map((data: any) => ({
-      id: data.id,
-      clientName: data.clientName,
-      applicantName: data.applicantName,
-      applicationDate: data.applicationDate,
-      adsPlatform: data.adsPlatformDesc,
-      languageDesc: data.languageDesc,
-      status: data.statusDesc,
-    }));
-
-    this.tableProperties.total = adsData.totalRecords;
+    this.advertising.getPackageList().subscribe({
+      next: (adsData: any) => {
+        this.listData = adsData.content.map((data: any) => ({
+          id: data.id,
+          clientName: data.clientName,
+          applicantName: data.applicantName,
+          applicationDate: data.applicationDate,
+          adsPlatform: data.adsPlatformDesc,
+          languageDesc: data.languageDesc,
+          status: data.statusDesc,
+        }));
+        this.tableProperties.total = adsData.totalRecords;
+      },
+      error: (err) => {
+        console.error('Error fetching packages', err);
+      }
+    });
   }
 
   onTableQueryParamsChange(params: NzTableQueryParams) {

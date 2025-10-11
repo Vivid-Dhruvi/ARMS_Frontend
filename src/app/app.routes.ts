@@ -1,14 +1,16 @@
 import { CanActivateFn, Router, Routes } from '@angular/router';
+import { AuthenticationService } from './services/authentication/authentication.service';
 import { LandingComponent } from './landing/landing.component';
 import { RegisterComponent } from './register/register.component';
 import { LayoutComponent } from './layout/layout.component';
 import { DashboardComponent } from './content/dashboard/dashboard.component';
-import {  RefundListComponent } from './content/credit-adjustment/refund/refund-list/refund-list.component';
+import { RefundComponent } from './content/credit-adjustment/refund/refund.component';
 import { LoginComponent } from './login/login.component';
 import { ReceiptManualComponent } from './content/credit-adjustment/receipt-manual/receipt-manual.component';
 import { ReceiptOnlineComponent } from './content/credit-adjustment/receipt-online/receipt-online.component';
 import { ScriptComponent } from './content/advertisement/material/script/script.component';
 import { InvoiceComponent } from './content/advertisement/revenue/invoice/invoice.component';
+import { InvoiceBookingComponent } from './content/advertisement/revenue/invoice-booking/invoice-booking.component';
 import { NoteCreditDebitComponent } from './content/advertisement/revenue/note-credit-debit/note-credit-debit.component';
 import { PenaltyComponent } from './content/advertisement/revenue/penalty/penalty.component';
 import { ReminderComponent } from './content/advertisement/revenue/reminder/reminder.component';
@@ -27,7 +29,15 @@ import { RadioComponent } from './content/advertisement/material/script/radio/ra
 import { MediaComponent } from './content/advertisement/material/script/media/media.component';
 import { DocumentFormComponent } from './content/advertisement/material/script/tv/document-form/document-form.component';
 import { TvVerificationFormComponent } from './content/advertisement/material/script/tv/tv-verification-form/tv-verification-form.component';
+import { TvApplicationFormComponent } from './content/advertisement/material/script/tv/tv-application-form/tv-application-form.component';
+import { RadioApplicationFormComponent } from './content/advertisement/material/script/radio/radio-application-form/radio-application-form.component';
+import { RadioDocumentFormComponent } from './content/advertisement/material/script/radio/radio-document-form/radio-document-form.component';
+import { RadioVerificationFormComponent } from './content/advertisement/material/script/radio/radio-verification-form/radio-verification-form.component';
+import { MediaApplicationFormComponent } from './content/advertisement/material/script/media/media-application-form/media-application-form.component';
+import { MediaDocumentFormComponent } from './content/advertisement/material/script/media/media-document-form/media-document-form.component';
+import { MediaVerificationFormComponent } from './content/advertisement/material/script/media/media-verification-form/media-verification-form.component';
 import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
+import { ResetPasswordComponent } from './reset-password/reset-password.component';
 import { ListComponent } from './content/commissioning/list/list.component';
 import { ResultPageComponent } from './content/result-page/result-page.component';
 import { CommissioningComponent } from './content/result-page/commissioning/commissioning.component';
@@ -38,50 +48,64 @@ import { CreateComponent } from './content/advertisement/package/create/create.c
 import { EditComponent } from './content/advertisement/package/edit/edit.component';
 import { ReceiptComponent } from './content/advertisement/package/receipt/receipt.component';
 import { CreateComponent as CreateReceiptComponent } from './content/advertisement/package/receipt/create/create.component';
+import { ProformaInvoiceComponent } from './content/advertisement/revenue/proforma-invoice/proforma-invoice.component';
+import { ProformaInvoiceContractComponent } from './content/advertisement/revenue/proforma-invoice/proforma-invoice-contract/proforma-invoice-contract.component';
+import { RequestProformaInvoiceComponent } from './content/advertisement/revenue/proforma-invoice/request-proforma-invoice/request-proforma-invoice.component';
+import { ProformaInvoiceBookingInfoComponent } from './content/advertisement/revenue/proforma-invoice/proforma-invoice-booking-info/proforma-invoice-booking-info.component';
+import { ProformaNextPageComponent } from './content/advertisement/revenue/proforma-invoice/proforma-next-page/proforma-next-page.component';
+import { ProformaResultComponent } from './content/advertisement/revenue/proforma-invoice/proforma-result/proforma-result.component';
+import { BorangNotaKreditComponent } from './content/advertisement/revenue/note-credit-debit/borang-nota-kredit/borang-nota-kredit.component';
+import { CiptaNotaKreditComponent } from './content/advertisement/revenue/note-credit-debit/cipta-nota-kredit/cipta-nota-kredit.component';
+import { InvoiceGenerationComponent } from './content/advertisement/revenue/invoice/invoice-generation/invoice-generation.component';
+import { PaymentInformationClientComponent } from './content/advertisement/revenue/reminder/payment-information/payment-information.component';
 import { PackageCancellationComponent } from './content/credit-adjustment/cancel-package/package-cancellation/package-cancellation.component';
 import { ListCancelpackageComponent } from './content/credit-adjustment/cancel-package/list-cancelpackage/list-cancelpackage.component';
 import { RefundViewComponent } from './content/credit-adjustment/refund/refund-view/refund-view.component';
 import { ViewPackageComponent } from './content/credit-adjustment/cancel-package/view-package/view-package.component';
-import { RefundLayoutComponent } from './content/credit-adjustment/refund/refund-layout/refund-layout.component';
+import { RefundListComponent } from './content/credit-adjustment/refund/refund-list/refund-list.component';
 
 
 // Guard: Only allow access if logged in and has allowed role, else redirect
-const roleGuard = (allowedRoles: number[]): CanActivateFn => (route, state) => {
-  const token = localStorage.getItem('authToken');
-  const userRole = Number(localStorage.getItem('user_role'));
+const roleGuard = (allowedRoles: string[]): CanActivateFn => (route, state) => {
+  const authService = inject(AuthenticationService);
   const router = inject(Router);
 
-  if (!token) {
+  if (!authService.isAuthenticated()) {
     router.navigate(['/login']);
     return false;
   }
-  if (!allowedRoles.includes(userRole)) {
+
+  if (!authService.hasRole(allowedRoles)) {
     router.navigate(['/dashboard/home']);
     return false;
   }
+
   return true;
 };
 
 // Guard: Only allow access if logged in, else redirect to login
 const authGuard: CanActivateFn = (route, state) => {
-  const token = localStorage.getItem('authToken');
+  const authService = inject(AuthenticationService);
   const router = inject(Router);
-  if (!token) {
+
+  if (!authService.isAuthenticated()) {
     router.navigate(['/login']);
     return false;
   }
+
   return true;
 };
 
 // Guard: If logged in, redirect to dashboard/home (for landing, login, register)
 const redirectIfLoggedIn: CanActivateFn = (route, state) => {
-  const token = localStorage.getItem('authToken');
+  const authService = inject(AuthenticationService);
   const router = inject(Router);
-  console.log('[redirectIfLoggedIn] token:', token);
-  if (token) {
+
+  if (authService.isAuthenticated()) {
     router.navigate(['/dashboard/home']);
     return false;
   }
+
   return true;
 };
 
@@ -110,15 +134,20 @@ export const routes: Routes = [
     data: { breadcrumb: 'Forgot Password' },
   },
   {
+    path: 'reset-password',
+    component: ResetPasswordComponent,
+    data: { breadcrumb: 'Reset Password' },
+  },
+  {
     path: 'dashboard',
-    //canActivate: [authGuard],
+    canActivate: [authGuard],
     component: LayoutComponent,
-    data: { breadcrumb: 'Papan Pemuka' },
+    data: { breadcrumb: 'Papan Muka' },
     children: [
       {
         path: 'home',
         component: DashboardComponent,
-        data: { breadcrumb: 'Papan Pemuka' },
+        data: { breadcrumb: 'Papan Muka' },
       },
       {
         path: 'commissioning',
@@ -197,50 +226,98 @@ export const routes: Routes = [
           },
           {
             path: 'billboard/:advertisingId',
-            component: BillboardComponent,
-            data: { breadcrumb: 'Semakan Skrip' },
+            loadComponent: () => import('./content/advertisement/material/script/billboard/billboard.component').then(m => m.BillboardComponent),
+            data: { breadcrumb: 'Billboard' },
           },
           {
             path: 'tv',
-            component: TvComponent,
             data: { breadcrumb: 'TV' },
-          },
-          {
-            path: 'tv/:advertisingId',
-            component: TvComponent,
-            data: { breadcrumb: 'TV' },
+            children: [
+              {
+                path: '',
+                component: TvComponent,
+              },
+              {
+                path: ':advertisingId',
+                component: TvComponent,
+              },
+              {
+                path: 'application-form',
+                component: TvApplicationFormComponent,
+                data: { breadcrumb: 'Borang Permohonan' },
+              },
+              {
+                path: 'document-form',
+                component: DocumentFormComponent,
+                data: { breadcrumb: 'Borang Dokumen' },
+              },
+              {
+                path: 'verification-form',
+                component: TvVerificationFormComponent,
+                data: { breadcrumb: 'Borang Pengesahan' },
+              },
+            ],
           },
           {
             path: 'radio',
-            component: RadioComponent,
             data: { breadcrumb: 'Radio' },
-          },
-          {
-            path: 'radio/:advertisingId',
-            component: RadioComponent,
-            data: { breadcrumb: 'Radio' },
+            children: [
+              {
+                path: '',
+                component: RadioComponent,
+              },
+              {
+                path: ':advertisingId',
+                component: RadioComponent,
+              },
+              {
+                path: 'application-form',
+                component: RadioApplicationFormComponent,
+                data: { breadcrumb: 'Borang Permohonan' },
+              },
+              {
+                path: 'document-form',
+                component: RadioDocumentFormComponent,
+                data: { breadcrumb: 'Borang Dokumen' },
+              },
+              {
+                path: 'verification-form',
+                component: RadioVerificationFormComponent,
+                data: { breadcrumb: 'Borang Pengesahan' },
+              },
+            ],
           },
           {
             path: 'media',
-            component: MediaComponent,
             data: { breadcrumb: 'Media Digital' },
+            children: [
+              {
+                path: '',
+                component: MediaComponent,
+              },
+              {
+                path: ':advertisingId',
+                component: MediaComponent,
+              },
+              {
+                path: 'application-form',
+                component: MediaApplicationFormComponent,
+                data: { breadcrumb: 'Borang Permohonan' },
+              },
+              {
+                path: 'document-form',
+                component: MediaDocumentFormComponent,
+                data: { breadcrumb: 'Borang Dokumen' },
+              },
+              {
+                path: 'verification-form',
+                component: MediaVerificationFormComponent,
+                data: { breadcrumb: 'Borang Pengesahan' },
+              },
+            ],
           },
-          {
-            path: 'media/:advertisingId',
-            component: MediaComponent,
-            data: { breadcrumb: 'Media Digital' },
-          },
-          
-          {
-            path: 'document-form',
-            component: DocumentFormComponent,
-            data: { breadcrumb: 'Borang Dokumen' },
-          },
-           {
-            path: 'tv-verification-form',
-            component: TvVerificationFormComponent,
-            data: { breadcrumb: 'Borang Dokumen' },
-          },
+
+
 
         ],
       },
@@ -301,23 +378,85 @@ export const routes: Routes = [
             data: { breadcrumb: 'Invois' },
           },
           {
-            path: 'note_credit_debit',
-            component: NoteCreditDebitComponent,
-            data: { breadcrumb: 'Nota/Kredit/Debit' },
+            path: 'invoice-booking',
+            component: InvoiceBookingComponent,
+            data: { breadcrumb: 'Maklumat Tempahan' },
           },
+        {
+              path: 'note_credit_debit',
+              component: NoteCreditDebitComponent,
+              data: { breadcrumb: 'Nota Kredit/Debit' },
+            },
+            // {
+            //   path: 'note_credit_debit/:id',
+            //   component: NoteCreditDebitComponent,
+            //   data: { breadcrumb: 'Maklumat Invois' },
+            // },
+           {
+              path: 'borang-nota-kredit/:id',
+              component: BorangNotaKreditComponent,
+              data: { breadcrumb: 'Cipta Nota Kredit' }
+            },
+            {
+               path: 'cipta-nota-kredit/:id',
+              component: CiptaNotaKreditComponent,
+              data:{ breadcrumb:'Maklumat Invois'},
+            },
           {
             path: 'penalty',
             component: PenaltyComponent,
             data: { breadcrumb: 'Penalti' },
           },
+     {
+              path: 'reminder',
+              component: ReminderComponent,
+              data: { breadcrumb: 'Resit & Pembayaran' },
+            },
+
+            {
+              path:'maklumat-bayaran',
+              component: PaymentInformationClientComponent,
+              data: { breadcrumb: 'Maklumat Bayaran' },
+            },
+           {
+            path: 'proforma',
+            component: ProformaInvoiceComponent,
+            data: { breadcrumb: 'Senarai Proforma Invois' },
+          },
           {
-            path: 'reminder',
-            component: ReminderComponent,
-            data: { breadcrumb: 'Surat Peringatan' },
+            path: 'proforma/request',
+            component: RequestProformaInvoiceComponent,
+            data: { breadcrumb: 'Mohon Proforma Invois' },
+          },
+          {
+            path: 'proforma/booking-info',
+            component: ProformaInvoiceBookingInfoComponent,
+            data: { breadcrumb: 'Senarai Maklumat Tempahan' },
+          },
+          {
+            path: 'proforma/detail/:InvoiceId',
+            component: ProformaInvoiceComponent,
+            data: { breadcrumb: 'Maklumat Proforma' },
+          },
+          {
+            path: 'proforma/next-page/:id',
+            component: ProformaNextPageComponent,
+            data: { breadcrumb: 'Maklumat Seterusnya' },
+          },
+          {
+            path: 'proforma/contract/:id',
+            component: ProformaInvoiceContractComponent,
+            data: { breadcrumb: 'Senarai Maklumat Tempahan / Maklumat Kontrak' },
+          },
+          {
+            path: 'invoice-generation/:id',
+            component: InvoiceGenerationComponent,
+            data: { breadcrumb: 'Jana Invois' },
           },
         ],
       },
       {
+        
         path: 'receipt',
         data: { breadcrumb: 'Resit' },
         children: [
@@ -334,8 +473,13 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'refund',
+        component: RefundComponent,
+        data: { breadcrumb: 'Bayaran (Refund)' },
+      },
+      {
         path: 'report',
-        canActivate: [roleGuard([1, 3])], // Only roles 1 and 3 can access
+        canActivate: [roleGuard(['admin', 'rtm'])], // Only admin and RTM staff can access
         data: { breadcrumb: 'Laporan' },
         children: [
           {
@@ -352,7 +496,7 @@ export const routes: Routes = [
       },
       {
         path: 'user_management',
-        canActivate: [roleGuard([1])], // Only role 1 can access
+        canActivate: [roleGuard(['admin'])], // Only admin can access
         data: { breadcrumb: 'Pengurusan Pengguna' },
         children: [
           {
@@ -444,6 +588,11 @@ export const routes: Routes = [
         path: 'commissioning',
         component: CommissioningComponent,
         data: { breadcrumb: 'Keputusan Pentauliahan' },
+      },
+      {
+        path: 'proforma',
+        component: ProformaResultComponent,
+        data: { breadcrumb: 'Keputusan Proforma Invois' },
       },
     ]
   },

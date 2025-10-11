@@ -1,14 +1,13 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
 
 interface filterData {
-  search: string;
-  status: string;
+  keywords: string;
+  sortBy: string;
   sortDir: string;
-  limit: number;
-  offset: number;
+  pageSize: number;
+  pageNumber: number;
   filters: { [key: string]: any };
 }
 
@@ -16,18 +15,16 @@ interface filterData {
   providedIn: 'root',
 })
 export class CommissioningApiService {
-  private apiUrl = `${environment.apiUrl}/commision`;
-  private authToken = localStorage.getItem('authToken') || '';
   constructor(private http: HttpClient) {}
 
- getCommissionings(params?: any): Observable<any> {
-  return this.http.get<any>(`${this.apiUrl}`, {
-    headers: {
-      Authorization: `Bearer ${this.authToken}`
-    },
-    params: params
-  });
-}
+  getCommissionings(params?: any): Observable<any> {
+    return this.http.get<any>('/commision', params);
+    //return this.http.get<any>('http://192.168.29.113:8000/api/commision', { withCredentials: true });
+  }
+
+  getUserById(userId: number): Observable<any> {
+    return this.http.get<any>(`/users/${userId}`);
+  }
 
   getCommissioningDummy() {
     return {
@@ -140,16 +137,16 @@ export class CommissioningApiService {
   }
   // store commisionings
   storeCommission(formData : any){
-    return this.http.post<any>(`${environment.apiUrl}/commision/store`,formData);
+    return this.http.post<any>('/commision/store',formData);
   }
 
   getCommissioningById(id: string): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/${id}`);
+    return this.http.get<any>( `commision/${id}`);
   }
   updateCommission( formData: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/update`, formData);
+    return this.http.post<any>('/commision/update', formData);
   }
   updateCommissionStatus( formData: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/update-status`, formData);
+    return this.http.post<any>('/commision/update-status', formData);
   }
 }

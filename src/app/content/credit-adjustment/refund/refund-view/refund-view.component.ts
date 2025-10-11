@@ -14,6 +14,7 @@ import { PackageApiService } from '../../../../services/packageApi/package-api.s
 import { NzImageService } from 'ng-zorro-antd/image';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { RefundApiService } from '../../../../services/refundApi/refund-api.service';
+import { CancellationApiService } from '../../../../services/cancellationApi/cancellation-api.service';
 
 @Component({
   selector: 'app-refund-view',
@@ -50,8 +51,8 @@ clientDocuments: any[] = [];
     remainingAmount: 'RM 205.00'
   };
 
-    userTypeId = localStorage.getItem('user_type');
-  userId = localStorage.getItem('userId');
+    userTypeId = localStorage.getItem('user_role');
+  userId = localStorage.getItem('user_id');
   role = 1;
 workflowStage:
     | 'approverFirst'
@@ -61,7 +62,7 @@ workflowStage:
 
   initializeUserType() {
     
-    if (this.userTypeId == 'admin' || this.userTypeId == 'provider') {
+    if (this.userTypeId == 'provider') {
       this.role = 1;
     } else if (this.userTypeId == 'rtm') {
       this.role = 4;
@@ -112,8 +113,8 @@ workflowStage:
   }
 
    getPackageData() {
-      this.packageApi.getPackageById(this.packageId).subscribe({
-        next: (res) => {
+      this.cancelApi.getPackageById(this.packageId).subscribe({
+        next: (res: any) => {
           if (res?.status) {
             
             this.packageData = res.data; // ✅ store API response in packageData
@@ -232,6 +233,7 @@ workflowStage:
   ];
   constructor(private fb: FormBuilder, private modal: NzModalService, private router: Router, 
             private packageApi: PackageApiService,
+            private cancelApi: CancellationApiService,
       private image: NzImageService,
       private activatedRoute: ActivatedRoute,
       private message: NzMessageService, private refundApi: RefundApiService) {
@@ -721,7 +723,7 @@ this.packageId = this.activatedRoute.snapshot.paramMap.get('userId');
       ad_package_cancellation_id: this.packageData?.cancellation?.id,
     };
 
-    this.packageApi.approverCompleteCancellation(payload).subscribe({
+    this.refundApi.approverCompleteCancellation(payload).subscribe({
       next: (res) => {
         this.message.success(res?.message || 'Maklumat berjaya dihantar.');
         if (type === 'kredit') {

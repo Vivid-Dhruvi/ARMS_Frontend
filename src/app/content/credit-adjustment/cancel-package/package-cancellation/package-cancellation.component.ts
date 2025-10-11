@@ -33,13 +33,13 @@ import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzAlertModule } from 'ng-zorro-antd/alert';
 import { NzStepsModule } from 'ng-zorro-antd/steps';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
-import { PackageApiService } from '../../../../services/packageApi/package-api.service';
 import { NzMessageComponent, NzMessageService } from 'ng-zorro-antd/message';
 import {
   NzUploadChangeParam,
   NzUploadComponent,
   NzUploadFile,
 } from 'ng-zorro-antd/upload';
+import { CancellationApiService } from '../../../../services/cancellationApi/cancellation-api.service';
 
 @Component({
   selector: 'app-package-cancellation',
@@ -99,12 +99,12 @@ export class PackageCancellationComponent implements OnInit {
   clientDocuments: any[] = [];
 
   // Roles
-  userTypeId = localStorage.getItem('user_type');
-  userId = localStorage.getItem('userId');
+  userTypeId = localStorage.getItem('user_role');
+  userId = localStorage.getItem('user_id');
   role = 1;
 
   initializeUserType() {
-    if (this.userTypeId == 'admin' || this.userTypeId == 'provider') {
+    if (this.userTypeId == 'provider') {
       this.role = 1;
     } else if (this.userTypeId == 'rtm') {
       this.role = 4;
@@ -137,11 +137,11 @@ export class PackageCancellationComponent implements OnInit {
     private route: ActivatedRoute,
     private fb: FormBuilder,
     private router: Router,
-    private packageApi: PackageApiService,
     private modal: NzModalService,
     private image: NzImageService,
     private activatedRoute: ActivatedRoute,
-    private message: NzMessageService
+    private message: NzMessageService,
+    private cancelApi: CancellationApiService,
   ) {
     this.packageId = this.activatedRoute.snapshot.paramMap.get('packageId');
     this.filterForm = this.fb.group({
@@ -171,7 +171,7 @@ export class PackageCancellationComponent implements OnInit {
   ngOnInit(): void {
     this.initializeUserType();
     
-
+    debugger
     if (this.role === 2 || this.role === 3) {
       this.cancellationForm
         .get('cancellationReason')
@@ -206,8 +206,8 @@ export class PackageCancellationComponent implements OnInit {
   }
 
   getPackageData() {
-    this.packageApi.getPackageById(this.packageId).subscribe({
-      next: (res) => {
+    this.cancelApi.getPackageById(this.packageId).subscribe({
+      next: (res :any) => {
         if (res?.status) {
           
           this.packageData = res.data; // ✅ store API response in packageData
@@ -290,7 +290,7 @@ export class PackageCancellationComponent implements OnInit {
         }
         this.makeAdjustmentFormValidators();
       },
-      error: (err) => {
+      error: (err :any) => {
         console.error('Error fetching contract:', err);
         this.message.error(
           err?.error?.message || 'Ralat semasa memanggil API kontrak.'
@@ -478,8 +478,8 @@ export class PackageCancellationComponent implements OnInit {
       return;
     }
 
-    this.packageApi.getPackage(contractNo, this.userId).subscribe({
-      next: (res) => {
+    this.cancelApi.getPackage(contractNo, this.userId).subscribe({
+      next: (res :any) => {
         if (res?.status) {
           this.packageData = res.data; // ✅ store API response in packageData
           this.currentStep = 2;
@@ -488,7 +488,7 @@ export class PackageCancellationComponent implements OnInit {
           this.message.error('Kontrak tidak ditemui.');
         }
       },
-      error: (err) => {
+      error: (err :any) => {
         this.packageData = null;
         console.error('Error fetching contract:', err);
         this.message.error(
@@ -537,7 +537,7 @@ export class PackageCancellationComponent implements OnInit {
 
     console.log('Cancelling package:', payload);
 
-    this.packageApi.submitCancellation(payload).subscribe({
+    this.cancelApi.submitCancellation(payload).subscribe({
       next: (res: any) => {
         if (res?.success) {
           this.message.success('Pembatalan berjaya dihantar.');
@@ -585,8 +585,8 @@ export class PackageCancellationComponent implements OnInit {
       ad_package_cancellation_id: this.packageData?.cancellation?.id,
     };
 
-    this.packageApi.providerApproveCancellation(payload).subscribe({
-      next: (res) => {
+    this.cancelApi.providerApproveCancellation(payload).subscribe({
+      next: (res :any) => {
         this.message.success(res?.message || 'Maklumat berjaya dihantar.');
         this.router.navigate(['/result/advertisement_material'], {
           queryParams: {
@@ -657,8 +657,8 @@ export class PackageCancellationComponent implements OnInit {
     formData.append('approver_comment', reason);
 
     // Call service instead of direct HTTP
-    this.packageApi.approveCancellation(formData).subscribe({
-      next: (res) => {
+    this.cancelApi.approveCancellation(formData).subscribe({
+      next: (res :any) => {
         this.message.success(res?.message || 'Maklumat berjaya dihantar.');
         let resultType = '12';
         this.router.navigate(['/result/advertisement_material'], {
@@ -712,8 +712,8 @@ export class PackageCancellationComponent implements OnInit {
     formData.append('bpp_review_comment', reason);
 
     // Call service instead of direct HTTP
-    this.packageApi.approveBPPCancellation(formData).subscribe({
-      next: (res) => {
+    this.cancelApi.approveBPPCancellation(formData).subscribe({
+      next: (res :any) => {
         this.message.success(res?.message || 'Maklumat berjaya dihantar.');
         let resultType = '12';
         this.router.navigate(['/result/advertisement_material'], {
@@ -755,7 +755,7 @@ export class PackageCancellationComponent implements OnInit {
 
     console.log('Cancelling package:', payload);
 
-    this.packageApi.approveApproverCancellation(payload).subscribe({
+    this.cancelApi.approveApproverCancellation(payload).subscribe({
       next: (res: any) => {
         if (res?.success) {
           this.message.success(res?.message || 'Pembatalan berjaya dihantar.');
@@ -813,7 +813,7 @@ export class PackageCancellationComponent implements OnInit {
       is_approve: false,
       rejection_reason: reason,
     };
-    this.packageApi.approveApproverCancellation(payload).subscribe({
+    this.cancelApi.approveApproverCancellation(payload).subscribe({
       next: (res: any) => {
         if (res?.success) {
           this.message.success(res?.message || 'Pembatalan berjaya dihantar.');
@@ -873,8 +873,8 @@ export class PackageCancellationComponent implements OnInit {
     console.log('FormData to submit:', formData);
 
     // Call your API
-    this.packageApi.submitAdjustment(formData).subscribe({
-      next: (res) => {
+    this.cancelApi.submitAdjustment(formData).subscribe({
+      next: (res :any) => {
         let resultType = '10';
         this.message.success(res?.message || 'Pelarasan berjaya dihantar.');
         this.router.navigate(['/result/advertisement_material'], {
@@ -884,7 +884,7 @@ export class PackageCancellationComponent implements OnInit {
           },
         });
       },
-      error: (err) => {
+      error: (err :any) => {
         this.message.error(
           err?.error?.message || 'Ralat semasa menghantar pelarasan.'
         );
@@ -923,8 +923,8 @@ export class PackageCancellationComponent implements OnInit {
       ad_package_cancellation_id: this.packageData?.cancellation?.id,
     };
 
-    this.packageApi.approverCompleteCancellation(payload).subscribe({
-      next: (res) => {
+    this.cancelApi.approverCompleteCancellation(payload).subscribe({
+      next: (res :any) => {
         this.message.success(res?.message || 'Maklumat berjaya dihantar.');
         if (type === 'kredit') {
           resultType = '18';

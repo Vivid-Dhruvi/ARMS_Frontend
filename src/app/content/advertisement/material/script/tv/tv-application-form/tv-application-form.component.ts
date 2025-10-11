@@ -156,8 +156,11 @@ export class TvApplicationFormComponent {
   }
 
   getAdvertisingVerification() {
-    this.formData = this.advertising.getAdvertisingDetailsDummy();
-    this.verificationForm.patchValue(this.formData.content[0]);
+    this.advertising.getTvMaterials().subscribe({
+      next: (response: any) => {
+        this.formData = response.data.data[0]??{};
+      }
+    });
   }
 
 
@@ -189,16 +192,16 @@ export class TvApplicationFormComponent {
     }
   }
 
-        selectedFileName: string = '';
+  selectedFileName: string = '';
 
-onFileSelected(event: Event): void {
-  const input = event.target as HTMLInputElement;
-  if (input.files && input.files.length > 0) {
-    this.selectedFileName = input.files[0].name;
-    // if you need the file later:
-    // const file = input.files[0];
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.selectedFileName = input.files[0].name;
+      // if you need the file later:
+      // const file = input.files[0];
+    }
   }
-}
 
 
   handleAttachment(action: 'preview' | 'download', field: string) {

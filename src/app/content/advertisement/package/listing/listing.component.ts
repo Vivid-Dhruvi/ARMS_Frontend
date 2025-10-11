@@ -53,36 +53,36 @@ export class ListingComponent {
   ) { }
 
   roleId: any = localStorage.getItem('user_role'); // 1: Admin, 2: Client, 3: Staff
-  userTypeId: any = localStorage.getItem('user_type'); // 1: Admin, 2: Client, 3: Staff
+  userType: any = localStorage.getItem('user_role'); // 1: Admin, 2: Client, 3: Staff
 
   formData: any = {};
   verificationForm!: FormGroup;
   showSebabModal: boolean = false;
 
-  listGroup: { value: number | null, label: string }[] = [
+  listGroup: { value: string | null, label: string }[] = [
     {
       value: null,
       label: 'Semua'
     },
     {
-      value: 1,
+      value: 'Semak',
       label: 'Semak'
     },
     {
-      value: 2,
+      value: 'Kemaskini',
       label: 'Kemaskini'
     },
     {
-      value: 3,
+      value: 'Kuiri',
       label: 'Kuiri'
     },
     {
-      value: 4,
+      value: 'Telah_Bayar',
       label: 'Telah Bayar'
     }
   ];
 
-  selectedGroup: number | null = null;
+  selectedGroup: string | null = null;
 
   packageId: any = '';
   platformId: any = '';
@@ -150,6 +150,16 @@ export class ListingComponent {
     pageSize: 10,
     bordered: true,
     searchable: true,
+        customButtons: [
+      {
+        label: 'Penapis',
+        type: 'primary',
+        // icon: 'filter',
+        action: () => { console.log("fillter clicked")
+          this.showFilterModal = true;
+        },
+      },
+    ],
     chipsColor: {
       status: {
         'Semak': '#285689',
@@ -169,7 +179,7 @@ export class ListingComponent {
     total: 0,
   };
 
-  filterData = {
+  filterData: any = {
     keywords: '',
     sortBy: 'status',
     sortDir: 'asc',
@@ -177,13 +187,29 @@ export class ListingComponent {
     pageNumber: 1,
     filters: {},
   };
+  filters = {
+    mediaType: '',
+    clientId: '',
+    clientName: ''
+  };
 
+  filterOptions: any = {
+    media_types: [],
+    clients: []
+  };
+
+  resetFilters() {
+    this.filters = { mediaType: '', clientId: '', clientName: '' };
+    this.applyFilters();
+  }
+  showFilterModal = false;
   total = this.listData.length;
   loadingState = false;
   defaultSort = undefined;
   service = undefined;
 
   async ngOnInit() {
+    await this.loadFilterOptions();
     await this.getAdvertisingList();
 
     // Subscribe to paramMap to detect changes in packageId
@@ -199,19 +225,30 @@ export class ListingComponent {
     console.log('ngOnInit', this.packageId)
   }
 
-  setPackageId(id: any, navigate: boolean = true) {
+      setPackageId(id: any, navigate: boolean = true) {
     this.packageId = id;
-    console.log('setpackageId', this.packageId)
+    console.log('setpackageId', this.packageId, 'userType:', this.userType)
     if (navigate) {
-      if (['1','8','9','10'].includes(this.userTypeId)){
-        this.router.navigate(['/dashboard/advertisement_package/edit', id]);
-      } else if (['2','3','4','5','6','7'].includes(this.userTypeId)){
-        this.router.navigate(['/dashboard/advertisement_package/edit', id]);
-      } else if (['11'].includes(this.userTypeId)){
-        this.router.navigate(['/dashboard/advertisement_package/receipt', id]);
-      }
+      // Most users go to edit page (admin, rtm, approver, company, agency, user, government)
+      // Receipt page is for a specific finance/receipt role only
+      this.router.navigate(['/dashboard/advertisement_package/edit', id]);
     }
   }
+
+  // setPackageId(id: any, navigate: boolean = true) {
+  //   this.packageId = id;
+  //   console.log('setpackageId', this.packageId)
+  //   if (navigate) {
+  //     if (['1','8','9','10'].includes(this.userTypeId)){
+  //       this.router.navigate(['/dashboard/advertisement_package/edit', id]);
+  //     } else if (['2','3','4','5','6','7'].includes(this.userTypeId)){
+  //       this.router.navigate(['/dashboard/advertisement_package/edit', id]);
+  //     } else if (['11'].includes(this.userTypeId)){
+  //       this.router.navigate(['/dashboard/advertisement_package/receipt', id]);
+  //     }
+  //   }
+  // }
+  
 
   resetPackageId(navigate: boolean = true) {
     this.packageId = '';
@@ -221,45 +258,87 @@ export class ListingComponent {
     }
   }
 
-  async getAdvertisingList() {
-    console.log('getAdvertisingList', this.filterData);
-    // this.loadingState = true;
-    // this.users.getUsers(this.filterData).subscribe({
-    //   next: (data) => {
-    //     this.listData = data.content.map((user: any) => ({
-    //       id: user.id,
-    //       name: user.company_name ?? user.department_name ?? user.name,
-    //       email: user.email,
-    //       user_type_name: user.user_type_name,
-    //       status: user.status,
-    //     }));
-    //     this.tableProperties.total = data.totalElements || this.listData.length;
-    //     this.loadingState = false;
-    //   },
-    //   error: (err) => {
-    //     console.error('Error:', err);
-    //     this.loadingState = false;
-    //   },
-    // });
-
-    let adsData = this.advertising.getPackageListDummy();
-
-    this.listData = adsData.content.map((data: any, index: number) => ({
-      no: index + 1,
-      id: data.id,
-      receiptNo: data.receiptNo || '-',
-      contractNo: data.contractNo || '-',
-      clientName: data.clientName || '-',
-      mediaType: data.mediaType || '-',
-      mediaTypeDesc: data.mediaTypeDesc || '-',
-      receiptDate: data.receiptDate || '-',
-      statusId: data.statusId || '-',
-      statusDesc: data.statusDesc || '-',
-    }));
-
-
-    this.tableProperties.total = adsData.totalRecords;
+  viewDocument(row: any) {
+    if (row.documentUrl) {
+      // Open document in new tab
+      window.open(row.documentUrl, '_blank');
+    } else {
+      console.error('No document URL available for this package');
+    }
   }
+
+  filterbox(){
+    this.showFilterModal=true;
+  }
+ async getAdvertisingList() {
+  console.log('getAdvertisingList', this.filterData);
+
+  // Build query parameters
+  const params = new URLSearchParams();
+  
+  // Add pagination
+  if (this.filterData.pageNumber) {
+    params.append('page', this.filterData.pageNumber.toString());
+  }
+  if (this.filterData.pageSize) {
+    params.append('limit', this.filterData.pageSize.toString());
+  }
+  
+  // Add search
+  if (this.filterData.keywords) {
+    params.append('search', this.filterData.keywords);
+  }
+  
+  // Add status filter
+  if (this.filterData.filters?.status) {
+    params.append('status', this.filterData.filters.status);
+  }
+  
+  // Add media type filter
+  if (this.filterData.filters?.media_type) {
+    params.append('media_type', this.filterData.filters.media_type);
+  }
+  
+  // Add client ID filter
+  if (this.filterData.filters?.client_id) {
+    params.append('client_id', this.filterData.filters.client_id);
+  }
+  
+  // Add client name filter
+  if (this.filterData.filters?.client_name) {
+    params.append('client_name', this.filterData.filters.client_name);
+  }
+
+  const queryString = params.toString();
+  const apiUrl = queryString ? `/packages?${queryString}` : '/packages';
+
+  this.advertising.getPackageListWithFilters(apiUrl).subscribe({
+    next: (adsData: any) => {
+      // Extract the package list from API response
+      const packages = adsData.data || [];
+      console.log('list', packages);
+      this.listData = packages.map((data: any, index: number) => ({
+        no: index + 1,
+        id: data.id,
+        receiptNo: data.receipt_no || '-',
+        contractNo: data.contract_no || '-',
+        clientName: data.client?.name || '-',
+        mediaType: data.media?.id || '-',
+        mediaTypeDesc: data.media?.name || '-',
+        receiptDate: data.receipt_date || '-',
+        statusId: data.status || '-',   
+        statusDesc: data.status || '-',
+      }));
+
+      // Laravel pagination: total comes in pagination object
+      this.tableProperties.total = adsData.pagination?.total || packages.length;
+    },
+    error: (err) => {
+      console.error('Error fetching packages', err);
+    }
+  });
+}
+
 
   // onSubmit(type: any) {
   //   if (type === 'approve') {
@@ -280,10 +359,10 @@ export class ListingComponent {
   //   }
   // }
 
-  onGroupChange(value: number | null) {
+  onGroupChange(value: string | null) {
     this.filterData.filters = {
       ...this.filterData.filters, // keep existing filters
-      status: value !== null ? [value] : []
+      status: value !== null ? value : null
     };
 
     this.getAdvertisingList();
@@ -327,6 +406,51 @@ export class ListingComponent {
 
   goToCreatePackage() {
     this.router.navigate(['/dashboard/advertisement_package/create']);
+  }
+
+  async loadFilterOptions() {
+    try {
+      this.advertising.getPackageFilterOptions().subscribe({
+        next: (data: any) => {
+          this.filterOptions = data.data;
+        },
+        error: (err) => {
+          console.error('Error loading filter options:', err);
+        }
+      });
+    } catch (error) {
+      console.error('Error loading filter options:', error);
+    }
+  }
+
+  applyFilters() {
+    // Update filterData with current filter values
+    this.filterData.filters = {
+      ...this.filterData.filters,
+      media_type: this.filters.mediaType || null,
+      client_id: this.filters.clientId || null,
+      client_name: this.filters.clientName || null
+    };
+
+    // Reset to first page when applying filters
+    this.filterData.pageNumber = 1;
+    this.getAdvertisingList();
+  }
+
+  onClientIdChange() {
+    // When client ID changes, clear client name to avoid conflicts
+    if (this.filters.clientId) {
+      this.filters.clientName = '';
+    }
+    this.applyFilters();
+  }
+
+  onClientNameChange() {
+    // When client name changes, clear client ID to avoid conflicts
+    if (this.filters.clientName) {
+      this.filters.clientId = '';
+    }
+    this.applyFilters();
   }
 
 }

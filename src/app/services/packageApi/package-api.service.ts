@@ -1,130 +1,88 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
-
-interface filterData {
-  keywords: string;
-  sortBy: string;
-  sortDir: string;
-  pageSize: number;
-  pageNumber: number;
-  filters: { [key: string]: any };
-}
 
 @Injectable({
   providedIn: 'root'
 })
 export class PackageApiService {
-
-  private apiUrl = `${environment.apiUrl}`;
-
   constructor(private http: HttpClient) {}
 
-  getPackageData(params?: filterData): Observable<any> {
-    return this.http.post<any>(this.apiUrl, params);
+  private getAuthHeaders(): HttpHeaders {
+    return new HttpHeaders();
   }
 
-  getPackage(contractNo: string, user_id?: any): Observable<any> {
-    let query = `?contract_no=${contractNo}`;
-    if(user_id)
-      query = `?contract_no=${contractNo}&user_id=${user_id}`; 
-    return this.http.get<any>(
-      `${this.apiUrl}/creditadjustment/fetch/contract${query}`
-    );
+  getPackages(params?: any): Observable<any> {
+    return this.http.get('/packages', { params });
   }
 
-  getPackageById(package_id: string): Observable<any> {
-    let query = `?package_id=${package_id}`;
-    return this.http.get<any>(
-      `${this.apiUrl}/creditadjustment/fetch/get-ad-package-by-id${query}`
-    );
+  getPackage(id: number): Observable<any> {
+    return this.http.get(`/packages/${id}`);
   }
 
-submitCancellation(payload: any): Observable<any> {
-  return this.http.post<any>(
-    `${this.apiUrl}/ad-package-cancellations/request`,
-    payload
-  );
-}
+  createPackage(data: any): Observable<any> {
+    const formData = new FormData();
+    formData.append('client_id', data.client_id);
+    formData.append('total_amount', data.total_amount || '0');
+    formData.append('remark', data.remark || '');
 
-providerApproveCancellation(payload: any): Observable<any> {
-  return this.http.post<any>(
-    `${this.apiUrl}/ad-package-cancellations/preparer-check`,
-    payload
-  );
-}
+    if (data.document) {
+      formData.append('document', data.document);
+    }
 
-  approveCancellation(payload: any): Observable<any> {
-    return this.http.post<any>(
-      `${this.apiUrl}/ad-package-cancellations/approver-check`,
-      payload
-    );
-  }
-
-  approveBPPCancellation(payload: any): Observable<any> {
-    return this.http.post<any>(
-      `${this.apiUrl}/ad-package-cancellations/bpp-review`,
-      payload
-    );
-  }
-
-  approveApproverCancellation(payload: any): Observable<any> {
-    return this.http.post<any>(
-      `${this.apiUrl}/ad-package-cancellations/approver-cancel-ad-package-confirmation`,
-      payload
-    );
-  }
-
-  submitAdjustment(payload: any): Observable<any> {
-    return this.http.post<any>(
-      `${this.apiUrl}/ad-package-cancellations/select-refund`,
-      payload
-    );
-  }
-
-  approverCompleteCancellation(payload: any): Observable<any> {
-    return this.http.post<any>(
-      `${this.apiUrl}/ad-package-cancellations/approver-finalized`,
-      payload
-    );
-  }
-
-  getPackageDataDummy(): Observable<any> {
-    return new Observable((observer) => {
-      observer.next({
-        id: 1,
-        contractNo: 'RTM/IKL/2025/001',
-        clientName: 'Media Kreatif Sdn.Bhd',
-        clientCode: 'A-2345',
-        mediaType: '1',
-        itemDesc: '',
-        itemAmount: null,
-        roundingAmount: '',
-        totalAmount: '',
-        packageDocument: {
-          name: 'Dokumen Pakej Iklan RTM/IKL/2025/001.pdf',
-          url: 'https://example.com/package-documents/RTM-IKL-2025-001.pdf',
-          size: '2.5 MB',
-          mimeType: 'application/pdf'
-        },
-        claimLetter: {
-          name: 'Dokumen Pakej Iklan RTM/IKL/2025/001.pdf',
-          url: 'https://example.com/package-documents/RTM-IKL-2025-001.pdf',
-          size: '2.5 MB',
-          mimeType: 'application/pdf'
-        },
-        paymentProof: {
-          name: 'Bukti Pembayaran RTM/IKL/2025/001.pdf',
-          url: 'https://example.com/payment-proofs/RTM-IKL-2025-001.pdf',
-          size: '1.2 MB',
-          mimeType: 'application/pdf'
-        },
-        picName: '',
-        picPhone: '',
-        remark: '',
-      });
-      observer.complete();
+    return this.http.post('/packages', formData, {
+      headers: this.getAuthHeaders()
     });
   }
+
+  deletePackage(id: number): Observable<any> {
+    return this.http.delete(`/packages/${id}`);
+  }
+
+  approvePackage(id: number): Observable<any> {
+    return this.http.post(`/packages/${id}/approve`, {});
+  }
+
+  rejectPackage(id: number, remark: string): Observable<any> {
+    return this.http.post(`/packages/${id}/reject`, { remark });
+  }
+
+  clientApprovePackage(id: number): Observable<any> {
+    return this.http.post(`/client/packages/${id}/approve`, {});
+  }
+
+  clientRejectPackage(id: number, remark?: string): Observable<any> {
+    return this.http.post(`/client/packages/${id}/reject`, { remark });
+  }
+
+  getMediaTypes(): Observable<any> {
+    return this.http.get('/media-types');
+  }
+
+  searchClients(query: string): Observable<any> {
+    return this.http.get('/users', {
+      params: { search: query, type: 'client' }
+    });
+  }
+
+  getClient(id: string): Observable<any> {
+    return this.http.get<any>(`/client/${id}`);
+  }
+
+  getClientClassification(id: string): Observable<any> {
+    return this.http.get<any>(`/client/${id}/classification`);
+  }
+
+  getApprovedMaterials(): Observable<any> {
+    return this.http.get<any>('/materials/ready-to-broadcast');
+  }
+
+  getPackageData(id: number): Observable<any> {
+    return this.http.get<any>(`/packages/${id}`);
+  }
+
+  updatePackage(id: number, data: any): Observable<any> {
+    return this.http.put(`/packages/${id}`, data);
+  }
+
 }

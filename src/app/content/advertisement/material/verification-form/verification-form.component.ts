@@ -145,8 +145,82 @@ export class VerificationFormComponent {
   getAdvertisingVerification() {
     this.step = 1;
     this.stepsConfig.currentStep = 0;
-    this.formData = this.advertising.getAdvertisingDetailsDummy();
-    this.verificationForm.patchValue(this.formData.content[0]);
+    
+    // Get application ID from route
+    const applicationId = this.route.snapshot.paramMap.get('id');
+    
+    console.log('🔍 Verification form loading application ID:', applicationId);
+    
+    if (applicationId && applicationId !== '1') {
+      // Load real data from API
+      console.log('🔍 Loading real data from API for ID:', applicationId);
+      this.advertising.getMaterialApplication(applicationId).subscribe({
+        next: (response: any) => {
+          console.log('🔍 API response received:', response);
+          if (response.success && response.data) {
+            console.log('✅ Loading real data into sections');
+            this.updateSectionsWithRealData(response.data);
+          } else {
+            console.log('⚠️ API response not successful, but trying to use data anyway');
+            if (response.data) {
+              this.updateSectionsWithRealData(response.data);
+            } else {
+              console.log('⚠️ No data available, showing empty sections');
+              this.sections = [];
+            }
+          }
+        },
+        error: (error: any) => {
+          console.error('❌ Error loading application:', error);
+          console.log('⚠️ Showing empty sections due to error');
+          this.sections = [];
+        }
+      });
+    } else {
+      console.log('⚠️ No application ID or ID is 1, showing empty sections');
+      this.sections = [];
+    }
+  }
+  
+  loadDummyData() {
+    console.error('🚫 loadDummyData() called - THIS SHOULD NOT HAPPEN!');
+    console.error('🚫 Stack trace:', new Error().stack);
+    // DO NOT LOAD DUMMY DATA - we want real data only
+    return;
+  }
+  
+  updateSectionsWithRealData(apiData: any) {
+    console.log('🔄 Updating sections with real API data:', apiData);
+    
+    this.sections = [
+      {
+        title: 'Maklumat Pendaftar',
+        data: [
+          { label: 'Nama Pendaftar', value: apiData.register_name || '-' },
+          { label: 'Nombor untuk Dihubungi', value: apiData.register_contact || '-' },
+          { label: 'Emel', value: apiData.register_email || '-' }
+        ]
+      },
+      {
+        title: 'Maklumat Pemegang Syer',
+        data: [
+          { label: 'Nama Klien', value: apiData.client_name || '-' },
+          { label: 'Tarikh Permohonan', value: apiData.application_date || '-' },
+          { label: 'Kategori Iklan', value: apiData.ad_category || '-' },
+          { label: 'Tajuk', value: apiData.title || '-' },
+          { label: 'Sub-Tajuk', value: apiData.subtitle || '-' },
+          { label: 'Jenis Iklan', value: apiData.ad_type || '-' },
+          { label: 'Bahasa', value: apiData.language || '-' },
+          { label: 'Durasi', value: apiData.duration || '-' },
+          { label: 'Tarikh Siaran', value: apiData.release_date || '-' },
+          { label: 'Stesen', value: apiData.station || '-' }
+        ]
+      }
+    ];
+    
+    console.log('✅ Updated sections with real data:', this.sections);
+    console.log('✅ Section 1 data:', this.sections[0]?.data);
+    console.log('✅ Section 2 data:', this.sections[1]?.data);
   }
 
   onSubmit(type: any) {
@@ -172,30 +246,7 @@ export class VerificationFormComponent {
     }
   }
 
-  sections = [
-    {
-      title: 'Maklumat Pendaftar',
-      data: [
-        { label: 'Nama Pendaftar', value: 'Zahirah' },
-        { label: 'Nombor untuk Dihubungi', value: '0123234532' },
-        { label: 'Emel', value: 'Zahirah@emel.com' }
-      ]
-    },
-    {
-      title: 'Maklumat Pemegang Syer',
-      data: [
-        { label: 'Nama Klien', value: 'Halimah' },
-        { label: 'Tarikh Permohonan', value: '23/01/2025' },
-        { label: 'Kategori Iklan', value: 'Tempatan' },
-        { label: 'Tajuk', value: 'Masak Sedap' },
-        { label: 'Jenis Iklan', value: 'Lain-lain' },
-        { label: 'Bahasa', value: 'Bahasa Melayu' },
-        { label: 'Durasi', value: '30 minit' },
-        { label: 'Tarikh Slaran', value: '12/02/2025' },
-        { label: 'Stesen', value: 'TV Okey' }
-      ]
-    }
-  ];
+  sections: any[] = []; // Initialize as empty array - will be populated with real data
 
   handleAttachment(action: 'preview' | 'download', field: string) {
     if (action === 'preview') {

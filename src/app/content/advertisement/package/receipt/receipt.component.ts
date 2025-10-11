@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, Input, OnInit } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
 import { NzFormModule } from 'ng-zorro-antd/form';
@@ -67,11 +67,12 @@ export class ReceiptComponent implements OnInit{
     });
     console.log('packageForm', this.packageForm)
     // Load initial data
-    this.getPackagesData();
+    const packageId = 1;
+    this.getPackagesData(packageId);
   }
 
-  getPackagesData(): void {
-    this.packages.getPackageDataDummy().subscribe((res: any) => {
+  getPackagesData(id: number): void {
+    this.packages.getPackageData(id).subscribe((res: any) => {
       console.log('getPackagesData', res)
       this.packageData = res;
       this.packageForm.patchValue({

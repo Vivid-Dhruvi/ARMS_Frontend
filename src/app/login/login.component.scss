@@ -89,7 +89,10 @@
       min-width: 716px;
       height: 75vh;
       // min-height: 400px;
+      // Fallback for browsers that don't support WebP
       background-image: url("../../assets/images/login.png");
+      // WebP version for modern browsers
+      background-image: url("../../assets/images/login.webp");
       background-position: bottom;
       background-size: cover;
       background-repeat: no-repeat;

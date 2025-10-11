@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { environment } from '../../../environments/environment';
 
 interface filterData {
   "keywords": string,
@@ -16,18 +15,14 @@ interface filterData {
   providedIn: 'root'
 })
 export class NotificationService {
-
-
-  private apiUrl = `${environment.apiUrl}/notifications`;
-
   constructor(private http: HttpClient) { }
 
   getNotifications(params?: filterData): Observable<any> {
-    return this.http.post<any>(this.apiUrl, params);
+    return this.http.get<any>('/notifications/');
   }
 
   readNotification(id: number): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${id}`, {});
+    return this.http.post(`/notifications/${id}/mark-read`, {});
   }
 
 }

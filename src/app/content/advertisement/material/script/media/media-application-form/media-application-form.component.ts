@@ -156,7 +156,7 @@ export class MediaApplicationFormComponent {
   }
 
   getAdvertisingVerification() {
-    this.formData = this.advertising.getAdvertisingDetailsDummy();
+    this.formData = this.advertising.getDigitalMaterials();
     this.verificationForm.patchValue(this.formData.content[0]);
   }
 

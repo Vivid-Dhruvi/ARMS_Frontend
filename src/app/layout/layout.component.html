@@ -4,12 +4,11 @@
   </nz-header>
 
   <nz-layout>
-    <nz-sider [nzWidth]="260">
+    <nz-sider>
       <app-nav></app-nav>
     </nz-sider>
 
     <nz-content style="justify-content: flex-start;">
-
       <div *ngIf="currentPath === '/dashboard/home'; else contentCard" class="dashboard-card">
         <h2 *ngIf="currentPath !== '/dashboard/home'">{{ parentModule }}</h2>
 

@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit } from '@angular/core';
 import { NzImageModule } from 'ng-zorro-antd/image';
-import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
 
 
 @Component({
@@ -9,7 +8,6 @@ import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
   standalone: true,
   imports: [
     NzImageModule,
-    NgxExtendedPdfViewerModule,
     CommonModule
   ],
   templateUrl: './file-preview.component.html',

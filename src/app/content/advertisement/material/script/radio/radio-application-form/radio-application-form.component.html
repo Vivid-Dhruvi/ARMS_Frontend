@@ -1,18 +1,16 @@
 <div class="form-container">
-    <!-- Dynamic Title based on roleId -->
-    <h2 *ngIf="roleId === '2'" style="margin-top: 24px; margin-bottom: 12px;">
+
+ <h2 *ngIf="roleId == 'agency'" style="margin-top: 24px; margin-bottom: 12px;">
         Borang Permohonan Semakan Skrip Radio
     </h2>
-    <p *ngIf="roleId === '2'" style="margin-top: -10px; margin-bottom: 24px; font-weight: 500; font-size: 16px; color: #333;">
+    <p *ngIf="roleId == 'agency'" style="margin-top: -10px; margin-bottom: 24px; font-weight: 500; font-size: 16px; color: #333;">
         Sila isi maklumat borang permohonan dibawah
     </p>
 
-    <h2 *ngIf="roleId === '1' || roleId === '3'" style="margin-top: 24px; margin-bottom: 24px;">
+    <h2 *ngIf="roleId !== 'agency'" style="margin-top: 24px; margin-bottom: 24px;">
         Semak Maklumat Permohonan
     </h2>
-
-    <!-- Form View for roleId = 2 -->
-    <form *ngIf="roleId === '2'" [formGroup]="verificationForm" style="margin-top: 24px;">
+      <form *ngIf="roleId == 'agency'" [formGroup]="verificationForm" style="margin-top: 24px;">
         <fieldset>
 
             <h4 style="margin-top: 14px; font-size: 16px; color: #326EB3;">Maklumat Pendaftar</h4>
@@ -131,34 +129,33 @@
     </form>
 
     <!-- Description View for roleId = 1 or 3 -->
-    <div *ngIf="roleId === '1' || roleId === '3'">
-        <!-- Section: Maklumat Pendaftar -->
+    <div *ngIf="roleId !== 'agency'">
         <h3 class="section-title">Maklumat Pendaftar</h3>
         <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">
             <nz-descriptions-item nzTitle="Nama Pendaftar">
-                {{ formData?.applicantName || "Zahirah" }}
+                {{ formData?.applicantName  }}
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Nombor untuk Dihubungi">
-                {{ formData?.applicantPhone || "0123234532" }}
+                {{ formData?.applicantPhone }}
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Emel">
-                {{ formData?.applicantEmail || "Zahirah@emel.com" }}
+                {{ formData?.applicantEmail  }}
             </nz-descriptions-item>
         </nz-descriptions>
 
         <!-- Section: Maklumat Pemegang Syer -->
         <h3 class="section-title">Maklumat Pemegang Syer</h3>
         <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">
-            <nz-descriptions-item nzTitle="Nama Klien">{{ formData?.clientName || "Halimah" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Tarikh Permohonan">{{ formData?.applicationDate || "23/01/2025" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Kategori Iklan">{{ formData?.adsCategoryDesc || "Tempatan" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Tajuk">{{ formData?.adsTitle || "Masak Sedap" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Sub-Tajuk">{{ formData?.adsSubTitle || "Makan" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Jenis Iklan">{{ formData?.adsTypeDesc || "Lain-lain" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Bahasa">{{ formData?.languageDesc || "Bahasa Melayu" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Durasi">{{ formData?.duration || "30 minit" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Tarikh Siaran">{{ formData?.broadcastDate || "12/02/2025" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Stesen">{{ formData?.stationDesc || "TV Okay" }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Nama Klien">{{ formData?.clientName  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Tarikh Permohonan">{{ formData?.applicationDate  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Kategori Iklan">{{ formData?.adsCategoryDesc }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Tajuk">{{ formData?.adsTitle }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Sub-Tajuk">{{ formData?.adsSubTitle  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Jenis Iklan">{{ formData?.adsTypeDesc  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Bahasa">{{ formData?.languageDesc  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Durasi">{{ formData?.duration }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Tarikh Siaran">{{ formData?.broadcastDate  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Stesen">{{ formData?.stationDesc }}</nz-descriptions-item>
         </nz-descriptions>
 
         <!-- Section: Muat Naik Dokumen -->
@@ -166,7 +163,7 @@
         <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">
             <nz-descriptions-item nzTitle="Skrip / Rangka Cerita">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form6 || "skrip/rangkacerita.pdf" }}</span>
+                    <span>{{ formData?.documents?.form6 }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form6')" style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat
                     </button>

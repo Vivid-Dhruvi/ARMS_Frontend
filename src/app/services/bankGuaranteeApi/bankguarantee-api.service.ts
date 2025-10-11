@@ -7,25 +7,26 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class BankguaranteeApiService {
-private apiUrl = `${environment.apiUrl}/bank-guarantee`;
 
   constructor(private http: HttpClient) {}
     submitBankGauranteeByAgency(payload: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/store`, payload);
+    return this.http.post<any>('/bank-guarantee/store', payload);
   }
 
   draftBankGauranteeByAgency(payload: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/update`, payload);
+    return this.http.post<any>('/bank-guarantee/update', payload);
   }
 
   getBankguaranteeById(id: any): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/${id}`);
+    return this.http.get<any>(`/bank-guarantee/${id}`);
   }
    updateStatus(formData: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/update-status`, formData);
+    return this.http.post<any>('/bank-guarantee/update-status', formData);
   }
   downloadPdfs(formData: any): Observable<any>{
-    return this.http.post(`${this.apiUrl}/download`, formData, { responseType: 'blob' });
+    return this.http.post('/bank-guarantee/download', formData, { responseType: 'blob' });
   }
-
+  getUserById(userId: number): Observable<any> {
+    return this.http.get<any>(`/users/${userId}`);
+  }
 }

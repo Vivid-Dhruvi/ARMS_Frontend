@@ -153,9 +153,6 @@
       [rowActions]="rowActions"
       (queryParamsChange)="onTableQueryParamsChange($event)"
       (searchChange)="onTableSearchChange($event)"
-      [columnClickCallbacks]="{
-        statusDesc: onStatusClick.bind(this)
-      }"
     >
     </app-list-table>
   </div>

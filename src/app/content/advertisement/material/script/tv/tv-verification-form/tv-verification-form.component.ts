@@ -45,7 +45,7 @@ import { NzDescriptionsModule, NzDescriptionsItemComponent } from 'ng-zorro-antd
     NzImageModule,
     NzRadioModule,
     FormsModule,
-    StepsComponent,
+    // StepsComponent,
     NzDatePickerModule,
     NzDescriptionsModule,
     NzDescriptionsItemComponent,
@@ -158,11 +158,18 @@ export class TvVerificationFormComponent {
     this.getAdvertisingVerification();
   }
 
-  getAdvertisingVerification() {
-    this.formData = this.advertising.getAdvertisingDetailsDummy();
+  // getAdvertisingVerification() {
+  //   this.formData = this.advertising.getTvMaterials();
+  //   this.verificationForm.patchValue(this.formData.content[0]);
+  // }
+getAdvertisingVerification() {
+    this.advertising.getTvMaterials().subscribe({
+      next: (response: any) => {
+        this.formData = response.data.data[0]??{};
+      }
+    });
     this.verificationForm.patchValue(this.formData.content[0]);
   }
-
   onFileChange(event: any): void {
     const file = event.target.files[0];
     if (file) {
@@ -171,7 +178,7 @@ export class TvVerificationFormComponent {
   }
 
 
-    onFormSubmit() {
+  onFormSubmit() {
     if (this.verificationForm.invalid) {
       this.modal.error({
         nzTitle: 'Ralat',
@@ -193,7 +200,7 @@ export class TvVerificationFormComponent {
           console.log('Navigation success:', success);
           // Optionally, save form data to the server
           // this.advertising.saveAdvertisingDetails(this.verificationForm.value);
-        }).catch(err => {
+           }).catch(err => {
           console.error('Navigation error:', err);
         });
       },
@@ -248,15 +255,15 @@ export class TvVerificationFormComponent {
   }
 
 
-    fileNames: any = {};
+  fileNames: any = {};
 
-onFileSelected(event: any, key: string): void {
-  const file = event.target.files[0];
-  if (file) {
-    this.fileNames[key] = file.name; // show filename in input
-    // TODO: upload or store file here
+  onFileSelected(event: any, key: string): void {
+    const file = event.target.files[0];
+    if (file) {
+      this.fileNames[key] = file.name; // show filename in input
+      // TODO: upload or store file here
+    }
   }
-}
 
   handleAttachment(action: 'preview' | 'download', field: string) {
     const file = this.formData?.documents?.[field];

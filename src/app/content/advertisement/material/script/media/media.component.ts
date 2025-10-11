@@ -236,39 +236,65 @@ updateStepStatus(current: number) {
     }
   }
 
-  async getAdvertisingList() {
-    // this.loadingState = true;
-    // this.users.getUsers(this.filterData).subscribe({
-    //   next: (data) => {
-    //     this.listData = data.content.map((user: any) => ({
-    //       id: user.id,
-    //       name: user.company_name ?? user.department_name ?? user.name,
-    //       email: user.email,
-    //       user_type_name: user.user_type_name,
-    //       status: user.status,
-    //     }));
-    //     this.tableProperties.total = data.totalElements || this.listData.length;
-    //     this.loadingState = false;
-    //   },
-    //   error: (err) => {
-    //     console.error('Error:', err);
-    //     this.loadingState = false;
-    //   },
-    // });
+  // async getAdvertisingList() {
+  //   // this.loadingState = true;
+  //   // this.users.getUsers(this.filterData).subscribe({
+  //   //   next: (data) => {
+  //   //     this.listData = data.content.map((user: any) => ({
+  //   //       id: user.id,
+  //   //       name: user.company_name ?? user.department_name ?? user.name,
+  //   //       email: user.email,
+  //   //       user_type_name: user.user_type_name,
+  //   //       status: user.status,
+  //   //     }));
+  //   //     this.tableProperties.total = data.totalElements || this.listData.length;
+  //   //     this.loadingState = false;
+  //   //   },
+  //   //   error: (err) => {
+  //   //     console.error('Error:', err);
+  //   //     this.loadingState = false;
+  //   //   },
+  //   // });
 
-    let adsData = this.advertising.getScriptTvDummy();
+  //   let adsData = this.advertising.getScriptTvDummy();
 
-    this.listData = adsData.content.map((data: any) => ({
-      id: data.id,
-      number: data.number,
-      agencyName: data.agencyName,
-      applicationType: data.applicationType,
-      applicationDate: data.applicationDate,
-      status: data.statusDesc,
-    }));
+  //   this.listData = adsData.content.map((data: any) => ({
+  //     id: data.id,
+  //     number: data.number,
+  //     agencyName: data.agencyName,
+  //     applicationType: data.applicationType,
+  //     applicationDate: data.applicationDate,
+  //     status: data.statusDesc,
+  //   }));
 
-    this.tableProperties.total = adsData.totalRecords;
-  }
+  //   this.tableProperties.total = adsData.totalRecords;
+  // }
+
+getAdvertisingList() {
+  this.advertising.getDigitalMaterials().subscribe({
+    next: (adsData: any) => {
+      const list = adsData?.data?.data || []; 
+      this.listData = list.map((data: any) => ({
+        id: data.id,
+        number: data.application_no,
+        agencyName: data.client_name || data.client?.name,
+        applicationType: data.application_type,
+        applicationDate: data.application_date || '-',
+        status: data.status,
+        platformId: data.platform_id
+      }));
+
+      // Total records
+      this.tableProperties.total = adsData?.data?.total || this.listData.length;
+
+      console.log('Mapped TV list:', this.listData);
+    },
+    error: (err: any) => {
+      console.error('Error fetching TV advertising list', err);
+    }
+  });
+}
+
 
   onTableQueryParamsChange(params: NzTableQueryParams) {
     // Handle pagination

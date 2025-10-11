@@ -1,19 +1,17 @@
 <div class="form-container">
-    <!-- Dynamic Title based on roleId -->
-    <h2 *ngIf="roleId === '2'" style="margin-top: 24px; margin-bottom: 12px;">
+        <h2 *ngIf="roleId == 'agency'" style="margin-top: 24px; margin-bottom: 12px;">
         Borang Permohonan Semakan Skrip Billboard
     </h2>
-    <p *ngIf="roleId === '2'"
+    <p *ngIf="roleId == 'agency'"
         style="margin-top: -10px; margin-bottom: 24px; font-weight: 500; font-size: 16px; color: #333;">
         Sila isi maklumat borang permohonan dibawah
     </p>
 
-    <h2 *ngIf="roleId === '1' || roleId === '3'" style="margin-top: 24px; margin-bottom: 24px;">
+    <h2 *ngIf="roleId !== 'agency'"  style="margin-top: 24px; margin-bottom: 24px;">
         Semak Maklumat Permohonan
     </h2>
 
-    <!-- Form View for roleId = 2 -->
-    <form *ngIf="roleId === '2'" [formGroup]="verificationForm" style="margin-top: 24px;">
+    <form *ngIf="roleId == 'agency'"   [formGroup]="verificationForm" style="margin-top: 24px;">
         <fieldset>
 
             <h4 style="margin-top: 14px; font-size: 16px; color: #326EB3;">Maklumat Pendaftar</h4>
@@ -111,7 +109,7 @@
                 <div nz-form-control>
                     <div style="position: relative; display: inline-block; width: 50%;">
 
-                        <input type="file" #fileInput (change)="onFileSelected($event)" accept=".pdf,.doc,.docx"
+                        <input type="file" #fileInput (change)="onScriptFileSelected($event)" accept=".pdf,.doc,.docx"
                             style="display: none;" />
 
                         <input nz-input [value]="selectedFileName" placeholder="Sila muat naik fail anda (pdf / doc)"
@@ -129,20 +127,18 @@
 
         <!-- Action buttons for form -->
         <div style="margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
-            <!-- <button nz-button nzType="primary" nzDanger (click)="showSebabModal = true">Tolak</button>
-            <button nz-button nzType="primary" (click)="onSubmit(5)">Lulus</button> -->
-            <button nz-button nzType="default" (click)="previous.emit()">Kembali</button>
-            <button nz-button nzType="primary" (click)="next.emit()">Seterusnya</button>
+           <button nz-button nzType="default" (click)="previous.emit()">Kembali</button>
+            <button nz-button nzType="primary" (click)="onNextStep()">Seterusnya</button>
         </div>
     </form>
 
+
     <!-- Description View for roleId = 1 or 3 -->
-    <div *ngIf="roleId === '1' || roleId === '3'">
-        <!-- Section: Maklumat Pendaftar -->
+    <div *ngIf="roleId !== 'agency'" >
         <h3 class="section-title">Maklumat Pendaftar</h3>
         <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">
             <nz-descriptions-item nzTitle="Nama Pendaftar">
-                {{ formData?.applicantName || "Zahirah" }}
+                {{ formData?.register_name || "Zahirah" }}
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Nombor untuk Dihubungi">
                 {{ formData?.applicantPhone || "0123234532" }}
@@ -177,8 +173,8 @@
         <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">
             <nz-descriptions-item nzTitle="Skrip / Rangka Cerita">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form6 || "skrip/rangkacerita.pdf" }}</span>
-                    <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form6')"
+                    <span>{{ formData?.scriptDocument?.name || formData?.adsDocument?.name || selectedFileName || "-" }}</span>
+                    <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form1')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat
                     </button>
@@ -188,7 +184,7 @@
 
         <!-- Action buttons for description view -->
         <div style="margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
-            <button nz-button nzType="primary" (click)="next.emit()">Seterusnya</button>
+            <button nz-button nzType="primary" (click)="onNextStep()">Seterusnya</button>
         </div>
     </div>
 </div>

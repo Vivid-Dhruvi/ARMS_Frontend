@@ -156,10 +156,12 @@ export class RadioApplicationFormComponent {
   }
 
   getAdvertisingVerification() {
-    this.formData = this.advertising.getAdvertisingDetailsDummy();
-    this.verificationForm.patchValue(this.formData.content[0]);
+    this.advertising.getRadioMaterials().subscribe({
+      next: (response: any) => {
+        this.formData = response.data.data[0]??{};
+      }
+    });
   }
-
 
   onFileChange(event: any): void {
     const file = event.target.files[0];

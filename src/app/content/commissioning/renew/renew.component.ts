@@ -60,7 +60,7 @@ export class RenewComponent {
   }
 
 
-  roleId = localStorage.getItem('user_type') // 1: Admin, 2: Client, 3: Staff
+  roleId = localStorage.getItem('user_role') // 1: Admin, 2: Client, 3: Staff
   formData: any = {};
   verificationForm!: FormGroup;
   showSebabModal: boolean = false;
@@ -68,7 +68,7 @@ export class RenewComponent {
   commissioningData :any;
   applicationId: any; 
 
-  userId: any = localStorage.getItem('userId') ?? '';
+  userId: any = localStorage.getItem('user_id') ?? '';
   filterData = {
     keywords: '',
     sortBy: 'status',

@@ -4,6 +4,8 @@ import {
   EventEmitter,
   Input,
   Output,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -50,7 +52,7 @@ import { NzDescriptionsModule, NzDescriptionsItemComponent } from 'ng-zorro-antd
   templateUrl: './billboard-application-form.component.html',
   styleUrl: './billboard-application-form.component.scss',
 })
-export class BillboardApplicationFormComponent {
+export class BillboardApplicationFormComponent implements OnChanges {
   constructor(
     private fb: FormBuilder,
     private advertising: AdvertisingApiService,
@@ -63,9 +65,12 @@ export class BillboardApplicationFormComponent {
   @Input() roleId: any = localStorage.getItem('user_role');
   @Input() config!: StepsProperties;
   @Input() currentStep!: number;
+  @Input() formData: any = {};
+  @Input() savedFormData: any = {};
   @Output() stepChange = new EventEmitter<number>();
   @Output() next = new EventEmitter<void>();
   @Output() previous = new EventEmitter<void>();
+  @Output() formSubmit = new EventEmitter<any>();
 
   @Output() submit = new EventEmitter<any>();
   @Output() attachment = new EventEmitter<{ action: string; field: string }>();
@@ -73,7 +78,6 @@ export class BillboardApplicationFormComponent {
   @Output() sebabSubmit = new EventEmitter<void>();
 
   verificationForm!: FormGroup;
-  formData: any = {};
   showSebabModal = false;
 
   jenisIklanOptions = [
@@ -112,15 +116,15 @@ export class BillboardApplicationFormComponent {
       adsTitle: [null, Validators.required],
       adsSubTitle: [null],
       adsCategoryId: [null],
-      adsCategoryDesc: [null, Validators.required],
+      adsCategoryDesc: [null],
       adsTypeId: [null],
-      adsTypeDesc: [null, Validators.required],
+      adsTypeDesc: [null],
       languageId: [null],
-      languageDesc: [null, Validators.required],
-      duration: [null, Validators.required],
-      broadcastDate: [null, Validators.required],
+      languageDesc: [null],
+      duration: [null],
+      broadcastDate: [null],
       stationId: [null],
-      stationDesc: [null, Validators.required],
+      stationDesc: [null],
       statusId: [null],
       statusDesc: [null],
       adsDocument: this.fb.group({
@@ -152,17 +156,204 @@ export class BillboardApplicationFormComponent {
     });
 
     this.getAdvertisingVerification();
+    
+    // Load saved script file
+    this.loadScriptFileFromLocalStorage();
+    
+    // Load saved form data if available
+    if (this.savedFormData && Object.keys(this.savedFormData).length > 0) {
+      this.verificationForm.patchValue(this.savedFormData);
+      console.log('Restored saved form data:', this.savedFormData);
+    }
+    
+    // Auto-save form data on changes
+    this.verificationForm.valueChanges.subscribe(value => {
+      this.autoSaveFormData(value);
+    });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    // Handle formData input changes (for viewing existing applications)
+    if (changes['formData'] && this.formData && Object.keys(this.formData).length > 0) {
+      console.log('🔄 Application form received formData:', this.formData);
+      
+      // Populate form with the provided data
+      this.verificationForm.patchValue(this.formData);
+      
+      // Handle script document if present
+      if (this.formData.scriptDocument) {
+        this.selectedFileName = this.formData.scriptDocument.name;
+        this.verificationForm.patchValue({
+          adsDocument: this.formData.scriptDocument
+        });
+        console.log('✅ Loaded script document:', this.formData.scriptDocument);
+      }
+      
+      console.log('✅ Application form populated with real data');
+    }
   }
 
   getAdvertisingVerification() {
-    this.formData = this.advertising.getAdvertisingDetailsDummy();
-    this.verificationForm.patchValue(this.formData.content[0]);
+    // First try to load saved data
+    this.loadFormDataFromLocalStorage();
+    
+    // If no saved data, use dummy data as fallback
+    const currentFormValue = this.verificationForm.value;
+    const hasData = Object.values(currentFormValue).some(value => value !== null && value !== '');
+    
   }
 
   onFileChange(event: any): void {
     const file = event.target.files[0];
     if (file) {
       this.verificationForm.patchValue({ dokumen: file });
+    }
+  }
+  
+  // Handle script file upload in application form
+  onScriptFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      this.selectedFileName = file.name;
+      this.selectedScriptFile = file; // Store the actual file
+      
+      // Save script file info to form and localStorage
+      this.verificationForm.patchValue({
+        adsDocument: {
+          name: file.name,
+          size: file.size.toString(),
+          type: file.type,
+          url: ''
+        }
+      });
+      
+      // Save to localStorage for persistence
+      this.saveScriptFileToLocalStorage(file);
+    }
+  }
+  
+  // Save script file information to localStorage
+  saveScriptFileToLocalStorage(file: File) {
+    const fileInfo = {
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      lastModified: file.lastModified,
+      timestamp: new Date().getTime()
+    };
+    
+    localStorage.setItem('billboard_script_file', JSON.stringify(fileInfo));
+    console.log('Script file info saved:', fileInfo);
+  }
+  
+  // Load script file information from localStorage
+  loadScriptFileFromLocalStorage() {
+    const savedFile = localStorage.getItem('billboard_script_file');
+    
+    if (savedFile) {
+      try {
+        const fileInfo = JSON.parse(savedFile);
+        
+        // Check if data is not too old (24 hours)
+        const currentTime = new Date().getTime();
+        const dataAge = currentTime - fileInfo.timestamp;
+        const maxAge = 24 * 60 * 60 * 1000;
+        
+        if (dataAge < maxAge) {
+          this.selectedFileName = fileInfo.name;
+          
+          this.verificationForm.patchValue({
+            adsDocument: {
+              name: fileInfo.name,
+              size: fileInfo.size.toString(),
+              type: fileInfo.type,
+              url: ''
+            }
+          });
+          
+          console.log('Loaded script file info:', fileInfo);
+        } else {
+          localStorage.removeItem('billboard_script_file');
+        }
+      } catch (error) {
+        console.error('Error loading script file info:', error);
+        localStorage.removeItem('billboard_script_file');
+      }
+    }
+  }
+
+  onNextStep() {
+    const formData = this.verificationForm.value;
+    
+    console.log('Application form submitting data:', formData);
+    
+    // Save current form data before proceeding
+    this.saveFormDataToLocalStorage(formData);
+    
+    // Check for critical required fields
+    const criticalFields = ['clientName', 'applicantName', 'applicantPhone', 'applicantEmail'];
+    const missingCriticalFields = criticalFields.filter(field => !formData[field]);
+    
+    if (missingCriticalFields.length > 0) {
+      this.modal.error({
+        nzTitle: 'Ralat',
+        nzContent: `Sila isi medan yang diperlukan: ${missingCriticalFields.join(', ')}`,
+      });
+      return;
+    }
+    
+    // Include script file in the form data
+    const enhancedFormData = {
+      ...formData,
+      selectedScriptFile: this.selectedScriptFile,
+      scriptDocument: formData.adsDocument
+    };
+    
+    // Allow submission even if some optional fields are missing
+    this.formSubmit.emit(enhancedFormData);
+  }
+  
+  // Auto-save form data to localStorage
+  autoSaveFormData(formData: any) {
+    if (formData && Object.keys(formData).length > 0) {
+      this.saveFormDataToLocalStorage(formData);
+    }
+  }
+  
+  // Save form data to localStorage
+  saveFormDataToLocalStorage(formData: any) {
+    const dataToSave = {
+      ...formData,
+      timestamp: new Date().getTime()
+    };
+    
+    localStorage.setItem('billboard_application_form_data', JSON.stringify(dataToSave));
+  }
+  
+  // Load form data from localStorage
+  loadFormDataFromLocalStorage() {
+    const savedData = localStorage.getItem('billboard_application_form_data');
+    
+    if (savedData) {
+      try {
+        const parsedData = JSON.parse(savedData);
+        
+        // Check if data is not too old (24 hours)
+        const currentTime = new Date().getTime();
+        const dataAge = currentTime - parsedData.timestamp;
+        const maxAge = 24 * 60 * 60 * 1000; // 24 hours
+        
+        if (dataAge < maxAge) {
+          delete parsedData.timestamp; // Remove timestamp before patching
+          this.verificationForm.patchValue(parsedData);
+          console.log('Loaded saved application form data:', parsedData);
+        } else {
+          localStorage.removeItem('billboard_application_form_data');
+        }
+      } catch (error) {
+        console.error('Error loading saved form data:', error);
+        localStorage.removeItem('billboard_application_form_data');
+      }
     }
   }
 
@@ -188,50 +379,45 @@ export class BillboardApplicationFormComponent {
   }
 
   selectedFileName: string = '';
+  selectedScriptFile: File | null = null;
 
-onFileSelected(event: Event): void {
-  const input = event.target as HTMLInputElement;
-  if (input.files && input.files.length > 0) {
-    this.selectedFileName = input.files[0].name;
-    // if you need the file later:
-    // const file = input.files[0];
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.selectedFileName = input.files[0].name;
+      // if you need the file later:
+      // const file = input.files[0];
+    }
   }
-}
-
-  
 
   handleAttachment(action: 'preview' | 'download', field: string) {
-    const file = this.formData.bankGuarantee?.appointmentLetter?.[field];
-    if (!file) return;
-
-    const fileExtension = file.split('.').pop()?.toLowerCase();
-    const url =
-      action === 'preview'
-        ? `/api/attachments/preview/${file}`
-        : `/api/attachments/download/${file}`;
+    console.log('🔍 handleAttachment called:', { action, field, formData: this.formData });
+    
+    // Get the script document
+    const scriptDoc = this.formData?.scriptDocument || this.formData?.adsDocument;
+    const fileName = scriptDoc?.name || 'script-document.pdf';
+    
+    console.log('🔍 Script document data:', { scriptDoc, fileName });
+    
+    if (!scriptDoc && !fileName) {
+      console.log('❌ No script document found');
+      return;
+    }
+    
+    const fileExtension = fileName.split('.').pop()?.toLowerCase();
+    
+    // Use the actual document URL from the data (like package module does)
+    let url = scriptDoc?.url;
+    
+    console.log('🔍 Document URL:', { url, scriptDocUrl: scriptDoc?.url, fileName, advertisingId: this.advertisingId });
 
     if (action === 'preview') {
-      if (fileExtension === 'pdf') {
-        this.modal.create({
-          nzTitle: 'Preview PDF',
-          nzContent: FilePreviewComponent,
-          nzData: {
-            fileUrl: url,
-          },
-          nzWidth: '80vw',
-        });
-      } else if (
-        ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(fileExtension || '')
-      ) {
-        this.image.preview([{ src: url }]);
-      } else {
-        window.open(url, '_blank');
-      }
-    } else {
-      const fileName = 'Test Report.pdf';
+      // Simply open the document directly like other modules
+      window.open(url, '_blank');
+    } else if (action === 'download') {
       const docDefinition = {
         content: [
-          { text: 'Invoice', style: 'header' },
+          { text: 'Document', style: 'header' },
           { text: `Date: ${new Date().toLocaleDateString()}` },
           { text: ' ' },
           {
@@ -239,25 +425,20 @@ onFileSelected(event: Event): void {
               headerRows: 1,
               widths: ['*', '*', '*'],
               body: [
-                ['Product', 'Quantity', 'Price'],
-                ['Test 1', '1', 'RM 1.00'],
-                ['Test 2', '10', 'RM 2.00'],
-                ['Test 3', '100', 'RM 3.00'],
+                ['Field', 'Value', 'Status'],
+                ['Document Type', field, 'Available'],
+                ['File Name', fileName, 'Ready'],
               ],
             },
           },
           { text: ' ' },
-          { text: `Total: RM 6.00`, bold: true },
+          { text: `Document: ${field}`, bold: true },
         ],
         styles: {
           header: { fontSize: 18, bold: true },
         },
       };
-
       this.downloadReport.downloadPdf(docDefinition, fileName);
     }
   }
-
-  
-  
 }

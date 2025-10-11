@@ -135,7 +135,7 @@ export class RadioDocumentFormComponent implements OnInit {
   }
 
   getAdvertisingVerification() {
-    this.formData = this.advertising.getAdvertisingDetailsDummy();
+    this.formData = this.advertising.getRadioMaterials();
     this.verificationForm.patchValue(this.formData.content[0]);
   }
 
