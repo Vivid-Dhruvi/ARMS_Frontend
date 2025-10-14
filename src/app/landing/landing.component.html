@@ -15,7 +15,7 @@
   <div class="hero-content">
     <h1>Sistem Airtime Revenue Management</h1>
     <p>Platform Rasmi untuk Pengurusan Tempahan <br> dan Hasil Siaran di bawah Kementerian Komunikasi Malaysia</p>
-    <a href="#" class="btn btn-secondary">Mohon Sekarang</a>
+    <a [routerLink]="['/register']" class="btn btn-secondary">Mohon Sekarang</a>
   </div>
   <div class="hero-image">
     <img src="assets/images/hero.svg" alt="Hero Image">
@@ -68,7 +68,7 @@
               <input type="password" nz-input formControlName="password"/>
             </nz-input-group>
             <div nz-col [nzSpan]="24" style="text-align: right">
-              <a href="#" class="login-form-forgot">Lupa kata laluan?</a>
+              <a [routerLink]="['/forgot-password']" class="login-form-forgot">Lupa kata laluan?</a>
             </div>
           </nz-form-control>
         </nz-form-item>
