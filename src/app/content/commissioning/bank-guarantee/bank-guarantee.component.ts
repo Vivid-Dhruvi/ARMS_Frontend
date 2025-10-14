@@ -382,13 +382,14 @@ export class BankGuaranteeComponent {
   }
 
   nextStep() {
-    
+    if(this.roleId == 'agency'){
 
-    this.markCurrentStepAsTouched(); // mark fields as touched
+      this.markCurrentStepAsTouched(); // mark fields as touched
 
-    if (!this.isCurrentStepValid()) {
-      //this.message.warning('Sila lengkapkan semua medan wajib sebelum ke langkah seterusnya.');
-      return; // stop navigation if invalid
+      if (!this.isCurrentStepValid()) {
+        //this.message.warning('Sila lengkapkan semua medan wajib sebelum ke langkah seterusnya.');
+        return; // stop navigation if invalid
+      }
     }
     this.step++;
   }

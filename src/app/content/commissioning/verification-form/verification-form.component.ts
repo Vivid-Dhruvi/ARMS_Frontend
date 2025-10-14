@@ -404,7 +404,7 @@ export class VerificationFormComponent {
   }
 
   ngOnInit(): void {
-    debugger
+    
     this.getUserById();
         const url = this.router.url;
     
@@ -2086,7 +2086,20 @@ if (formGroupValue.documents) {
     this.commissioning.getUserById(this.user_id).subscribe({
       next: (res) => {
         if(res?.success){
-          this.userData = res?.content;
+          
+          
+          this.userData = res?.content[0];
+          this.company_type = this.userData?.profile?.company_type;
+          this.setDocumentValidators(this.company_type)
+          this.verificationForm.get('information')?.patchValue({
+          user_type_id: this.userData?.type?.id || null,
+          companyName: this.userData?.profile?.company_name || '',
+          ssmNo: this.userData?.profile?.ssm_no || '',
+          picName: this.userData?.profile?.pic_name || '',
+          email: this.userData?.email || '',
+          phoneNumber: this.userData?.phone_no || '',
+          businessEndDate: this.userData?.profile?.business_expiration_date || '',
+        });
         }
       },
       error: (err) => {

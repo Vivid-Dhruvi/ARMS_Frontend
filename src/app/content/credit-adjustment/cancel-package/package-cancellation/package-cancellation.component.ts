@@ -171,7 +171,7 @@ export class PackageCancellationComponent implements OnInit {
   ngOnInit(): void {
     this.initializeUserType();
     
-    debugger
+    
     if (this.role === 2 || this.role === 3) {
       this.cancellationForm
         .get('cancellationReason')

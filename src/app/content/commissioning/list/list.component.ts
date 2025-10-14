@@ -266,7 +266,14 @@ export class ListComponent {
     },
   ];
 
-  rowActions: any = [
+  rowActions = [
+    {
+      label: 'Lihat',
+      icon: 'eye',
+      callback: (row: any) => {
+        this.setUserId(row.id, true, row.application_type, row.status);
+      }
+    }
   ];
 
   tableProperties: any;

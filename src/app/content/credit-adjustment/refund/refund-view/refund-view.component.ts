@@ -720,7 +720,7 @@ this.packageId = this.activatedRoute.snapshot.paramMap.get('userId');
   approverCompleteSubmit(type: any) {
     let resultType = '17';
     const payload = {
-      ad_package_cancellation_id: this.packageData?.cancellation?.id,
+      ad_package_refund_id: this.packageData?.refund?.id,
     };
 
     this.refundApi.approverCompleteCancellation(payload).subscribe({

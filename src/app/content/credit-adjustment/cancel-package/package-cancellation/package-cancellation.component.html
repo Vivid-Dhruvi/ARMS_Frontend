@@ -237,9 +237,6 @@
                       </div>
                     </div>
                   </nz-upload>
-                  {{adjustmentForm.get('receiptFile')?.errors?.['fileRequired']}}
-                  {{adjustmentForm.get('receiptFile')?.errors?.['fileInvalid']}}
-                  {{adjustmentForm.get('receiptFile')?.errors?.['fileTooLarge']}}
                   <div
                     class="error-message"
                     *ngIf="
@@ -728,7 +725,7 @@
           </nz-form-item>
 
           <!-- BPP Review -->
-          <nz-form-item *ngIf="workflowStage === 'approverFinal'">
+          <nz-form-item *ngIf="workflowStage === 'approverFinal' || workflowStage === 'approverComplete'">
             <nz-form-label
               nzFor="bpp_review_comment"
               nzRequired
