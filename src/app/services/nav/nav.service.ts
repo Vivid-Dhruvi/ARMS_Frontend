@@ -25,12 +25,12 @@ export class NavService {
       label: 'Pentauliahan',
       icon: 'custom:commissioning',
       route: 'commissioning',
-      roles: ['admin', 'rtm', 'provider', 'approver', 'government', 'individual', 'company', 'agency'],
+      roles: ['admin', 'rtm','approver', 'provider', 'agency'],
       children: [
         {
           label: 'Senarai Permohonan',
           route: 'list',
-          roles: ['admin', 'rtm', 'provider', 'approver', 'government', 'individual', 'company', 'agency'],
+          roles: ['admin', 'rtm','approver', 'provider', 'agency'],
         },
         {
           label: 'Baharu',

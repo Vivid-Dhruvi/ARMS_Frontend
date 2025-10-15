@@ -18,7 +18,18 @@
     </div>
   </div>
   <div class="result-buttons">
-    <button nz-button nzType="primary" (click)="goToHome()">
+    <!-- Package Approved: Show Upload Document button -->
+    <button *ngIf="resultData === 'package_approved'" nz-button nzType="primary" (click)="goToUploadDocument()">
+      Muat Naik Dokumen
+    </button>
+    
+    <!-- Package Rejected: Show Dashboard button -->
+    <button *ngIf="resultData === 'package_rejected'" nz-button nzType="primary" (click)="goToHome()">
+      Papan Pemuka
+    </button>
+    
+    <!-- Default button for other result types -->
+    <button *ngIf="resultData !== 'package_approved' && resultData !== 'package_rejected'" nz-button nzType="primary" (click)="goToHome()">
       Seterusnya
     </button>
   </div>

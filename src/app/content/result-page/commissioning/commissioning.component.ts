@@ -17,6 +17,8 @@ export class CommissioningComponent implements OnInit{
   resultData: string = ''; // Default value
   resultText: { heading: string; text: string } = { heading: 'Keputusan', text: '' };
   commissionId: any;
+  pdfUrl: string | null = null;
+  packageId: any;
 
   constructor(
     private router: Router,
@@ -28,6 +30,8 @@ export class CommissioningComponent implements OnInit{
       this.resultData = queryParams['resultType'] || 'success';
       this.resultText = this.setResultText();
       this.commissionId = queryParams['commissionId'] || null;
+      this.pdfUrl = queryParams['pdfUrl'] || null;
+      this.packageId = queryParams['packageId'] || null;
       console.log(queryParams);
     });
   }
@@ -123,6 +127,12 @@ export class CommissioningComponent implements OnInit{
         return { heading: 'Semakan Jaminan Bank tidak berjaya disahkan', text: 'Sila semak emel untuk maklumat lanjut' };
       case '39': // CP Pelulus Pentauliahan Pembaharuan
         return { heading: 'Data akan dihantarkan ke Bahagian Pemasaran dan Promosi RTM', text: 'Sila semak emel untuk maklumat lanjut' };
+      case '40': // Package Demand Letter Generated
+        return { heading: 'Surat Tuntutan berjaya dijana !', text: 'Surat tuntutan telah dihantar kepada klien dan anda boleh muat naik terus' };
+      case 'package_approved': // Client approved package
+        return { heading: 'Pakej iklan ini disahkan !', text: 'Sila muat naik dokumen pakej iklan yang telah ditandatangani dan dicop rasmi' };
+      case 'package_rejected': // Client rejected package
+        return { heading: 'Pakej iklan ini telah ditolak !', text: 'Sila semak emel untuk maklumat lanjut' };
       default:
         return { heading: 'Keputusan', text: '' };
     }
@@ -130,5 +140,23 @@ export class CommissioningComponent implements OnInit{
 
   goToHome() {
     this.router.navigate(['/dashboard']);
+  }
+
+  downloadPdf() {
+    if (this.pdfUrl) {
+      window.open(this.pdfUrl, '_blank');
+    }
+  }
+
+  goToPackageList() {
+    this.router.navigate(['/advertisement/package']);
+  }
+
+  goToUploadDocument() {
+    if (this.packageId) {
+      this.router.navigate(['/advertisement/package/edit', this.packageId]);
+    } else {
+      this.router.navigate(['/advertisement/package']);
+    }
   }
 }

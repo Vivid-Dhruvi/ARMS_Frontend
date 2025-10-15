@@ -149,7 +149,7 @@ export class ScriptComponent {
     this.route.paramMap.subscribe((params) => {
       const advertisingId = params.get('advertisingId');
       if (advertisingId) {
-        this.setadvertisingId(advertisingId, null, false); // You may need to fetch platformId if needed
+        this.setadvertisingId(advertisingId, null, false);
       } else {
         this.resetadvertisingId(false);
       }

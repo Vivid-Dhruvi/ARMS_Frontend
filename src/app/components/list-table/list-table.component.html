@@ -78,14 +78,14 @@
               </ng-template>
             </ng-template>
           </td>
-          <td *ngIf="rowActions?.length" style="width: 110px; text-align: center">
-            <ng-container *ngIf="(rowActions?.length || 0) > 2; else iconActions">
+          <td *ngIf="(row.rowActions?.length || rowActions?.length)" style="width: 110px; text-align: center">
+            <ng-container *ngIf="(row.rowActions?.length || rowActions?.length) > 2; else iconActions">
               <button nz-button nzType="text" nz-dropdown [nzDropdownMenu]="actionMenu" nzTrigger="click">
                 <i nz-icon nzType="ellipsis"></i>
               </button>
               <nz-dropdown-menu #actionMenu="nzDropdownMenu">
                 <ul nz-menu>
-                  <li nz-menu-item *ngFor="let action of rowActions" (click)="executeAction(row, action)">
+                  <li nz-menu-item *ngFor="let action of row.rowActions || rowActions" (click)="executeAction(row, action)">
                     <span *ngIf="action.icon" nz-icon [nzType]="action.icon"></span>
                     {{ action.label }}
                   </li>
@@ -93,7 +93,7 @@
               </nz-dropdown-menu>
             </ng-container>
             <ng-template #iconActions>
-              <ng-container *ngFor="let action of rowActions">
+              <ng-container *ngFor="let action of row.rowActions || rowActions">
                 <button nz-button nzType="default" nzBlock nz-tooltip [nzTooltipTitle]="action.label" (click)="executeAction(row, action)" style="margin: 0 2px">
                   <span *ngIf="action.icon" nz-icon [nzType]="action.icon"></span>
                   <span *ngIf="action.label">{{ action.label }}</span>

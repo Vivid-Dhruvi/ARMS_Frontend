@@ -234,10 +234,10 @@ export class ListTableComponent implements OnInit, OnChanges {
     return this.tableProperties.chipsColor?.[headerKey]?.[value];
   }
 
-  onLinkClick(link: string, value: any) {
-    console.log(`Link clicked for ${link}:`, value);
-    const data = { link, value };
-    this.linkRowClick.emit(data);
-  }
+onLinkClick(link: string, value: any) {
+  console.log(`Link clicked for ${link}:`, value);
+  const data = { link, value };
+  this.linkRowClick.emit(data);
+}
 
 }

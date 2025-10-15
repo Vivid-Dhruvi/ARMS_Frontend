@@ -58,11 +58,15 @@ import { BorangNotaKreditComponent } from './content/advertisement/revenue/note-
 import { CiptaNotaKreditComponent } from './content/advertisement/revenue/note-credit-debit/cipta-nota-kredit/cipta-nota-kredit.component';
 import { InvoiceGenerationComponent } from './content/advertisement/revenue/invoice/invoice-generation/invoice-generation.component';
 import { PaymentInformationClientComponent } from './content/advertisement/revenue/reminder/payment-information/payment-information.component';
-import { PackageCancellationComponent } from './content/credit-adjustment/cancel-package/package-cancellation/package-cancellation.component';
-import { ListCancelpackageComponent } from './content/credit-adjustment/cancel-package/list-cancelpackage/list-cancelpackage.component';
-import { RefundViewComponent } from './content/credit-adjustment/refund/refund-view/refund-view.component';
+import {
+  ListCancelpackageComponent
+} from './content/credit-adjustment/cancel-package/list-cancelpackage/list-cancelpackage.component';
 import { ViewPackageComponent } from './content/credit-adjustment/cancel-package/view-package/view-package.component';
 import { RefundListComponent } from './content/credit-adjustment/refund/refund-list/refund-list.component';
+import { RefundViewComponent } from './content/credit-adjustment/refund/refund-view/refund-view.component';
+import {
+  PackageCancellationComponent
+} from './content/credit-adjustment/cancel-package/package-cancellation/package-cancellation.component';
 
 
 // Guard: Only allow access if logged in and has allowed role, else redirect
@@ -456,7 +460,7 @@ export const routes: Routes = [
         ],
       },
       {
-        
+
         path: 'receipt',
         data: { breadcrumb: 'Resit' },
         children: [
@@ -541,15 +545,15 @@ export const routes: Routes = [
                 component : ListCancelpackageComponent,
                 data :{breadcrumb: 'Senarai Pakej Iklan'}
               },
-              {              
+              {
                path:'package_info/:userId',
                 component : ViewPackageComponent,
                 data :{breadcrumb: 'Maklumat Resit'}
-              }            
+              }
           ]
           },
           {
-            path: 'refund',            
+            path: 'refund',
             data: { breadcrumb: 'Senarai Resit' },
             children :[
               {
@@ -557,11 +561,11 @@ export const routes: Routes = [
                 component : RefundListComponent,
                 data :{breadcrumb: 'Senarai Resit'}
               },
-              {              
+              {
                path:'receipt_infromation/:userId',
                 component : RefundViewComponent,
                 data :{breadcrumb: 'Maklumat Resit'}
-              }            
+              }
           ]
           },
           {

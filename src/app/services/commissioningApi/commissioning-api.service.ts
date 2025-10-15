@@ -15,11 +15,11 @@ interface filterData {
   providedIn: 'root',
 })
 export class CommissioningApiService {
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) {
+  }
 
   getCommissionings(params?: any): Observable<any> {
     return this.http.get<any>('/commision', params);
-    //return this.http.get<any>('http://192.168.29.113:8000/api/commision', { withCredentials: true });
   }
 
   getUserById(userId: number): Observable<any> {
@@ -135,18 +135,21 @@ export class CommissioningApiService {
       observer.complete();
     });
   }
+
   // store commisionings
-  storeCommission(formData : any){
-    return this.http.post<any>('/commision/store',formData);
+  storeCommission(formData: any) {
+    return this.http.post<any>('/commision/store', formData);
   }
 
   getCommissioningById(id: string): Observable<any> {
-    return this.http.get<any>( `commision/${id}`);
+    return this.http.get<any>(`commision/${id}`);
   }
-  updateCommission( formData: any): Observable<any> {
+
+  updateCommission(formData: any): Observable<any> {
     return this.http.post<any>('/commision/update', formData);
   }
-  updateCommissionStatus( formData: any): Observable<any> {
+
+  updateCommissionStatus(formData: any): Observable<any> {
     return this.http.post<any>('/commision/update-status', formData);
   }
 }
