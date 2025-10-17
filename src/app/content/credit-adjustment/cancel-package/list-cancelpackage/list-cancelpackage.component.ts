@@ -82,6 +82,14 @@ export class ListCancelpackageComponent {
   userTypeId: any = localStorage.getItem('user_role'); // 1: Admin, 2: Client, 3: Staff
   role = 1;
 
+  private roleStatusMap: { [key: number]: string } = {
+    1: 'provider_status',
+    2: 'client_status',
+    3: 'client_status',
+    4: 'bpp_status',
+    5: 'approver_status'
+  };
+
   initializeUserType() {
     if (this.userTypeId == 'provider') {
       this.role = 1;
@@ -473,6 +481,11 @@ getClientsList() {
     console.log('Applying Filters with Search:', params);
     this.getAdvertisingList(params);
   }
+  
+  getStatusByRole(item: any): string {
+    const statusKey = this.roleStatusMap[this.role];
+    return item[statusKey] || item.status || '-';
+  }
 
   async getAdvertisingList(params?: any) {
     this.loadingState = true;
@@ -487,16 +500,16 @@ getClientsList() {
         if (adsData?.data) {
           this.listData = adsData.data.map((data: any, index: number) => ({
             no: index + 1 + (apiParams.pageNumber - 1) * apiParams.pageSize,
-            id: data.id,
-            receiptNo: data.receipt_no || '-',
-            contractNo: data.contract_no || '-',
-            clientName: data.client_name || '-',
-            mediaType: data.media_name || '-',
-            mediaTypeDesc: data.media_name || '-',
-            receiptDate: data.receipt_date || '-',
+            id: data?.id,
+            receiptNo: data?.ad_package?.receipt_no || '-',
+            contractNo: data?.ad_package?.contract_no || '-',
+            clientName: data?.client?.name || '-',
+            mediaType: data?.ad_package?.media?.name || '-',
+            mediaTypeDesc: data?.ad_package?.media?.name|| '-',
+            receiptDate: data?.ad_package?.receipt_date || '-',
             statusId: this.statusTranslation[data?.cancel_status] || data?.cancel_status || '-',
-            statusDesc: this.statusTranslation[data?.cancel_status] || data?.cancel_status || '-',
-            ad_package_id: data.ad_package_id || ''
+            statusDesc: this.getStatusByRole(data),
+            ad_package_id: data?.ad_package?.id || ''
           }));
           this.tableProperties.total = adsData.totalRecords || 0;
         } else {

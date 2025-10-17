@@ -19,20 +19,41 @@ export class NoteCreditDebitApiService {
   constructor(private http:HttpClient) { }
 
   getNoteCreditDebit(params?: any): Observable<any> {
-    return this.http.post<any>('/note-credit-debit', params);
+    return this.http.get<any>(`/note-credit-debit`, { params });
   }
 
   createNoteCreditDebit(params?: any): Observable<any> {
-    return this.http.post<any>('/note-credit-debit/create', params);
+    return this.http.post<any>(`/note-credit-debit`, params);
+  }
+
+  // Workflow API methods
+  performRtmReview(type: string, id: string, data: any): Observable<any> {
+    return this.http.post<any>(`/note-credit-debit/${type}/${id}/rtm-review`, data);
+  }
+
+  performPreparerProcess(type: string, id: string, data: any): Observable<any> {
+    return this.http.post<any>(`/note-credit-debit/${type}/${id}/preparer-process`, data);
+  }
+
+  performApproverAction(type: string, id: string, data: any): Observable<any> {
+    return this.http.post<any>(`/note-credit-debit/${type}/${id}/approver-approve`, data);
+  }
+
+  performCustomerPayment(type: string, id: string, data: any): Observable<any> {
+    return this.http.post<any>(`/note-credit-debit/${type}/${id}/customer-payment`, data);
+  }
+
+  generateReceipt(type: string, id: string, data: any): Observable<any> {
+    return this.http.post<any>(`/note-credit-debit/${type}/${id}/generate-receipt`, data);
   }
 
 // getPackageListDummy() {
 //    return {
 //      content: [
 //         { id: 1,  mediatype: 'Radio', Channel: 'AI FM', clientcode: 'A123', ClientName: 'Healthy', receiptDate: 'Jul 2025', statusId: 1, statusDesc: 'Semak', },
-//         { id: 2,  mediatype: 'Radio', Channel: 'FM', clientcode: 'B345', ClientName: 'Don Media', receiptDate: 'Jun 2025', statusId: 1, statusDesc: 'Semak', }, 
+//         { id: 2,  mediatype: 'Radio', Channel: 'FM', clientcode: 'B345', ClientName: 'Don Media', receiptDate: 'Jun 2025', statusId: 1, statusDesc: 'Semak', },
 //         { id: 3,  mediatype: 'TV', Channel: 'AV 1', clientcode: "D985", ClientName: 'MediaTech', receiptDate: '14 Jul 2025', statusId: 2, statusDesc: 'Kemaskini', },
-//         { id: 4,  mediatype: 'Mobile', Channel: 'MP', clientcode: 'M566', ClientName: 'Meha', receiptDate: '13 Jul 2025', statusId: 3, statusDesc: 'Kuiri', }, 
+//         { id: 4,  mediatype: 'Mobile', Channel: 'MP', clientcode: 'M566', ClientName: 'Meha', receiptDate: '13 Jul 2025', statusId: 3, statusDesc: 'Kuiri', },
 //         { id: 5,  mediatype: 'TV', Channel: 'TV2', clientcode: 'K678', ClientName: 'Mega', receiptDate: '14 Jul 2025', statusId: 4, statusDesc: 'Telah Bayar', } ],
 //         totalRecords:5, };
 
@@ -95,7 +116,7 @@ paymentINformation(){
     ],totalRecords:3
   }
 }
- 
+
 
 
 }

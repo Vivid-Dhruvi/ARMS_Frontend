@@ -1023,7 +1023,6 @@ triggerFileUpload() {
             this.message.success(
               res?.message || 'Maklumat Jaminan Bank berjaya dihantar.'
             );
-            this.bankGuaranteeId = res?.data?.id;
             this.step++;
           }
         },

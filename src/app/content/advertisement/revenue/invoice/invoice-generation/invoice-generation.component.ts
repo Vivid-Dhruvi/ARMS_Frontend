@@ -6,6 +6,10 @@ import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
+import { NzCardModule } from 'ng-zorro-antd/card';
+import { NzInputModule } from 'ng-zorro-antd/input';
+import { NzInputGroupComponent } from 'ng-zorro-antd/input';
+import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzMessageService } from 'ng-zorro-antd/message';
 import { InvoiceapiService } from '../../../../../services/invoice-api-service/invoiveapi.service';
 import { ProformaInvoiceService } from '../../../../../services/proforma-invoice/proforma-invoice.service';
@@ -19,34 +23,39 @@ import { ProformaInvoiceService } from '../../../../../services/proforma-invoice
     NzFormModule,
     NzCheckboxModule,
     NzButtonModule,
-    NzDescriptionsModule
+    NzDescriptionsModule,
+    NzCardModule,
+    NzInputModule,
+    NzInputGroupComponent,
+    NzIconModule
   ],
   templateUrl: './invoice-generation.component.html',
   styleUrl: './invoice-generation.component.scss'
 })
 export class InvoiceGenerationComponent implements OnInit {
-  
+
   contractId: string = '';
   invoiceData: any = {};
   lineItems: any[] = [];
-  
+
   // Calculation properties
   baseAmount: number = 0;
   subtotal: number = 0;
   commissionEnabled: boolean = false;
   commissionRate: number = 15;
   commissionAmount: number = 0;
-  
+
   sstEnabled: boolean = false;
   sstRate6: boolean = false;
   sstRate8: boolean = false;
-  sstAmount: number = 0;
-  
+  sst6Amount: number = 0;
+  sst8Amount: number = 0;
+
   roundingAmount: number = 0;
   adjustmentAmount: number = 0;
   amountBeforeRounding: number = 0;
   finalAmount: number = 0;
-  
+
   loading = false;
 
   constructor(
@@ -54,11 +63,13 @@ export class InvoiceGenerationComponent implements OnInit {
     private router: Router,
     private invoiceService: InvoiceapiService,
     private proformaService: ProformaInvoiceService,
+    private invoiceApiService: InvoiceapiService,
     private message: NzMessageService
   ) {}
 
   ngOnInit() {
     this.contractId = this.route.snapshot.params['id'];
+    console.log('🚀 Invoice Generation Component Initialized');
     this.loadContractData();
   }
 
@@ -70,7 +81,7 @@ export class InvoiceGenerationComponent implements OnInit {
       }
 
       console.log('Loading contract data for ID:', this.contractId);
-      
+
       // Check if user is authenticated
       const token = localStorage.getItem('token');
       if (!token) {
@@ -79,49 +90,54 @@ export class InvoiceGenerationComponent implements OnInit {
         return;
       }
 
-      // Load contract data from API using correct service
-      this.proformaService.getContractDetails(this.contractId).subscribe({
+      // Load proforma data from API using invoice service
+      this.invoiceApiService.getApprovedProformas().subscribe({
         next: (response) => {
           console.log('API Response:', response);
-          
+
           if (response && response.success && response.data) {
-            const contract = response.data;
-            
-            this.invoiceData = {
-              kodAgensi: contract.client?.code || 'A0224',
-              namaAgensi: contract.client?.name || 'MOTION MEDIA SERVICES SDN BHD',
-              namaKlien: contract.client?.name || 'JASMINE FOOD CORPORATION SDN BHD**',
-              jenisMedia: contract.media_type?.name || 'Radio',
-              saluran: contract.channel || 'RADIO M\'SIA AI FM',
-              bulanSiaran: contract.broadcast_month || 'OKTOBER 2024',
-              tarikhBil: new Date().toLocaleDateString('en-GB'),
-              noAkaunKlien: contract.client?.code || 'K0017',
-              barang: contract.product_category || 'MAKANAN [B01001]',
-              noBil: contract.contract_no || 'BLK-076867',
-              noRujukan: contract.reference_no || 'BLA-63286',
-              jumlahKontrak: contract.total_amount || 2640.00
-            };
-            
-            // Load line items from contract data
-            this.lineItems = contract.items ? contract.items.map((item: any) => ({
-              tarikhMasa: item.start_date ? new Date(item.start_date).toLocaleString('en-GB') : '28/10/2024 08:30:00',
-              butirButir: `${contract.contract_no}-${contract.client?.name}-${item.item_name || 'PRODUCT'}`,
-              zon: contract.zone || 'A',
-              saat: contract.time_slot || '30',
-              amaun: item.total_price || contract.amount || 330.00
-            })) : [{
-              tarikhMasa: contract.start_date ? new Date(contract.start_date).toLocaleString('en-GB') : '28/10/2024 08:30:00',
-              butirButir: `${contract.contract_no}-${contract.client?.name}-CONTRACT`,
-              zon: contract.zone || 'A',
-              saat: contract.time_slot || '30',
-              amaun: contract.amount || 330.00
-            }];
-            
-            this.baseAmount = this.invoiceData.jumlahKontrak;
-            this.subtotal = this.baseAmount;
-            this.calculateFinalAmount();
-            
-            console.log('Contract data loaded successfully');
+            // Find the specific proforma data by contract ID
+            const proformaData = response.data.find((item: any) => item.id == this.contractId);
+
+            if (proformaData) {
+              this.invoiceData = {
+                kodAgensi: proformaData.agency_code || 'A0224',
+                namaAgensi: proformaData.agency_name || 'MOTION MEDIA SERVICES SDN BHD',
+                namaKlien: proformaData.agency_name || 'JASMINE FOOD CORPORATION SDN BHD**',
+                jenisMedia: proformaData.media_type || 'Radio',
+                rangkalan: proformaData.channel || 'RADIO M\'SIA AI FM',
+                noInvoice: proformaData.invoice_no || `INV-${Date.now()}`,
+                tarikhResit: proformaData.receipt_date ? new Date(proformaData.receipt_date).toLocaleDateString('en-GB') : new Date().toLocaleDateString('en-GB'),
+                saluran: proformaData.channel || 'RADIO M\'SIA AI FM',
+                bulanSiaran: proformaData.receipt_date ? new Date(proformaData.receipt_date).toLocaleDateString('en-GB') : 'OKTOBER 2024',
+                tarikhBil: new Date().toLocaleDateString('en-GB'),
+                noAkaunKlien: proformaData.agency_code || 'K0017',
+                barang: 'MAKANAN [B01001]', // Default since not in proforma data
+                noBil: proformaData.invoice_no || 'BLK-076867',
+                noRujukan: proformaData.contract_no || 'BLA-63286',
+                jumlahKontrak: proformaData.total_amount || 2500.00,
+                packageId: proformaData.package_id || proformaData.id // Use package_id from proforma or fallback to proforma ID
+              };
+
+              // Load line items from proforma data
+              this.lineItems = [{
+                tarikhMasa: proformaData.receipt_date ? new Date(proformaData.receipt_date).toLocaleString('en-GB') : '28/10/2024 08:30:00',
+                butirButir: `${proformaData.invoice_no}-${proformaData.agency_name}-INVOICE`,
+                zon: 'A',
+                saat: '30',
+                amaun: proformaData.total_amount || 330.00
+              }];
+
+              this.baseAmount = this.invoiceData.jumlahKontrak;
+              this.subtotal = this.baseAmount;
+              this.calculateFinalAmount();
+
+              console.log('Proforma data loaded successfully');
+            } else {
+              console.error('Proforma data not found for ID:', this.contractId);
+              this.message.error('Contract data not found');
+              this.loadDummyData();
+            }
           } else {
             console.error('Invalid API response structure:', response);
             this.message.error('Invalid response from server');
@@ -136,9 +152,9 @@ export class InvoiceGenerationComponent implements OnInit {
             url: error.url,
             error: error.error
           });
-          
+
           let errorMessage = 'Error loading contract data';
-          
+
           if (error.status === 401) {
             errorMessage = 'Authentication failed. Please login again.';
           } else if (error.status === 403) {
@@ -148,7 +164,7 @@ export class InvoiceGenerationComponent implements OnInit {
           } else if (error.status === 0) {
             errorMessage = 'Cannot connect to server. Please check your connection.';
           }
-          
+
           this.message.error(errorMessage);
           this.loadDummyData();
         }
@@ -176,7 +192,7 @@ export class InvoiceGenerationComponent implements OnInit {
       noRujukan: 'BLA-63286',
       jumlahKontrak: 2640.00
     };
-    
+
     this.lineItems = [
       { tarikhMasa: '28/10/2024 08:30:00', butirButir: '00050015424-R JASMINE FOOD CORPORATION SDN BHD-JASMINE PUSACREAM', zon: 'A', saat: '30', amaun: 330.00 },
       { tarikhMasa: '28/10/2024 18:10:00', butirButir: '00050015424-R JASMINE FOOD CORPORATION SDN BHD-JASMINE PUSACREAM', zon: 'D', saat: '30', amaun: 330.00 },
@@ -187,7 +203,7 @@ export class InvoiceGenerationComponent implements OnInit {
       { tarikhMasa: '31/10/2024 08:30:00', butirButir: '00050015424-R JASMINE FOOD CORPORATION SDN BHD-JASMINE PUSACREAM', zon: 'A', saat: '30', amaun: 330.00 },
       { tarikhMasa: '31/10/2024 18:10:00', butirButir: '00050015424-R JASMINE FOOD CORPORATION SDN BHD-JASMINE PUSACREAM', zon: 'D', saat: '30', amaun: 330.00 }
     ];
-    
+
     this.baseAmount = this.invoiceData.jumlahKontrak;
     this.subtotal = this.baseAmount;
     this.calculateFinalAmount();
@@ -203,6 +219,16 @@ export class InvoiceGenerationComponent implements OnInit {
     this.calculateFinalAmount();
   }
 
+  onSST6Change() {
+    this.calculateSST6();
+    this.calculateFinalAmount();
+  }
+
+  onSST8Change() {
+    this.calculateSST8();
+    this.calculateFinalAmount();
+  }
+
   calculateCommission() {
     if (this.commissionEnabled) {
       this.commissionAmount = (this.subtotal * this.commissionRate) / 100;
@@ -212,32 +238,38 @@ export class InvoiceGenerationComponent implements OnInit {
   }
 
   calculateSST() {
-    this.sstAmount = 0;
-    
-    // For the invoice format shown, SST is calculated on the gross amount (subtotal)
-    // but in this case it's set to 0.00 as shown in the image
-    if (this.sstEnabled) {
-      let taxableAmount = this.subtotal; // Use subtotal as base for SST calculation
-      
-      if (this.sstRate6) {
-        this.sstAmount += (taxableAmount * 6) / 100;
-      }
-      
-      if (this.sstRate8) {
-        this.sstAmount += (taxableAmount * 8) / 100;
-      }
+    // Calculate both SST amounts
+    this.calculateSST6();
+    this.calculateSST8();
+  }
+
+  calculateSST6() {
+    if (this.sstRate6) {
+      let taxableAmount = this.subtotal - this.commissionAmount;
+      this.sst6Amount = (taxableAmount * 6) / 100;
+    } else {
+      this.sst6Amount = 0;
     }
-    
-    // For the specific invoice format shown, SST is 0.00
-    // You can enable this by setting sstEnabled to true
-    this.sstAmount = 0.00; // As shown in the image
+  }
+
+  calculateSST8() {
+    if (this.sstRate8) {
+      let taxableAmount = this.subtotal - this.commissionAmount;
+      this.sst8Amount = (taxableAmount * 8) / 100;
+    } else {
+      this.sst8Amount = 0;
+    }
   }
 
   calculateFinalAmount() {
     this.calculateCommission();
-    this.calculateSST();
-    
-    this.amountBeforeRounding = this.subtotal - this.commissionAmount + this.sstAmount;
+    this.calculateSST6();
+    this.calculateSST8();
+
+    // Calculate total SST amount
+    const totalSSTAmount = this.sst6Amount + this.sst8Amount;
+
+    this.amountBeforeRounding = this.subtotal - this.commissionAmount + totalSSTAmount;
     this.finalAmount = this.amountBeforeRounding + this.adjustmentAmount;
   }
 
@@ -290,44 +322,106 @@ export class InvoiceGenerationComponent implements OnInit {
 
   generateInvoice() {
     this.loading = true;
-    
+
     const invoiceData = {
-      contract_id: this.contractId,
+      bulan_siaran: this.invoiceData.bulanSiaran || new Date().toLocaleDateString('en-GB'),
+      invoice_date: new Date().toISOString().split('T')[0], // Today's date
+      due_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 30 days from now
       base_amount: this.baseAmount,
-      commission_enabled: this.commissionEnabled,
       commission_rate: this.commissionRate,
-      commission_amount: this.commissionAmount,
-      sst_enabled: this.sstEnabled,
-      sst_rate_6: this.sstRate6,
-      sst_rate_8: this.sstRate8,
-      sst_amount: this.sstAmount,
-      rounding_amount: this.roundingAmount,
-      final_amount: this.finalAmount,
-      generated_by: localStorage.getItem('user_id'),
-      generated_at: new Date()
+      include_commission: this.commissionEnabled,
+      sst_rate: this.sstRate8 ? 8 : (this.sstRate6 ? 6 : 0),
+      include_sst: this.sstRate6 || this.sstRate8,
+      rounding: this.roundingAmount,
+      final_amount: this.finalAmount
     };
 
-    // Call API to generate invoice
-    this.invoiceService.generateInvoice(invoiceData).subscribe({
-      next: (response) => {
+    // Call the API to create invoice from proforma
+    this.invoiceApiService.createInvoiceFromProforma(this.contractId, invoiceData).subscribe({
+      next: (response: any) => {
         this.loading = false;
-        if (response.success) {
-          this.message.success('Invoice generated successfully!');
-          this.router.navigate(['/dashboard/advertisement_revenue/invoice']);
+        console.log('✅ Invoice created successfully:', response);
+        console.log('🔍 Full response structure:', JSON.stringify(response, null, 2));
+
+        // Try different possible response structures
+        let invoiceId = null;
+
+        if (response.data?.id) {
+          invoiceId = response.data.id;
+          console.log('📋 Found invoice ID in response.data.id:', invoiceId);
+        } else if (response.data?.invoice_id) {
+          invoiceId = response.data.invoice_id;
+          console.log('📋 Found invoice ID in response.data.invoice_id:', invoiceId);
+        } else if (response.id) {
+          invoiceId = response.id;
+          console.log('📋 Found invoice ID in response.id:', invoiceId);
+        } else if (response.invoice_id) {
+          invoiceId = response.invoice_id;
+          console.log('📋 Found invoice ID in response.invoice_id:', invoiceId);
+        }
+
+        // Show success message
+        this.message.success('Invoice berjaya dijana!');
+
+        // Navigate to result page (simple like package edit)
+        if (invoiceId) {
+          console.log('Navigating to result page with params:', {
+            resultType: '41', // Invoice generated result type
+            invoiceId: invoiceId,
+            invoiceNo: response.data?.invoice_no || `INV-${invoiceId}`,
+            totalAmount: response.data?.total_amount || 0
+          });
+
+          this.router.navigate(['/result/commissioning'], {
+            queryParams: {
+              resultType: '41',  // Invoice generated result type
+              invoiceId: invoiceId,
+              invoiceNo: response.data?.invoice_no || `INV-${invoiceId}`,
+              totalAmount: response.data?.total_amount || 0
+            }
+          });
         } else {
-          this.message.error('Failed to generate invoice');
+          console.error('❌ No invoice ID found in response:', response);
+          console.log('🔍 Available response keys:', Object.keys(response));
+          this.message.error('Invoice berjaya dijana tetapi ID tidak ditemui. Response: ' + JSON.stringify(response));
         }
       },
       error: (error) => {
         this.loading = false;
-        console.error('Error generating invoice:', error);
-        this.message.error('Error generating invoice');
+        console.error('❌ Error creating invoice:', error);
+
+        let errorMessage = 'Terdapat ralat semasa menjana invoice. Sila cuba lagi.';
+
+        if (error.error && error.error.message) {
+          errorMessage = error.error.message;
+        } else if (error.status === 422) {
+          errorMessage = 'Data yang dihantar tidak sah. Sila semak maklumat yang diisi.';
+        } else if (error.status === 403) {
+          errorMessage = 'Anda tidak dibenarkan menjana invoice.';
+        } else if (error.status === 404) {
+          errorMessage = 'Data tidak dijumpai.';
+        }
+
+        this.message.error(errorMessage);
       }
     });
   }
 
   goBack() {
     this.router.navigate(['/dashboard/advertisement_revenue/invoice']);
+  }
+
+
+  getMediaTypeId(mediaType: string): number {
+    // Map media type names to IDs
+    const mediaTypeMap: { [key: string]: number } = {
+      'TV': 1,
+      'Radio': 2,
+      'Digital': 3,
+      'Print': 4,
+      'Outdoor': 5
+    };
+    return mediaTypeMap[mediaType] || 1; // Default to 1 if not found
   }
 
   formatCurrency(amount: number): string {

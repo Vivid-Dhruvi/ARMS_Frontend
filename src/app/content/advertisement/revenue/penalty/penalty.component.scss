@@ -118,3 +118,58 @@ h5 i {
 .form-control option[value=""] {
   color: #999; /* placeholder grey */
 }
+
+/* Status Update Modal Styles */
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-paid {
+  background-color: #E1F8EE;
+  color: #1C6552;
+  border: 1px solid #1C6552;
+}
+
+.status-unpaid {
+  background-color: #F8D7DA;
+  color: #DC3545;
+  border: 1px solid #DC3545;
+}
+
+.status-update-section {
+  margin-top: 24px;
+  padding: 16px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+.status-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.status-buttons button {
+  flex: 1;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.penalty-info {
+  margin-bottom: 16px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e8e8e8;
+}

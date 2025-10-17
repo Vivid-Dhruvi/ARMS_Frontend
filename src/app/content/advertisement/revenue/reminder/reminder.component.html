@@ -11,10 +11,15 @@
         [tableProperties]="tableProperties"
         [rowActions]="rowActions"
         (queryParamsChange)="onTableQueryParamsChange($event)"
-        (searchChange)="onTableSearchChange($event)" 
+        (searchChange)="onTableSearchChange($event)"
+
+
         showDetails>
     </app-list-table>
   </div>
+     <div style="margin-top: 24px; gap: 12px; display: flex; justify-content: center;">
+        <button *ngIf="roleId !== 'approver'" nz-button nzType="primary" (click)="onSubmit(5)">Bayar</button>
+    </div>
 </ng-container>
 
 <!-- Filter Modal -->

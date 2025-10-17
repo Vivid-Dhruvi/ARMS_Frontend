@@ -64,10 +64,14 @@ export class TvComponent {
   ) { }
 
  @Input() roleId: any = localStorage.getItem('user_role');
+ @Output() applicationDataChange = new EventEmitter<any>();
 
   advertisingId: string = '';
   step: number = 1;
   formData: any = {};
+  applicationFormData: any = {};
+  documentFormData: any = {};
+  uploadedFiles: any[] = [];
   verificationForm!: FormGroup;
   showSebabModal: boolean = false;
   platformId: any = '';
@@ -218,6 +222,8 @@ ngOnInit() {
     this.step = 1;
     this.advertisingId = id;
     this.platformId = platform;
+    this.updateStepStatus(this.step);
+    this.getAdvertisingById(id);
     if (navigate) {
       this.router.navigate(['/dashboard/advertisement_material/tv', id]);
     }
@@ -226,6 +232,9 @@ ngOnInit() {
   resetadvertisingId(navigate: boolean = true) {
     this.advertisingId = '';
     this.platformId = '';
+    this.resetFormData();
+    this.step = 1;
+    this.updateStepStatus(this.step);
     if (navigate) {
       this.router.navigate(['/dashboard/advertisement_material/tv']);
     }
@@ -256,7 +265,38 @@ getAdvertisingList() {
   });
 }
 
-
+getAdvertisingById(id: string) {
+  console.log('TV Component - Fetching advertising by ID:', id);
+  this.advertising.getMaterialApplication(id).subscribe({
+    next: (response: any) => {
+      console.log('TV Component - API Response:', response);
+      if (response.success && response.data) {
+        this.applicationFormData = {
+          clientName: response.data.client_name,
+          applicantName: response.data.register_name,
+          applicantPhone: response.data.register_contact,
+          applicantEmail: response.data.register_email,
+          applicationDate: response.data.application_date,
+          adsTitle: response.data.title,
+          adsSubTitle: response.data.subtitle,
+          adsCategoryDesc: response.data.ad_category,
+          adsTypeDesc: response.data.ad_type,
+          languageDesc: response.data.language,
+          duration: response.data.duration,
+          broadcastDate: response.data.release_date,
+          stationDesc: response.data.station
+        };
+        console.log('TV Component - Updated applicationFormData:', this.applicationFormData);
+        this.applicationDataChange.emit(this.applicationFormData);
+      } else {
+        console.log('TV Component - No data in response or response not successful');
+      }
+    },
+    error: (err: any) => {
+      console.error('TV Component - Error fetching advertising by ID', err);
+    }
+  });
+}
 
   onTableQueryParamsChange(params: NzTableQueryParams) {
     // Handle pagination
@@ -310,8 +350,44 @@ onStepChange(newStep: number): void {
   this.updateStepStatus(this.step);
 }
 
+  resetFormData() {
+    this.applicationFormData = {};
+    this.documentFormData = {};
+    this.uploadedFiles = [];
+    this.formData = {};
+  }
+
+  onApplicationFormData(data: any) {
+    this.applicationFormData = { ...this.applicationFormData, ...data };
+    this.formData = { ...this.formData, ...data };
+  }
+
+  onDocumentFormData(data: any) {
+    this.documentFormData = data;
+    this.uploadedFiles = data.files || [];
+    this.formData.files = this.uploadedFiles;
+  }
+
+  onFinalSubmit(data: any) {
+    const finalData = {
+      ...this.applicationFormData,
+      ...this.documentFormData,
+      ...data,
+      files: this.uploadedFiles
+    };
+    console.log('Final submission data:', finalData);
+  }
+
+  get combinedFormData() {
+    return { ...this.applicationFormData, ...this.formData };
+  }
+
+  get allFormData() {
+    return { ...this.applicationFormData, ...this.documentFormData, files: this.uploadedFiles };
+  }
+
   goToApplyPage() {
-    this.router.navigate(['/dashboard/advertisement_material/tv/1']);
+    this.router.navigate(['/dashboard/advertisement_material/tv/0']);
   }
 
 }

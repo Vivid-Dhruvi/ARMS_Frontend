@@ -15,7 +15,7 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzImageModule, NzImageService } from 'ng-zorro-antd/image';
 import { NzModalModule, NzModalService } from 'ng-zorro-antd/modal';
 import { ActivatedRoute, Router, NavigationEnd } from '@angular/router';
-import { NzTableQueryParams } from 'ng-zorro-antd/table';
+import { NzTableModule, NzTableQueryParams } from 'ng-zorro-antd/table';
 import { filter } from 'rxjs';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { FilePreviewComponent } from '../../../../components/file-preview/file-preview.component';
@@ -23,6 +23,7 @@ import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
 import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
 import { NoteCreditDebitApiService } from '../../../../services/note-credit-debit-api/note-credit-debit-api.service';
 import { AdvertisingApiService } from '../../../../services/advertisingApi/advertising-api.service';
+import { ReceiptsApiService } from '../../../../services/receipts-api/receipts-api.service';
 @Component({
   selector: 'app-reminder',
   standalone: true,
@@ -40,7 +41,7 @@ import { AdvertisingApiService } from '../../../../services/advertisingApi/adver
     NzGridModule,
     NzImageModule,
     NzRadioModule,
-    FilePreviewComponent,
+    // FilePreviewComponent,
     NzDescriptionsModule,
     NzToolTipModule,
   ],
@@ -55,8 +56,8 @@ export class ReminderComponent {
     private modal: NzModalService,
     private image: NzImageService,
     private noteCreditDebitApi: NoteCreditDebitApiService,
-    private advertisingApi: AdvertisingApiService
-
+    private advertisingApi: AdvertisingApiService,
+    private receiptsApi: ReceiptsApiService
   ) { }
 
   filters = {
@@ -75,14 +76,10 @@ export class ReminderComponent {
     this.filters = { bulan: '', noKlien: '', namaKlien: '', saluran: '' };
   }
 
-
-
   showform = true;
-
   formData: any = {};
   verificationForm!: FormGroup;
   showSebabModal = false;
-
   role: any = 'client';
   @Input() roleId: any = localStorage.getItem('user_role');
   userId: any = '';
@@ -117,9 +114,8 @@ export class ReminderComponent {
   ];
 
   selectedGroup: number | null = null;
-
   initializeTableHeaders() {
-    if (this.roleId === 'admin') {
+    if (this.roleId === 'agency') {
       this.tableHeaders = [
         { title: 'No.', key: 'No', sortable: false, filterable: false, },
         { title: 'No.Resit', key: 'No_Result', sortable: false, filterable: false, },
@@ -131,29 +127,29 @@ export class ReminderComponent {
         { title: 'No.Rujukan', key: 'No_Rujukan', sortable: true, filterable: false, },
         { title: 'Tarikh Rujukan', key: 'Tarikh_Rujukan', sortable: true, filterable: false, },
         { title: 'Status', key: 'Status_Resit', sortable: false, filterable: true, chips: true }
+
       ];
-    } else if (this.roleId != 'admin') {
+    } else if (this.roleId != 'agency') {
       this.tableHeaders = [
         { title: 'No.', key: 'No', sortable: false, filterable: false, },
-        { title: 'No.Dokumen', key: 'No_Result', sortable: false, filterable: false, },
-        { title: 'Tarikh', key: 'Tarikh_Resit', sortable: false, filterable: false, },
-        { title: 'Jenis Dokumen', key: 'KodKlienAgensi', sortable: true, filterable: true, },
-        { title: 'Saluran', key: 'NamaKlienAgensi', sortable: false, filterable: true, },
-        { title: 'Bulan Siaran', key: 'Jumlah_Dokumen', sortable: true, filterable: false, },
-        { title: 'Jumlah Invois', key: 'Jumlah_Bayaran', sortable: true, filterable: false, },
-        { title: 'Thuggakan', key: 'No_Rujukan', sortable: true, filterable: false, },
-        { title: 'Status', key: 'Status_Resit', sortable: false, filterable: true, chips: true }
+        { title: 'No.Dokumen', key: 'invoice_no', sortable: false, filterable: false, link: true, linkKey: 'invoice_no' },
+        { title: 'Tarikh', key: 'receipt_date', sortable: false, filterable: false, },
+        { title: 'Jenis Dokumen', key: 'document_type', sortable: true, filterable: true, },
+        { title: 'Saluran', key: 'channel', sortable: false, filterable: true, },
+        { title: 'Bulan Siaran', key: 'broadcast_month', sortable: true, filterable: false, },
+        { title: 'Jumlah Invois', key: 'invoice_total', sortable: true, filterable: false, },
+        { title: 'tunggakan', key: 'arrears', sortable: true, filterable: false, },
+        { title: 'Status', key: 'status', sortable: false, filterable: true, chips: true },
+        { title: 'Bayaran', key: 'Action', sortable: false, filterable: false, checkbox: true }
+
       ];
     }
   }
 
-
   listData: any = [];
   listData1: any = [];
 
-
-
-  rowActions = [
+  rowActions = this.roleId === 'admin' ? [] : [
     {
       label: 'Cipta Resit',
       icon: 'file-text',
@@ -175,23 +171,12 @@ export class ReminderComponent {
   }
 
   showRessitForm(row: any) {
-    const id = row?.No ?? row?.Nonotakreditdepit ?? null;
-    if (id === null || id === undefined) {
-      console.warn('showRessitForm: no id found on row', row);
-      return;
-    }
-    this.showInvoiceDetails(row); // still update local state if needed
-    this.router.navigate(
-      ['/dashboard/advertisement_revenue/resitmanual', id],
-      { state: { data: row } }
-    );
+    const id = row?.No ?? row?.Nonotakreditdepit ?? row?.id ?? 'new';
+    this.showInvoiceDetails(row);
+    this.router.navigate(['/dashboard/advertisement_revenue/resitmanual', id], { state: { data: row } });
   }
 
   showFilterModal = false;
-
-
-
-
 
   tableProperties: TableProperties = {
     showPagination: true,
@@ -212,7 +197,6 @@ export class ReminderComponent {
     },
     total: 0,
   };
-
 
   tableProperties1: TableProperties = {
     showPagination: true,
@@ -238,13 +222,11 @@ export class ReminderComponent {
     },
   };
 
-
-
   total = this.listData.length;
   loadingState = false;
   defaultSort = undefined;
 
-  // ✅ Set User
+  //  Set User
   setUserId(id: any, navigate = true) {
     this.userId = id;
     if (navigate) {
@@ -252,7 +234,7 @@ export class ReminderComponent {
     }
   }
 
-  // ✅ Reset User
+  //  Reset User
   resetUserId(navigate = true) {
     this.userId = '';
     if (navigate) {
@@ -260,14 +242,11 @@ export class ReminderComponent {
     }
   }
 
-  // ✅ Reset Filters
-
   filterForm!: FormGroup;
   originalListData: any = [];
 
   showpaymentInformationClient(row: any = null) {
-    // If no row is provided (like when clicking 'Cipta Resit Manual'),
-    // just navigate directly without requiring an ID
+
     if (!row) {
       this.router.navigate(['/dashboard/advertisement_revenue/maklumat-bayaran']);
       return;
@@ -282,13 +261,13 @@ export class ReminderComponent {
     );
   }
   getCustomButtons() {
-    if (this.roleId != 'admin') {
+    if (this.roleId != 'agency') {
       return [
         {
           label: 'Bayaran Pendiahuluan',
           type: 'primary' as const,
           action: () => {
-            this.showpaymentInformationClient();
+            this.createAdvancePayment();
           },
         }
       ];
@@ -306,7 +285,7 @@ export class ReminderComponent {
         label: 'Cipta Resit Manual',
         type: 'primary' as const,
         action: () => {
-          console.log("Cipta Resit Manual clicked")
+          this.createManualReceipt();
         },
       }
     ];
@@ -314,44 +293,98 @@ export class ReminderComponent {
 
   ngOnInit(): void {
     this.initializeTableHeaders();
-    const dummy = this.advertisingApi.getPackageListDummyremainder();
-    this.listData = dummy.content;
-    this.tableProperties.total = dummy.totalRecords;
-    // this.getAdvertisingList();
+    this.loadReceiptsData();
   }
 
-  // ✅ Table Params Change
-  onTableQueryParamsChange(params: NzTableQueryParams) {
+  onDocumentClick(row: any) {
+    const id = row?.id ?? 'new';
+    this.router.navigate(['/dashboard/advertisement_revenue/edit-receipt', id], { state: { data: row } });
+    console.log('Document clicked:', row);
+  }
+
+  createAdvancePayment() {
+    this.router.navigate(['/dashboard/advertisement_revenue/advance-payment']);
+  }
+
+  loadReceiptsData() {
+    this.loadingState = true;
+    this.receiptsApi.getReceipts(this.filterData.pageNumber, this.filterData.pageSize).subscribe({
+      next: (response: any) => {
+        console.log('API Response:', response);
+
+        let receipts = [];
+        let total = 0;
+
+        if (response && response.data) {
+          if (Array.isArray(response.data)) {
+            receipts = response.data;
+            total = response.total || response.data.length;
+          } else {
+            receipts = [response.data];
+            total = 1;
+          }
+        } else if (Array.isArray(response)) {
+          receipts = response;
+          total = response.length;
+        }
+
+        console.log('Receipts data:', receipts);
+
+        if (receipts.length > 0) {
+          this.listData = receipts.map((receipt: any, index: number) => ({
+            ...receipt,
+            No: index + 1
+          }));
+          console.log('Transformed data:', this.listData);
+        } else {
+          this.listData = [];
+        }
+
+        this.tableProperties.total = total;
+        this.loadingState = false;
+      },
+      error: (error: any) => {
+        console.error('Error loading receipts:', error);
+        this.loadingState = false;
+      }
+    });
+  }
+
+  onTableQueryParamsChange(params: any) {
     this.filterData.pageNumber = params.pageIndex;
     this.filterData.pageSize = params.pageSize;
 
-    const sort = params.sort.find((item) => item.value !== null);
+    const sort = params.sort?.find((item: any) => item.value !== null);
     if (sort) {
       this.filterData.sortBy = sort.key;
       this.filterData.sortDir = sort.value === 'ascend' ? 'asc' : 'desc';
     }
+
+    this.loadReceiptsData();
   }
 
   onGroupChange(value: number | null) {
     this.filterData.filters = {
-      ...this.filterData.filters, // keep existing filters
+      ...this.filterData.filters,
       Status: value !== null ? [value] : []
     };
-
-
   }
 
   onTableSearchChange(keyword: string) {
-    if (this.roleId === 'admin') {
-      this.filterData.keywords = keyword;
-      this.filterData.pageNumber = 1;
-    }
+    this.filterData.keywords = keyword;
+    this.filterData.pageNumber = 1;
+    this.loadReceiptsData();
   }
 
+  createManualReceipt() {
+    this.router.navigate(['/dashboard/advertisement_revenue/resitmanual/new']);
+  }
 
-
-
-
+  onSubmit(type: number) {
+    if (type === 5) {
+      // Handle payment submission
+    }
+  }
 }
 
 

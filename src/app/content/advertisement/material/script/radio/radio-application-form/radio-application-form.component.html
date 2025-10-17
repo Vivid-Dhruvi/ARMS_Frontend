@@ -121,10 +121,8 @@
 
         <!-- Action buttons for form -->
         <div style="margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
-            <!-- <button nz-button nzType="primary" nzDanger (click)="showSebabModal = true">Tolak</button>
-            <button nz-button nzType="primary" (click)="onSubmit(5)">Lulus</button> -->
             <button nz-button nzType="default" (click)="previous.emit()">Kembali</button>
-            <button nz-button nzType="primary" (click)="next.emit()">Seterusnya</button>
+            <button nz-button nzType="primary" (click)="onNextClick()">Seterusnya</button>
         </div>
     </form>
 
@@ -146,16 +144,16 @@
         <!-- Section: Maklumat Pemegang Syer -->
         <h3 class="section-title">Maklumat Pemegang Syer</h3>
         <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">
-            <nz-descriptions-item nzTitle="Nama Klien">{{ formData?.clientName  }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Tarikh Permohonan">{{ formData?.applicationDate  }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Kategori Iklan">{{ formData?.adsCategoryDesc }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Tajuk">{{ formData?.adsTitle }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Sub-Tajuk">{{ formData?.adsSubTitle  }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Jenis Iklan">{{ formData?.adsTypeDesc  }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Bahasa">{{ formData?.languageDesc  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Nama Klien">{{ formData?.client_name  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Tarikh Permohonan">{{ formData?.application_date  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Kategori Iklan">{{ formData?.ad_category }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Tajuk">{{ formData?.title }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Sub-Tajuk">{{ formData?.subtitle  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Jenis Iklan">{{ formData?.ad_type  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Bahasa">{{ formData?.language  }}</nz-descriptions-item>
             <nz-descriptions-item nzTitle="Durasi">{{ formData?.duration }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Tarikh Siaran">{{ formData?.broadcastDate  }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Stesen">{{ formData?.stationDesc }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Tarikh Siaran">{{ formData?.release_date  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Stesen">{{ formData?.station }}</nz-descriptions-item>
         </nz-descriptions>
 
         <!-- Section: Muat Naik Dokumen -->
@@ -173,7 +171,7 @@
 
         <!-- Action buttons for description view -->
         <div style="margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
-            <button nz-button nzType="primary" (click)="next.emit()">Seterusnya</button>
+            <button nz-button nzType="primary" (click)="onNextClick()">Seterusnya</button>
         </div>
     </div>
 </div>

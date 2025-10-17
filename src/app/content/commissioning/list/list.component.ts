@@ -239,7 +239,7 @@ export class ListComponent {
     },
 
     {
-      title: 'Status SST',
+      title: 'Ada / Tiada',
       key: 'sst_status',
       sortable: true,
       filterable: true,
@@ -248,6 +248,7 @@ export class ListComponent {
         { text: 'Tiada', value: 'Tiada' }
       ],
       textAlign: 'center',
+      group: 'SST',
       chips: true
     },
         {
@@ -266,7 +267,15 @@ export class ListComponent {
     },
   ];
 
-  rowActions = [];
+  rowActions = [
+    {
+      label: 'Lihat',
+      icon: 'eye',
+      callback: (row: any) => {
+        this.setUserId(row.id, true, row.application_type, row.status);
+      }
+    }
+  ];
 
   tableProperties: any;
 

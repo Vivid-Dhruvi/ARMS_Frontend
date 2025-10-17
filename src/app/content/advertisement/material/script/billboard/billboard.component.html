@@ -16,13 +16,10 @@
     <app-list-table [tableHeaders]="tableHeaders" [tableData]="listData" [filterData]="filterData"
         [tableProperties]="tableProperties" [loadingState]="loadingState" [defaultSort]="defaultSort"
         [rowActions]="rowActions" (queryParamsChange)="onTableQueryParamsChange($event)"
+        [applicationFormData]="applicationFormData"
+        (applicationDataChange)="onApplicationDataChange($event)" 
         (searchChange)="onTableSearchChange($event)">
     </app-list-table>
-
-    <div style="margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
-        <button nz-button nzType="default" (click)="goPreviousStep()" [disabled]="step === 1">Kembali</button>
-        <button nz-button nzType="primary" (click)="goNextStep()">Seterusnya</button>
-    </div>
 </ng-container>
 
 <ng-container *ngIf="advertisingId">
@@ -33,26 +30,24 @@
 
 
     <billboard-application-form *ngIf="step === 1" 
-        [formData]="applicationFormData"
-        [savedFormData]="getSavedApplicationFormData()"
-        (next)="goNextStep()"
+        [advertisingId]="advertisingId"
+        [roleId]="roleId"
+        [applicationFormData]="applicationFormData"
+        (next)="goNextStep()" 
         (previous)="goPreviousStep()"
-        (formSubmit)="onApplicationFormSubmit($event)"></billboard-application-form>
+        (formDataChange)="onApplicationFormData($event)"></billboard-application-form>
     
     <billboard-document-form *ngIf="step === 2" 
-        [formData]="getCombinedFormData()"
-        [savedFormData]="getSavedDocumentFormData()"
-        [applicationData]="applicationFormData"
-        (next)="goNextStep()"
+        [formData]="combinedFormData"
+        [uploadedFiles]="uploadedFiles"
+        (next)="goNextStep()" 
         (previous)="goPreviousStep()"
-        (formSubmit)="onDocumentFormSubmit($event)"></billboard-document-form>
-    
+        (formDataChange)="onDocumentFormData($event)"></billboard-document-form>
     
     <billboard-verification-form *ngIf="step === 3" 
-        [formData]="getCombinedFormData()"
-        [advertisingId]="advertisingId"
+        [formData]="allFormData"
         (next)="goNextStep()"
         (previous)="goPreviousStep()"
-        (formSubmit)="onVerificationFormSubmit($event)"></billboard-verification-form>
+        (finalSubmit)="onFinalSubmit($event)"></billboard-verification-form>
 </ng-container>
 

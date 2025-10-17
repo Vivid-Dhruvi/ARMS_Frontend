@@ -20,6 +20,7 @@ import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzDropDownModule } from 'ng-zorro-antd/dropdown';
 import { NzPopoverModule } from 'ng-zorro-antd/popover';
+import { RefundApiService } from '../../../../services/refundApi/refund-api.service';
 
 @Component({
   selector: 'app-refund-list',
@@ -60,7 +61,8 @@ export class RefundListComponent {
     private router: Router,
     private modal: NzModalService,
     private image: NzImageService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private refundApi: RefundApiService
   ) {
     this.filterForm = this.fb.group({
       mediaType: [null],
@@ -174,51 +176,6 @@ initializeUserType() {
 
   /** 🧩 Static Table Data */
   listData: any[] = [];
-  getRefundList() {
-    this.loadingState = true;
-
-    setTimeout(() => {
-      const mockData = [
-        {
-          no: 1,
-          noClient: 'CL001',
-          clientName: 'RTM Broadcast',
-          noReceipt: 'R12345',
-          dateOfReceipt: '2025-10-01',
-          paymentType: 'Online',
-          totalReceipts: 'RM 1,200.00',
-          usage: 'RM 200.00',
-          receiptBalance: 'RM 1,000.00',
-          clientCode: 'A-003',
-          totalDocuments: 3,
-          totalPayments: 'RM 1,200.00',
-          referenceNo: 'REF-7781',
-          referenceDate: '2025-10-02',
-          statusDesc: 'Semakan BPP',
-        },
-        {
-          no: 2,
-          noClient: 'CL002',
-          clientName: 'Mega Kreatif Sdn Bhd',
-          noReceipt: 'R12346',
-          dateOfReceipt: '2025-09-25',
-          paymentType: 'Tunai',
-          totalReceipts: 'RM 500.00',
-          usage: 'RM 100.00',
-          receiptBalance: 'RM 400.00',
-          clientCode: 'B-007',
-          totalDocuments: 2,
-          totalPayments: 'RM 500.00',
-          referenceNo: 'REF-7782',
-          referenceDate: '2025-09-27',
-          statusDesc: 'Semakan Agensi',
-        },
-      ];
-
-      this.listData = mockData;
-      this.loadingState = false;
-    }, 600);
-  }
 
   /** 🧩 Table Config */
   tableProperties: TableProperties = {
@@ -282,5 +239,65 @@ initializeUserType() {
     const values = this.filterForm.value;
     console.log('Applied Filters:', values);
     this.getRefundList();
+  }
+
+  buildApiParams(): any {
+    const values = this.filterForm.value;
+    const params: any = {
+      pageSize: this.tableProperties.pageSize,
+      pageNumber: this.tableProperties.pageIndex,
+    };
+
+    if (values.mediaType) params.mediaType = values.mediaType;
+    if (values.clientNo) params.clientNo = values.clientNo;
+    if (values.clientName) params.clientName = values.clientName;
+
+    if (values.search && values.search.trim() !== '') {
+      params.search = values.search.trim();
+    }
+
+    console.log('Built Refund API Params:', params);
+    return params;
+  }
+
+  getRefundList(params?: any) {
+    this.loadingState = true;
+
+    const apiParams = params || this.buildApiParams();
+
+    this.refundApi.getRefundList(apiParams).subscribe({
+      next: (res: any) => {
+        if (res?.data && Array.isArray(res.data)) {
+          this.listData = res.data.map((item: any, index: number) => ({
+            no: index + 1 + ((apiParams.pageNumber - 1) * apiParams.pageSize),
+            noClient: item.client_no || '-',
+            clientName: item.client_name || '-',
+            noReceipt: item.receipt_no || '-',
+            dateOfReceipt: item.date_of_receipt || '-',
+            paymentType: item.payment_type || '-',
+            totalReceipts: item.total_receipts || '-',
+            usage: item.usage || '-',
+            receiptBalance: item.receipt_balance || '-',
+            clientCode: item.client_code || '-',
+            totalDocuments: item.total_documents || '-',
+            totalPayments: item.total_payments || '-',
+            referenceNo: item.reference_no || '-',
+            referenceDate: item.reference_date || '-',
+            statusDesc: item.status_desc || '-',
+          }));
+          this.tableProperties.total = res.totalRecords || 0;
+        } else {
+          this.listData = [];
+          this.tableProperties.total = 0;
+        }
+
+        this.loadingState = false;
+      },
+      error: (err) => {
+        console.error('Error fetching refund list:', err);
+        this.listData = [];
+        this.loadingState = false;
+      },
+    });
   }
 }

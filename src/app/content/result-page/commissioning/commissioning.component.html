@@ -28,10 +28,125 @@
       Papan Pemuka
     </button>
     
+    <!-- Invoice Generated: Show Generate Invoice button -->
+    <button *ngIf="resultData === '41'" nz-button nzType="primary" (click)="generateInvoice()">
+      Cipta Invoice
+    </button>
+    
     <!-- Default button for other result types -->
-    <button *ngIf="resultData !== 'package_approved' && resultData !== 'package_rejected'" nz-button nzType="primary" (click)="goToHome()">
+    <button *ngIf="resultData !== 'package_approved' && resultData !== 'package_rejected' && resultData !== '41'" nz-button nzType="primary" (click)="goToHome()">
       Seterusnya
     </button>
+  </div>
+  
+  <!-- Invoice PDF Content (show after clicking Cipta Invoice) -->
+  <div *ngIf="resultData === '41' && showInvoicePdf" class="invoice-pdf-container">
+    <div class="official-invoice">
+      <!-- Government Header -->
+      <div class="government-header">
+        <div class="logo-section">
+          <img src="assets/images/rtm.svg" alt="RTM Logo" class="rtm-logo">
+        </div>
+        <div class="header-info">
+          <h2>KEMENTERIAN KOMUNIKASI</h2>
+          <h3>CAWANGAN PERDAGANGAN, BAHAGIAN KEWANGAN,</h3>
+          <p>ARAS 3, LOT 4G9, PERSIARAN PERDANA, PRESINT 4</p>
+          <p>PUSAT PENTADBIRAN KERAJAAN PERSEKUTUAN</p>
+          <p>62100 PUTRAJAYA</p>
+          <p>Tel: 03-89115131 Faks: 03-89115166 https://www.komunikasi.gov.my</p>
+        </div>
+      </div>
+
+      <hr class="header-divider">
+
+      <!-- Invoice Identification -->
+      <div class="invoice-identification">
+        <div class="invoice-title">
+          <h1>INBOIS BERCUKAI</h1>
+          <p>NO. PENDAFTARAN SST JABATAN PENYIARAN MALAYSIA 000998236160</p>
+          <hr>
+          <h2>BIL BERCUKAI BULANAN AGENSI PENGIKLANAN UNTUK BULAN {{ getCurrentMonth() }}</h2>
+          <h3>RADIO</h3>
+        </div>
+      </div>
+
+      <!-- Client Details -->
+      <div class="client-details">
+        <div class="client-name">
+          <strong>MOTION MEDIA SERVICES SDN BHD</strong>
+        </div>
+        
+        <div class="client-info-grid">
+          <div class="left-column">
+            <p><strong>TARIKH BIL :</strong> {{ getCurrentDate() }}</p>
+            <p><strong>RANGKAIAN :</strong> AI FM</p>
+          </div>
+          <div class="right-column">
+            <p><strong>NO BIL :</strong> {{ queryParams['invoiceNo'] || 'BLA-63286' }}</p>
+            <p><strong>NO. AKAUN AGENSI :</strong> A0224</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Services Table -->
+      <div class="services-table">
+        <table class="services-table-content">
+          <thead>
+            <tr>
+              <th>BIL KLIEN</th>
+              <th>NAMA KLIEN / BARANGAN</th>
+              <th>AMAUN (RM)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>BLK-076867</td>
+              <td>JASMINE FOOD CORPORATION SDN BHD** / MAKANAN [B01001]</td>
+              <td class="amount">{{ getGrossAmount() | number:'1.2-2' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Summary Section -->
+      <div class="summary-section">
+        <div class="summary-row">
+          <span class="label">JUMLAH KASAR</span>
+          <span class="amount">{{ getGrossAmount() | number:'1.2-2' }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">- KOMISEN 15%</span>
+          <span class="amount">{{ getCommissionAmount() | number:'1.2-2' }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">+ CUKAI PERKHIDMATAN 8%</span>
+          <span class="amount">{{ getSSTAmount() | number:'1.2-2' }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">JUMLAH SEBELUM PENGGENAPAN</span>
+          <span class="amount">{{ getAmountBeforeRounding() | number:'1.2-2' }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="label">+/- JUMLAH PENYELARASAN</span>
+          <span class="amount">0.00</span>
+        </div>
+        <div class="summary-row final-total">
+          <span class="label">JUMLAH PATUT DIBAYAR</span>
+          <span class="amount">{{ getFinalAmount() | number:'1.2-2' }}</span>
+        </div>
+      </div>
+      
+      <div class="pdf-actions">
+        <button nz-button nzType="primary" (click)="printInvoice()">
+          <i nz-icon nzType="printer" nzTheme="outline"></i>
+          Cetak Invoice
+        </button>
+        <button nz-button nzType="default" (click)="goToHome()">
+          <i nz-icon nzType="home" nzTheme="outline"></i>
+          Papan Pemuka
+        </button>
+      </div>
+    </div>
   </div>
 </div>
 

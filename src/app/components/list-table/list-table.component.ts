@@ -113,6 +113,7 @@ export class ListTableComponent implements OnInit, OnChanges {
   @Input() rowActions?: RowAction[] = [];
   @Input() defaultSort?: SortData;
   @Input() listGroup?: string[];
+  @Input() applicationFormData: any;
 
   @Output() queryParamsChange = new EventEmitter<NzTableQueryParams>();
   @Output() searchChange = new EventEmitter<string>();

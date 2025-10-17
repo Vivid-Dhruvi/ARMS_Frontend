@@ -19,6 +19,10 @@ export class RefundApiService {
 
   constructor(private http: HttpClient) {}
 
+  getRefundList(params?: any): Observable<any> {
+    return this.http.get<any>('/ad-package-refund/fetch/refund-package', { params });
+  }
+
 
 submitRefundApprover(payload: any): Observable<any> {
   return this.http.post<any>(

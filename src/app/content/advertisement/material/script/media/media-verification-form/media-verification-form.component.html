@@ -378,34 +378,34 @@
         <h3 class="section-title">Maklumat Pendaftar</h3>
         <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">
             <nz-descriptions-item nzTitle="Nama Pendaftar">
-                {{ formData?.applicantName || "Zahirah" }}
+                {{ formData?.register_name  }}
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Nombor untuk Dihubungi">
-                {{ formData?.applicantPhone || "0123234532" }}
+                {{ formData?.register_contact }}
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Emel">
-                {{ formData?.applicantEmail || "Zahirah@emel.com" }}
+                {{ formData?.register_email }}
             </nz-descriptions-item>
         </nz-descriptions>
 
         <!-- Section: Maklumat Pemegang Syer -->
         <h3 class="section-title">Maklumat Pemegang Syer</h3>
         <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">
-            <nz-descriptions-item nzTitle="Nama Klien">{{ formData?.clientName || "Halimah" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Tarikh Permohonan">{{ formData?.applicationDate || "23/01/2025"
+            <nz-descriptions-item nzTitle="Nama Klien">{{ formData?.client_name }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Tarikh Permohonan">{{ formData?.application_date 
                 }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Kategori Iklan">{{ formData?.adsCategoryDesc || "Tempatan"
+            <nz-descriptions-item nzTitle="Kategori Iklan">{{ formData?.ad_category 
                 }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Tajuk">{{ formData?.adsTitle || "Masak Sedap" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Sub-Tajuk">{{ formData?.adsSubTitle || "Makan" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Jenis Iklan">{{ formData?.adsTypeDesc || "Lain-lain"
+            <nz-descriptions-item nzTitle="Tajuk">{{ formData?.title }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Sub-Tajuk">{{ formData?.subtitle  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Jenis Iklan">{{ formData?.ad_type 
                 }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Bahasa">{{ formData?.languageDesc || "Bahasa Melayu"
+            <nz-descriptions-item nzTitle="Bahasa">{{ formData?.language 
                 }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Durasi">{{ formData?.duration || "30 minit" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Tarikh Siaran">{{ formData?.broadcastDate || "12/02/2025"
+            <nz-descriptions-item nzTitle="Durasi">{{ formData?.duration  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Tarikh Siaran">{{ formData?.release_date 
                 }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Stesen">{{ formData?.stationDesc || "TV Okay" }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Stesen">{{ formData?.station  }}</nz-descriptions-item>
         </nz-descriptions>
 
         <!-- Section: Skrip / Rangka Cerita -->
@@ -413,7 +413,7 @@
         <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">
             <nz-descriptions-item nzTitle="Skrip / Rangka Cerita">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form1 || "skrip/rangkacerita.pdf" }}</span>
+                    <span>{{ formData?.documents?.form1  }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form1')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat
@@ -427,7 +427,7 @@
         <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">
             <nz-descriptions-item nzTitle="FINAS">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form2 || "FINAS.pdf" }}</span>
+                    <span>{{ formData?.documents?.form2 }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form2')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat
@@ -436,7 +436,7 @@
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Lembaga Penapisan Filem (LPF)">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form3 || "Lembaga Penapisan Filem (LPF).pdf" }}</span>
+                    <span>{{ formData?.documents?.form3 }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form3')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat
@@ -445,7 +445,7 @@
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Kementerian Kesihatan Lembaga Ikan Ubat (KKLIU)">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form4 || "Kementerian Kesihatan Lembaga Ikan Ubat (KKLIU).pdf"
+                    <span>{{ formData?.documents?.form4 
                         }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form4')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
@@ -455,7 +455,7 @@
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Halal (JAKIM)">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form5 || "Halal (JAKIM).pdf" }}</span>
+                    <span>{{ formData?.documents?.form5 }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form5')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat
@@ -464,7 +464,7 @@
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Carian Produk Berdaftar (NOT / MAL)">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form6 || "Carian Produk Berdaftar (NOT / MAL).pdf" }}</span>
+                    <span>{{ formData?.documents?.form6  }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form6')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat
@@ -473,7 +473,7 @@
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="MQA">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form7 || "MQA.pdf" }}</span>
+                    <span>{{ formData?.documents?.form7  }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form7')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat
@@ -482,7 +482,7 @@
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Kawalan dan Kualiti Mutu Makanan">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form8 || "Kawalan dan Kualiti Mutu Makanan.pdf" }}</span>
+                    <span>{{ formData?.documents?.form8  }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form8')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat
@@ -491,7 +491,7 @@
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Akta Buruh">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form9 || "Akta Buruh.pdf" }}</span>
+                    <span>{{ formData?.documents?.form9 }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form9')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat
@@ -500,7 +500,7 @@
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Peraturan Perlindungan Pengguna">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form10 || "Peraturan Perlindungan Pengguna.pdf" }}</span>
+                    <span>{{ formData?.documents?.form10  }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form10')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat
@@ -509,7 +509,7 @@
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="DBP">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form11 || "DBP.pdf" }}</span>
+                    <span>{{ formData?.documents?.form11 }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form11')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat
@@ -518,7 +518,7 @@
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Lembaga Iklan Racun Makhluk Perosak">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form12 || "Lembaga Iklan Racun Makhluk Perosak.pdf" }}</span>
+                    <span>{{ formData?.documents?.form12  }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form12')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat
@@ -527,7 +527,7 @@
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Akta-Akta lain yang berkaitan">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.documents?.form13 || "Akta-Akta lain yang berkaitan.pdf" }}</span>
+                    <span>{{ formData?.documents?.form13  }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form13')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat

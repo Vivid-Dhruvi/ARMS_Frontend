@@ -16,10 +16,18 @@ interface filterData {
 })
 
 export class ProformaInvoiceService {
+
+  private apiUrl = `${environment.apiUrl}`;
+  private domain = environment.domain;
   constructor(private http: HttpClient) { }
 
+  // private getCsrfCookie(): Observable<any> {
+  //   return this.http.get(`${this.domain}/sanctum/csrf-cookie`, { withCredentials: true });
+  // }
+
   getUsers(params?: filterData): Observable<any> {
-    return this.http.post<any>('/users', params, {
+    return this.http.post<any>(`${this.apiUrl}/users`, params, {
+      withCredentials: true
     });
   }
 
@@ -32,7 +40,13 @@ export class ProformaInvoiceService {
     );
   }
   getProformaList(): Observable<any> {
-    return this.http.get<any>('/proforma-invoices').pipe(
+    // return this.http.get<any>('/proforma-invoices').pipe(
+    console.log('🔍 ProformaInvoiceService.getProformaList called');
+    console.log('API URL:', `${environment.apiUrl}/proforma-invoices`);
+    console.log('Token:', localStorage.getItem('token'));
+    console.log('All localStorage:', localStorage);
+
+    return this.http.get<any>(`${environment.apiUrl}/proforma-invoices`).pipe(
       tap(response => console.log('✅ Proforma list response:', response)),
       catchError(error => {
         console.log('❌ Proforma list error:', error);
@@ -70,11 +84,14 @@ export class ProformaInvoiceService {
       })
     );
   }
-
   getApplicantData(id: any) {
-    const url = `/proforma-invoices/${id}`;
+    const url = `proforma-invoices/${id}`;
+    console.log('🔍 getApplicantData called with ID:', id);
+    console.log('🔍 API URL:', url);
+    console.log('🔍 Token:', localStorage.getItem('token'));
 
     return this.http.get<any>(url, {
+      withCredentials: true
     }).pipe(
       tap({
         next: (data) => {

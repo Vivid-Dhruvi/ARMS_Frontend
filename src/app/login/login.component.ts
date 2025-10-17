@@ -119,7 +119,7 @@ isMailSent: boolean = false;
     const email = this.forgotPasswordForm.value.email || '';
     let emailControl = this.forgotPasswordForm.get('email');
 
-    this.authService.checkEmailRegistered(email).subscribe({
+    this.authService.forgotPassword(email).subscribe({
       next: (res: any) => {
         
         if(res?.success){

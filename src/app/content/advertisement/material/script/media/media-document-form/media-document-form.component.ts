@@ -56,89 +56,93 @@ export class MediaDocumentFormComponent implements OnInit {
     private downloadReport: DownloadReportService
   ) { }
 
-  
-  formData: any = {};
-  verificationForm!: FormGroup;
-  showSebabModal: boolean = false;
-  platformId: any = '';
-  usersList: any = [];
 
- @Input() roleId: any = localStorage.getItem('user_role');
+  @Input() formData: any = {};
+  @Input() uploadedFiles: any[] = [];
+  @Input() roleId: any = localStorage.getItem('user_role');
   @Input() advertisingId!: string;
   @Input() config!: StepsProperties;
   @Input() currentStep!: number;
+  @Input() id!: number;
   @Output() stepChange = new EventEmitter<number>();
   @Output() next = new EventEmitter<void>();
   @Output() previous = new EventEmitter<void>();
+  @Output() formDataChange = new EventEmitter<any>();
   @Output() submit = new EventEmitter<any>();
   @Output() attachment = new EventEmitter<{ action: string; field: string }>();
   @Output() sebabCancel = new EventEmitter<void>();
   @Output() sebabSubmit = new EventEmitter<void>();
+  @Output() formSubmit = new EventEmitter<any>();
+
+  verificationForm!: FormGroup;
+  showSebabModal: boolean = false;
+  platformId: any = '';
+  usersList: any = [];
+  fileNames: any = {};
+  documents: any[] = [];
 
 
 
 
   ngOnInit(): void {
     this.verificationForm = this.fb.group({
-      id: [false],
-      clientName: [false],
-      applicantName: [false],
-      applicantPhone: [false],
-      applicantEmail: [false],
-      applicationDate: [false],
-      adsPlatformId: [false],
-      adsPlatformDesc: [false],
-      adsTitle: [false],
-      adsCategoryId: [false],
-      adsCategoryDesc: [false],
-      adsTypeId: [false],
-      adsTypeDesc: [false],
-      languageId: [false],
-      languageDesc: [false],
-      duration: [false],
-      broadcastDate: [false],
-      stationId: [false],
-      stationDesc: [false],
-      statusId: [false],
-      statusDesc: [false],
-      adsDocument: this.fb.group({
-        name: [false],
-        size: [false],
-        type: [false],
-        url: [false],
-      }),
-      adsMaterial: this.fb.group({
-        name: [false],
-        size: [false],
-        type: [false],
-        url: [false],
-      }),
       supportingDocument: this.fb.group({
-        finas: [false],
-        lpf: [false],
-        kkliu: [false],
-        jakim: [false],
-        notmal: [false],
-        mqa: [false],
-        foodQC: [false],
-        laborAct: [false],
-        cpr: [false],
-        dbp: [false],
-        lrmp: [false],
-        others: [false],
+        finas: [''],
+        lpf: [''],
+        kkliu: [''],
+        jakim: [''],
+        notmal: [''],
+        mqa: [''],
+        foodQC: [''],
+        laborAct: [''],
+        cpr: [''],
+        dbp: [''],
+        lrmp: [''],
+        others: [''],
       }),
     });
 
+    // Initialize with existing files
+    this.documents = [...this.uploadedFiles];
+    this.uploadedFiles.forEach(file => {
+      this.fileNames[file.document_type] = file.file_name;
+    });
 
-
-    this.getAdvertisingVerification();
+    if (this.roleId !== 'agency') {
+      this.getAdvertisingVerification();
+    }
   }
 
+  // getAdvertisingVerification() {
+  //   this.formData = this.advertising.getDigitalMaterials();
+  //   this.verificationForm.patchValue(this.formData.content[0]);
+  // }
   getAdvertisingVerification() {
-    this.formData = this.advertising.getDigitalMaterials();
-    this.verificationForm.patchValue(this.formData.content[0]);
+    this.advertising.getDigitalMaterials().subscribe({
+      next: (response: any) => {
+        const data = response.data.data[0] ?? {};
+        this.verificationForm.patchValue(data);
+      }
+    });
   }
 
+  onNextClick() {
+    const documentData = {
+      ...this.verificationForm.value,
+      files: this.documents
+    };
+    this.formDataChange.emit(documentData);
+    this.next.emit();
+  }
+
+  onPreviousClick() {
+    const documentData = {
+      ...this.verificationForm.value,
+      files: this.documents
+    };
+    this.formDataChange.emit(documentData);
+    this.previous.emit();
+  }
 
   onFileChange(event: any): void {
     const file = event.target.files[0];
@@ -170,13 +174,28 @@ export class MediaDocumentFormComponent implements OnInit {
   }
 
 
-  fileNames: any = {};
-
 onFileSelected(event: any, key: string): void {
   const file = event.target.files[0];
   if (file) {
-    this.fileNames[key] = file.name; // show filename in input
-    // TODO: upload or store file here
+    this.fileNames[key] = file.name;
+
+    const existingIndex = this.documents.findIndex(doc => doc.document_type === key);
+    const docData = {
+      document_type: key,
+      file_name: file.name,
+      file_size: file.size.toString(),
+      mime_type: file.type,
+      description: null,
+      file: file
+    };
+
+    console.log('Document Data:', docData);
+
+    if (existingIndex >= 0) {
+      this.documents[existingIndex] = docData;
+    } else {
+      this.documents.push(docData);
+    }
   }
 }
 

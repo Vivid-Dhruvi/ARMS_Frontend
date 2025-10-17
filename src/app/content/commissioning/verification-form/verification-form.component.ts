@@ -1056,7 +1056,7 @@ export class VerificationFormComponent {
                 {
                   this.applicationId = err?.error?.application_id;
                 }
-                this.message.error(
+                this.message.error(err?.message ||
                   'Permohonan gagal dihantar. Sila cuba lagi.'
                 );
               },

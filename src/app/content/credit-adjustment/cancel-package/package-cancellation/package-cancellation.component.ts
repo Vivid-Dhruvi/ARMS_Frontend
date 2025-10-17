@@ -40,6 +40,8 @@ import {
   NzUploadFile,
 } from 'ng-zorro-antd/upload';
 import { CancellationApiService } from '../../../../services/cancellationApi/cancellation-api.service';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { NzResultComponent } from "ng-zorro-antd/result";
 
 @Component({
   selector: 'app-package-cancellation',
@@ -68,7 +70,8 @@ import { CancellationApiService } from '../../../../services/cancellationApi/can
     NzDescriptionsModule,
     NzTableComponent,
     NzUploadComponent,
-  ],
+    NzResultComponent
+],
   templateUrl: './package-cancellation.component.html',
   styleUrl: './package-cancellation.component.scss',
 })
@@ -126,6 +129,14 @@ export class PackageCancellationComponent implements OnInit {
   showApproverForm: boolean = false;
   selectedStatus: 'agree' | 'disagree' | null = null;
   @Input() advertisingId!: string;
+ previewVisible = false;
+   previewUrl: string | null = null;
+   sanitizedPreviewUrl: SafeResourceUrl | null = null;
+   currentPreviewFile: NzUploadFile | null = null;
+   currentFileTitle: any = null;
+   isPreviewPDF = false;
+   isPreviewImage = false;
+   isPreviewDocument = false;
 
   steps = [
     { title: 'Masukkan No. Kontrak', description: 'Cari pakej iklan' },
@@ -142,6 +153,7 @@ export class PackageCancellationComponent implements OnInit {
     private activatedRoute: ActivatedRoute,
     private message: NzMessageService,
     private cancelApi: CancellationApiService,
+    private sanitizer: DomSanitizer
   ) {
     this.packageId = this.activatedRoute.snapshot.paramMap.get('packageId');
     this.filterForm = this.fb.group({
@@ -953,12 +965,122 @@ export class PackageCancellationComponent implements OnInit {
 }
 
 getFileName2(type: string): string {
-  const doc = this.packageData?.documents?.find((d : any) => d.document_type === type);
+  const doc = this.packageData?.documents?.find((d : any) => d.document_name === type);
   return doc ? doc.file_path.split('/').pop() || '' : 'Tiada fail';
 }
 
   // --- Common ---
   goBack() {
+    this.router.navigate(['/dashboard/credit_adjustment/cancellation']);
+  }
+ 
+handleAttachment(action: string, documentType: string, documentLabel: string): void {
+  debugger
+  if (action !== 'preview') return;
+
+  const fileUrl = this.getFileUrl(documentType);
+  const fileName = this.getFileName2(documentType);
+  if (fileUrl) {
+    const pdfUrl = fileUrl + '#toolbar=0&navpanes=0&scrollbar=0';
+    this.sanitizedPreviewUrl = this.sanitizer.bypassSecurityTrustResourceUrl(pdfUrl);
+    this.setPreviewType(fileName);
+    this.previewVisible = true;
+  } else {
+    this.message.warning(`Dokumen ${documentLabel} tidak tersedia.`);
+  }
+}
+
+getFileUrl(documentType: string): string | null {
+  // Case 1: documents stored in `packageData.documents`
+  debugger
+  const doc = this.packageData?.documents?.find(
+    (d: any) => d.document_name === documentType
+  );
+  if (doc && (doc.file_url || doc.path)) {
+    return doc.file_url || doc.path;
+  }
+
+  // Case 2: documents stored as direct fields (fallback)
+  switch (documentType) {
+    case 'guarantee_doc':
+      return this.packageData?.guarantee_doc || null;
+    case 'claim':
+      return this.packageData?.claim_doc || null;
+    case 'proof':
+      return this.packageData?.proof_doc || null;
+    default:
+      return null;
+  }
+}
+
+
+  createPreviewUrl(file: File) {
+    if (file.type === 'application/pdf') {
+      const blobUrl = URL.createObjectURL(file);
+      // Add viewer params here
+      const finalUrl = blobUrl + '#toolbar=0&navpanes=0&scrollbar=0';
+
+      this.previewUrl = finalUrl;
+      this.sanitizedPreviewUrl =
+        this.sanitizer.bypassSecurityTrustResourceUrl(finalUrl);
+      this.setPreviewType(file.name);
+    } else {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        this.previewUrl = result;
+        this.sanitizedPreviewUrl =
+          this.sanitizer.bypassSecurityTrustResourceUrl(result);
+        this.setPreviewType(file.name);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  setPreviewType(fileName: string) {
+    const extension = fileName.split('.').pop()?.toLowerCase();
+
+    // Reset all preview types
+    this.isPreviewPDF = false;
+    this.isPreviewImage = false;
+    this.isPreviewDocument = false;
+
+    switch (extension) {
+      case 'pdf':
+        this.isPreviewPDF = true;
+        break;
+      case 'jpg':
+      case 'jpeg':
+      case 'png':
+      case 'gif':
+        this.isPreviewImage = true;
+        break;
+      case 'doc':
+      case 'docx':
+        this.isPreviewDocument = true;
+        break;
+      default:
+        this.isPreviewDocument = true;
+    }
+  }
+
+    closePreview() {
+    this.previewVisible = false;
+
+    // Clean up blob URLs to prevent memory leaks
+    if (this.previewUrl && this.previewUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(this.previewUrl);
+    }
+
+    this.previewUrl = null;
+    this.sanitizedPreviewUrl = null;
+    this.currentPreviewFile = null;
+    this.isPreviewPDF = false;
+    this.isPreviewImage = false;
+    this.isPreviewDocument = false;
+  }
+
+  closeApp(){
     this.router.navigate(['/dashboard/credit_adjustment/cancellation']);
   }
 }

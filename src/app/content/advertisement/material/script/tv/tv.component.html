@@ -30,7 +30,24 @@
         (previous)="goPreviousStep()"></app-steps>
 
 
-    <tv-application-form *ngIf="step === 1" (next)="goNextStep()" (previous)="goPreviousStep()"></tv-application-form>
-    <document-form *ngIf="step === 2" (next)="goNextStep()" (previous)="goPreviousStep()"></document-form>
-    <tv-verification-form *ngIf="step === 3" (next)="goNextStep()" (previous)="goPreviousStep()"></tv-verification-form>
+    <tv-application-form *ngIf="step === 1" 
+        [advertisingId]="advertisingId"
+        [roleId]="roleId"
+        [applicationFormData]="applicationFormData"
+        (next)="goNextStep()" 
+        (previous)="goPreviousStep()"
+        (formDataChange)="onApplicationFormData($event)"></tv-application-form>
+    
+    <document-form *ngIf="step === 2" 
+        [formData]="combinedFormData"
+        [uploadedFiles]="uploadedFiles"
+        (next)="goNextStep()" 
+        (previous)="goPreviousStep()"
+        (formDataChange)="onDocumentFormData($event)"></document-form>
+    
+    <tv-verification-form *ngIf="step === 3" 
+        [formData]="allFormData"
+        (next)="goNextStep()"
+        (previous)="goPreviousStep()"
+        (finalSubmit)="onFinalSubmit($event)"></tv-verification-form>
 </ng-container>

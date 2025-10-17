@@ -74,37 +74,37 @@
           <tr>
             <td><strong>Dokumen Pakej Iklan</strong></td>
             <td>
-              <a href="#" class="document-link">
+              <div class="document-link">
                 <i class="far fa-file-pdf"></i>
-                <span>{{ getFileName2('package') }}</span>
+                <span>{{ getFileName2('Kontrak Iklan') }}</span>
                 <span style="float: right">
-                  <button nz-button nzType="primary">Lihat</button>
+                  <button nz-button nzType="primary" (click)="handleAttachment('preview', 'Kontrak Iklan','Jaminan Bank')">Lihat</button>
                 </span>
-              </a>
+              </div>
             </td>
           </tr>
           <tr>
             <td><strong>Surat Tuntutan</strong></td>
             <td>
-              <a href="#" class="document-link">
+              <div class="document-link">
                 <i class="far fa-file-pdf"></i>
-                <span>{{ getFileName2('claim') }}</span>
+                <span>{{ getFileName2('Invois Rasmi') }}</span>
                 <span style="float: right">
-                  <button nz-button nzType="primary">Lihat</button>
+                  <button nz-button nzType="primary" (click)="handleAttachment('preview', 'Invois Rasmi','Jaminan Bank')">Lihat</button>
                 </span>
-              </a>
+              </div>
             </td>
           </tr>
           <tr>
             <td><strong>Bukti Bayaran</strong></td>
             <td>
-              <a href="#" class="document-link">
+              <div class="document-link">
                 <i class="far fa-file-pdf"></i>
                 <span>{{ getFileName2('proof') }}</span>
                 <span style="float: right">
-                  <button nz-button nzType="primary">Lihat</button>
+                  <button nz-button nzType="primary" (click)="handleAttachment('preview', 'proof','Jaminan Bank')">Lihat</button>
                 </span>
-              </a>
+              </div>
             </td>
           </tr>
           <!-- Show client reason if NOT client -->
@@ -532,7 +532,7 @@
           </nz-form-item>
         </div>
         <div class="button-container" style="margin-top: 24px">
-          <button nz-button nzType="primary">
+          <button nz-button nzType="primary" (click)="closeApp()">
             Tutup
           </button>
         </div>
@@ -1038,3 +1038,45 @@
     </div>
   </div>
 </div>
+<nz-modal [(nzVisible)]="previewVisible" nzTitle="'Sijil Pendaftaran{{currentFileTitle}}'" [nzWidth]="800"
+            [nzFooter]="modalFooter" (nzOnCancel)="closePreview()" nzCentered>
+
+            <ng-container *nzModalContent>
+              <div class="preview-container">
+                <div class="preview-header">
+                  <div class="file-info-header">
+                    <i nz-icon nzType="file-pdf" nzTheme="outline" style="color: #ff4d4f; margin-right: 8px;"></i>
+                    <span class="filename">{{ currentPreviewFile?.name }}</span>
+                  </div>
+                </div>
+
+                <div class="preview-content">                  
+                  <div *ngIf="isPreviewPDF" class="pdf-preview">
+                    <iframe [src]="sanitizedPreviewUrl" width="100%" height="600px" frameborder="0">
+                    </iframe>
+                  </div>
+
+
+
+                  <div *ngIf="isPreviewImage" class="image-preview">
+                    <img [src]="previewUrl" alt="Document preview" style="max-width: 100%; height: auto;">
+                  </div>                  
+                  <div *ngIf="isPreviewDocument" class="document-preview">
+                    <nz-result nzIcon="file-text" nzTitle="Document Preview"
+                      nzSubTitle="Preview not available for this file type. Please download to view.">
+
+                    </nz-result>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+
+            <ng-template #modalFooter>
+              <div class="modal-footer-actions">
+                <button nz-button nzType="default" (click)="closePreview()">
+                  <i nz-icon nzType="close"></i>
+                  Tutup
+                </button>
+              </div>
+            </ng-template>
+          </nz-modal>

@@ -1,10 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { NzIconModule } from 'ng-zorro-antd/icon';
+import { NzButtonModule } from 'ng-zorro-antd/button';
 
 @Component({
   selector: 'app-proforma-result',
   templateUrl: './proforma-result.component.html',
-  styleUrls: ['./proforma-result.component.scss']
+  styleUrls: ['./proforma-result.component.scss'],
+  standalone: true,
+  imports: [CommonModule, NzIconModule, NzButtonModule]
 })
 export class ProformaResultComponent implements OnInit {
   resultData: any = {};
@@ -18,7 +23,7 @@ export class ProformaResultComponent implements OnInit {
     this.route.queryParams.subscribe(params => {
       const resultType = params['type'] || 'success';
       const proformaId = params['id'] || '';
-      
+
       // Set result data based on type
       this.setResultData(resultType, proformaId);
     });
@@ -33,7 +38,7 @@ export class ProformaResultComponent implements OnInit {
           buttonText: 'Papan Pemuka'
         };
         break;
-        
+
       case 'error':
         this.resultData = {
           mainMessage: 'Gagal menjana Proforma Invois!',
@@ -42,7 +47,7 @@ export class ProformaResultComponent implements OnInit {
           secondaryButtonText: 'Papan Pemuka'
         };
         break;
-        
+
       case 'warning':
         this.resultData = {
           mainMessage: 'Data tidak sah!',
@@ -51,7 +56,7 @@ export class ProformaResultComponent implements OnInit {
           secondaryButtonText: 'Papan Pemuka'
         };
         break;
-        
+
       case 'info':
         this.resultData = {
           mainMessage: 'Proforma Invois telah dijana sebelum ini!',

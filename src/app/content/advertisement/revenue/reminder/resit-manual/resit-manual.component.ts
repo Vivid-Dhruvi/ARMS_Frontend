@@ -19,6 +19,7 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzGridModule } from 'ng-zorro-antd/grid';
 import { NzTableQueryParams } from 'ng-zorro-antd/table';
 import { NoteCreditDebitApiService } from '../../../../../services/note-credit-debit-api/note-credit-debit-api.service';
+import { ReceiptsApiService } from '../../../../../services/receipts-api/receipts-api.service';
 import {
   ListTableComponent,
   TableHeader,
@@ -33,7 +34,7 @@ import { treeCollapseMotion } from 'ng-zorro-antd/core/animation';
   imports: [CommonModule,
       FormsModule,
       ReactiveFormsModule,
-      ListTableComponent,
+      // ListTableComponent,
       NzFormModule,
       NzCheckboxModule,
       ReactiveFormsModule,
@@ -45,7 +46,7 @@ import { treeCollapseMotion } from 'ng-zorro-antd/core/animation';
       NzImageModule,
       NzSelectModule,
       NzInputModule,
-      FilePreviewComponent,
+      // FilePreviewComponent,
       NzDescriptionsModule,
         ReactiveFormsModule,
       FormsModule,
@@ -59,13 +60,29 @@ import { treeCollapseMotion } from 'ng-zorro-antd/core/animation';
 })
 export class ResitManualComponent {
   receivedRow: any = {};
+  selectedJenisResit: string = '';
+  jenisResitOptions = [
+    { value: 'resit_rasmi', label: 'Resit Rasmi' },
+    { value: 'resit_sementara', label: 'Resit Sementara' },
+    { value: 'resit_manual', label: 'Resit Manual' }
+  ];
+recipt_no: any;
+date_of_receipt: any;
+client_agency_no: any;
+name_client_agency: any;
+reference_no: any;
+type_of_payment: any;
+amount: any;
+notes: any;
+amount_paid: any;
   constructor(
     private route: ActivatedRoute,
     private fb: FormBuilder,
     private router: Router,
     private modal: NzModalService,
     private image: NzImageService,
-    private noteCreditDebitApi: NoteCreditDebitApiService
+    private noteCreditDebitApi: NoteCreditDebitApiService,
+    private receiptsApi: ReceiptsApiService
   ) {
     // Get row data from router state if available
     const nav = this.router.getCurrentNavigation();
@@ -73,40 +90,20 @@ export class ResitManualComponent {
     // You can now use this.receivedRow in your component
   }
 
-
-
-
 showform=true;
-
   formData: any = {};
   verificationForm!: FormGroup;
   showSebabModal = false;
-
   role: any = 'client';
   userId: any = '';
   usersList: any = [];
 
-  // 🔹 Table Headers1
-
-
-
-
-
-
+  //  Table Headers1
   listData: any = [];
   listData1: any = [];
-
-
 showForm=false;
-
-  showFilterModal = false;
-
-
-
-
-
-
-  // 🔹 Filter Data
+showFilterModal = false;
+  //  Filter Data
 filterData = {
   keywords: '',
   sortBy: 'created_at',
@@ -120,16 +117,10 @@ filterData = {
     channel: null,
   },
 };
-
-
-
   total = this.listData.length;
   loadingState = false;
   defaultSort = undefined;
 
-  // ✅ Set User
-
-  // ✅ Reset User
   resetUserId(navigate = true) {
     this.userId = '';
     if (navigate) {
@@ -137,11 +128,6 @@ filterData = {
     }
   }
 
-
-
-
-  // ✅ Reset Filters
-  
 filterForm!: FormGroup;
 originalListData:any=[];
 ngOnInit(): void {
@@ -150,17 +136,39 @@ ngOnInit(): void {
     namaKlienAgensi: [''],
   });
 
-  
-  // ... your dummyData load
-
-    // Load dummy data from service
-    const dummyData = this.noteCreditDebitApi.getPackageListDummy();
-    this.listData = dummyData.content;
-
+    this.loadReceiptData();
   }
 
+  loadReceiptData() {
+    const receiptId = this.route.snapshot.paramMap.get('id');
+    if (receiptId && receiptId !== 'new') {
+      this.receiptsApi.getReceipt(receiptId).subscribe({
+        next: (response) => {
+          if (response.status && response.data) {
+            this.populateFormWithReceiptData(response.data);
+          }
+        },
+        error: (error) => {
+          console.error('Error loading receipt:', error);
+        }
+      });
+    }
+  }
 
-  // ✅ Table Params Change
+  populateFormWithReceiptData(data: any) {
+    this.recipt_no = data.receipt_number;
+    this.date_of_receipt = data.receipt_date;
+    this.client_agency_no = data.client_code;
+    this.name_client_agency = data.client_name;
+    this.reference_no = data.reference_number;
+    this.type_of_payment = data.payment_type;
+    this.amount = data.amount;
+    this.notes = data.notes;
+    this.amount_paid = data.total_paid_amount;
+    this.selectedJenisResit = data.receipt_type;
+  }
+
+  //  Table Params Change
   onTableQueryParamsChange(params: NzTableQueryParams) {
     this.filterData.pageNumber = params.pageIndex;
     this.filterData.pageSize = params.pageSize;
@@ -178,27 +186,6 @@ ngOnInit(): void {
     // this.getUsersList(); // Call your API with the updated filterData
   }
 
-
-  // applyFilters() {
-  // this.showFilterModal = false;
-  // // 🔹 Here you can call API or filter your tableData using this.filterData
-  // console.log('Applied filters:', this.filterData);
-  // }
-// applyFilters() {
-//   this.showFilterModal = false;
-//   const values = this.filterForm.value;
-//   console.log("Applied filters:", values);
-
-//   // Example: filter listData based on namaKlienAgensi
-//   if (values.namaKlienAgensi) {
-//     this.listData = this.originalListData.filter((x: any) =>
-//       x.NamaKlienAgensi?.toLowerCase().includes(values.namaKlienAgensi.toLowerCase())
-//     );
-//   } else {
-//     this.listData = [...this.originalListData];
-//   }
-// }
-
 goToBorangNotaKredit() {
   // Example: if you want to pass selected row ID
   const selectedRow = this.listData1[0]; // or track currently selected row
@@ -207,7 +194,6 @@ goToBorangNotaKredit() {
     { state: { data: selectedRow } }
   );
 }
-
 successScreen = false;
 successData = {
   heading: '',
@@ -215,29 +201,17 @@ successData = {
   buttonText: ''
 };
 
-
 goToDashboard() {
   this.router.navigate(['/dashboard']);
 }
-
-
-
-
-
  confirmsave(): void {
   this.modal.confirm({
     nzTitle: 'Adakah anda pasti?',
-    nzContent: 'Adakah anda pasti ingin simpan nota kredit ini ?',
+    nzContent: 'Adakah anda pasti ingin simpan resit ini ?',
     nzOkText: 'Ya',
     nzOkType: 'primary',
     nzOnOk: () => {
-      // 👉 show success screen
-      this.successScreen = true;
-      this.successData = {
-        heading: 'Resit REST-12344 telah berjaya dicipta !',
-        text: 'Resit untuk pembayaran telah berjaya djiana dan hanter kepada pengguna',
-        buttonText: 'Papan Pemuka'
-      };
+      this.saveReceipt();
     },
     nzCancelText: 'Tidak',
     nzOnCancel: () => {
@@ -246,12 +220,97 @@ goToDashboard() {
   });
 }
 
+hantar(): void {
+  this.modal.confirm({
+    nzTitle: 'Hantar Resit',
+    nzContent: 'Adakah anda pasti ingin hantar resit ini?',
+    nzOkText: 'Ya',
+    nzOkType: 'primary',
+    nzOnOk: () => {
+      this.saveReceiptToDB();
+    },
+    nzCancelText: 'Tidak'
+  });
+}
 
+saveReceiptToDB() {
+  const receiptData = {
+    receipt_number: this.recipt_no,
+    receipt_date: this.date_of_receipt,
+    client_code: this.client_agency_no,
+    client_name: this.name_client_agency,
+    reference_number: this.reference_no,
+    payment_type: this.type_of_payment,
+    amount: this.amount,
+    notes: this.notes,
+    total_paid_amount: this.amount_paid,
+    receipt_type: this.selectedJenisResit,
+    currency: 'RM',
+    status: 'issued'
+  };
+  console.log('Saving receipt data:', receiptData);
+  const receiptId = this.route.snapshot.paramMap.get('id');
+  const apiCall = receiptId && receiptId !== 'new'
+    ? this.receiptsApi.updateReceipt(receiptId, receiptData)
+    : this.receiptsApi.createReceipt(receiptData);
 
+  apiCall.subscribe({
+    next: (response) => {
+      console.log('Receipt saved successfully:', response);
+      if (response.status) {
+        this.successScreen = true;
+        this.successData = {
+          heading: `Resit ${response.data.receipt_number} telah berjaya dihantar!`,
+          text: 'Resit telah berjaya disimpan ke dalam pangkalan data',
+          buttonText: 'Papan Pemuka'
+        };
+      }
+    },
+    error: (error) => {
+      console.error('Error saving receipt:', error);
+      this.modal.error({
+        nzTitle: 'Ralat',
+        nzContent: 'Gagal menyimpan resit. Sila cuba lagi.'
+      });
+    }
+  });
+}
 
+saveReceipt() {
+  const receiptData = {
+    receipt_number: this.recipt_no,
+    receipt_date: this.date_of_receipt,
+    client_code: this.client_agency_no,
+    client_name: this.name_client_agency,
+    reference_number: this.reference_no,
+    payment_type: this.type_of_payment,
+    amount: this.amount,
+    notes: this.notes,
+    total_paid_amount: this.amount_paid,
+    receipt_type: this.selectedJenisResit
+  };
 
+  const receiptId = this.route.snapshot.paramMap.get('id');
+  const apiCall = receiptId && receiptId !== 'new'
+    ? this.receiptsApi.updateReceipt(String(receiptId), receiptData)
+    : this.receiptsApi.createReceipt(receiptData);
 
-
+  apiCall.subscribe({
+    next: (response) => {
+      if (response.status) {
+        this.successScreen = true;
+        this.successData = {
+          heading: `Resit ${response.data.receipt_number} telah berjaya dicipta !`,
+          text: 'Resit untuk pembayaran telah berjaya dijana dan hantar kepada pengguna',
+          buttonText: 'Papan Pemuka'
+        };
+      }
+    },
+    error: (error) => {
+      console.error('Error saving receipt:', error);
+    }
+  });
+}
 
 
 }

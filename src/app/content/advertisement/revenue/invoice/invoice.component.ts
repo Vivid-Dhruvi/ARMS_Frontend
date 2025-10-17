@@ -19,8 +19,11 @@ import { NzTableQueryParams } from 'ng-zorro-antd/table';
 import { filter } from 'rxjs';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
+import { NzMessageService } from 'ng-zorro-antd/message';
 import { StepsProperties } from '../../../../components/steps/steps.component';
 import { InvoiceapiService } from '../../../../services/invoice-api-service/invoiveapi.service';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-invoice',
@@ -53,6 +56,8 @@ export class InvoiceComponent {
     private image: NzImageService,
     private activatedRoute: ActivatedRoute,
     private invoiceApiService: InvoiceapiService,
+    private message: NzMessageService,
+    private http: HttpClient
   ) { }
 
   roleId: any = localStorage.getItem('user_role');
@@ -64,6 +69,51 @@ export class InvoiceComponent {
   showFilterModal: boolean = false;
   listData1: any[] = [];
   listData2: any[] = [];
+  invoiceId: any = null; // For navigation like proforma
+
+  // Table headers for different roles - EXACT SAME AS PROFORMA ADMIN
+  adminTableHeaders: TableHeader[] = [
+    { title: 'No', key: 'no', sortable: true, filterable: false, chips: false, link: true, linkKey: 'id' },
+    { title: 'Jenis Media', key: 'mediatype', sortable: true, filterable: false, chips: true },
+    { title: 'Saluran', key: 'Channel', sortable: true, filterable: false, chips: true },
+    { title: 'Kod Klien', key: 'clientcode', sortable: true, filterable: false, chips: false },
+    { title: 'Nama Klien', key: 'ClientName', sortable: true, filterable: false, chips: false },
+    { title: 'Bulan Siaran', key: 'date', sortable: true, filterable: false, chips: true },
+    { title: 'Status', key: 'status', sortable: true, filterable: false, chips: false },
+  ];
+
+  clientTableHeaders: TableHeader[] = [
+    { title: 'No', key: 'bill', sortable: false, filterable: false },
+    { title: 'No. Invois', key: 'receiptNo', sortable: true, filterable: true },
+    { title: 'Tarikh', key: 'contractNo', sortable: true, filterable: true },
+    { title: 'Channel', key: 'channel', sortable: true, filterable: true },
+    { title: 'Bulan Siaran', key: 'bulanSiaran', sortable: false, filterable: true },
+    { title: 'Jumlah Invois', key: 'jumlahInvois', sortable: true, filterable: false },
+    { title: 'Tunggakan', key: 'tunggakan', sortable: true, filterable: false },
+    { title: 'Status', key: 'status', sortable: true, filterable: false, chips: true },
+  ];
+
+  // Row actions for different roles
+  adminRowActions = [
+    {
+      label: 'Lihat',
+      icon: 'eye',
+      callback: (row: any) => this.invoiceIdMethod(row.id),
+    },
+  ];
+
+  clientRowActions = [
+    {
+      label: 'Semakan',
+      icon: 'eye',
+      callback: (row: any) => this.SetUserId(row),
+    },
+    {
+      label: 'Cetak',
+      icon: 'printer',
+      callback: (row: any) => this.printProformaInvoice(row),
+    },
+  ];
 
   // Filter properties
   filters = {
@@ -85,6 +135,26 @@ export class InvoiceComponent {
     ]
   };
 
+  // Filter properties
+  // filters = {
+  //   status: '',
+  //   clientId: '',
+  //   clientName: '',
+  //   startDate: '',
+  //   endDate: ''
+  // };
+
+  // filterOptions: any = {
+  //   clients: [],
+  //   statuses: [
+  //     { value: 'pending', label: 'Pending' },
+  //     { value: 'approved', label: 'Approved' },
+  //     { value: 'paid', label: 'Paid' },
+  //     { value: 'overdue', label: 'Overdue' },
+  //     { value: 'cancelled', label: 'Cancelled' }
+  //   ]
+  // };
+
 
 
 
@@ -103,7 +173,6 @@ export class InvoiceComponent {
 
 
   selectedGroup: number | null = null;
-  invoiceId: any = '';
   listData: any[] = [];
   step: number = 1;
   platformId: any = '';
@@ -141,6 +210,11 @@ export class InvoiceComponent {
       icon: 'eye',
       callback: (row: any) => this.SetUserId(row),
     },
+    {
+      label: 'Mohon Pindaan',
+      icon: 'edit',
+      callback: (row: any) => this.requestAmendment(row),
+    },
     // {
     //   label: 'Cetak',
     //   icon: 'printer',
@@ -162,12 +236,12 @@ export class InvoiceComponent {
       ];
     } else if (this.roleId === 'admin') {
       this.tableHeaders = [
-        { title: 'No', key: 'bill', sortable: false, filterable: false },
-        { title: 'Jenis Media', key: 'receiptNo', sortable: true, filterable: true },
-        { title: 'Saluran', key: 'contractNo', sortable: true, filterable: true },
-        { title: 'Kod Klien', key: 'channel', sortable: true, filterable: true },
-        { title: 'Nama Klien', key: 'bulanSiaran', sortable: false, filterable: true },
-        { title: 'Bulan Sairan', key: 'jumlahInvois', sortable: true, filterable: false },
+        { title: 'No', key: 'no', sortable: false, filterable: false },
+        { title: 'Jenis Media', key: 'mediatype', sortable: true, filterable: true },
+        { title: 'Saluran', key: 'Channel', sortable: true, filterable: true },
+        { title: 'Kod Klien', key: 'clientcode', sortable: true, filterable: true },
+        { title: 'Nama Klien', key: 'ClientName', sortable: false, filterable: true },
+        { title: 'Bulan Siaran', key: 'date', sortable: true, filterable: false },
         { title: 'Status', key: 'status', sortable: true, filterable: false, chips: true },
       ];
 
@@ -178,13 +252,13 @@ export class InvoiceComponent {
 
   tableHeaders1: TableHeader[] = [
     { title: 'No', key: 'No', sortable: true, filterable: false },
-    { title: 'Nama Klien', key: 'NamaKlien', sortable: true, filterable: false, link: true, linkKey: 'NamaKlien' },
+    { title: 'Nama Klien', key: 'NamaKlien', sortable: true, filterable: false, link: true, linkKey: 'contractId' },
     { title: 'Tarikh Kontrak', key: 'TarikhKontrak', sortable: true, filterable: false },
     { title: 'Tempoh Kontrak', key: 'TempohKontrak', sortable: true, filterable: false },
     { title: 'Jumlah Kontrak', key: 'JumlahKontrak', sortable: true, filterable: false },
     { title: 'Tempoh Proforma', key: 'TempohProforma', sortable: true, filterable: false },
     { title: 'Jumlah Bulan', key: 'JumlahBulan', sortable: true, filterable: false },
-    { title: 'Tindakan', key: 'Tindakan', sortable: true, filterable: false },
+    { title: 'Tindakan', key: 'Tindakan', sortable: true, filterable: false, checkbox: true },
   ];
 
   tableHeader2: TableHeader[] = [
@@ -352,11 +426,103 @@ export class InvoiceComponent {
     }
   }
 
-  ngOnInit() {
-    this.loadFilterOptions();
-    this.getAdvertisingList();
-    this.getInvoiceDetailsList();
-    this.getClientDetailsList();
+  setTableHeadersBasedOnRole() {
+    console.log('🔍 setTableHeadersBasedOnRole called');
+    console.log('🔍 this.roleId:', this.roleId);
+    console.log('🔍 this.userTypeId:', this.userTypeId);
+
+    // Set table headers and row actions based on user role
+    if (this.roleId === 'admin' || this.userTypeId === '1') {
+      console.log('🔍 Setting admin headers');
+      this.tableHeaders = this.adminTableHeaders;
+      this.rowActions = this.adminRowActions;
+    } else {
+      console.log('🔍 Setting client headers');
+      this.tableHeaders = this.clientTableHeaders;
+      this.rowActions = this.clientRowActions;
+    }
+
+    console.log('🔍 Final tableHeaders:', this.tableHeaders);
+    console.log('🔍 Final rowActions:', this.rowActions);
+  }
+
+  testAuthentication() {
+    console.log('🧪 Testing Authentication...');
+    console.log('Current localStorage:', localStorage);
+    console.log('Token from localStorage:', localStorage.getItem('token'));
+
+    // Test proforma endpoint directly
+    this.http.get(`${environment.apiUrl}/proforma-invoices`).subscribe({
+      next: (response) => {
+        console.log('✅ Proforma endpoint successful:', response);
+      },
+      error: (error) => {
+        console.log('❌ Proforma endpoint failed:', error);
+        console.log('Error details:', {
+          status: error.status,
+          statusText: error.statusText,
+          message: error.message,
+          url: error.url,
+          headers: error.headers
+        });
+      }
+    });
+  }
+
+  testInvoiceEndpoint() {
+    console.log('🧪 Testing Invoice Endpoint...');
+    this.invoiceApiService.getInvoice().subscribe({
+      next: (response) => {
+        console.log('✅ Invoice endpoint successful:', response);
+      },
+      error: (error) => {
+        console.log('❌ Invoice endpoint failed:', error);
+        console.log('Error details:', {
+          status: error.status,
+          statusText: error.statusText,
+          message: error.message,
+          url: error.url
+        });
+      }
+    });
+  }
+
+  printInvoice(rowOrId: any) {
+    // Handle both row object and direct ID
+    const invoiceId = typeof rowOrId === 'object' ? rowOrId.id : rowOrId;
+    console.log('Printing invoice for ID:', invoiceId);
+    // Add print logic here - you can implement actual print functionality
+    // For now, just show an alert
+    alert(`Printing invoice with ID: ${invoiceId}`);
+  }
+
+  async ngOnInit() {
+    // Debug authentication status
+    console.log('🔍 Authentication Debug:');
+    console.log('Token:', localStorage.getItem('token'));
+    console.log('User ID:', localStorage.getItem('user_id'));
+    console.log('User Role:', localStorage.getItem('user_role'));
+
+    // Test authentication first
+    this.testAuthentication();
+
+    // Debug table headers
+    console.log('🔍 Table headers debug:');
+    console.log('🔍 this.tableHeaders:', this.tableHeaders);
+    console.log('🔍 this.roleId:', this.roleId);
+
+    // Make component accessible globally for onclick handlers
+    (window as any).invoiceComponent = this;
+
+    // Initialize pagination synchronization
+    this.filterData.pageNumber = this.tableProperties.pageIndex ?? 1;
+    this.filterData.pageSize = this.tableProperties.pageSize ?? 10;
+
+    this.setTableHeadersBasedOnRole();
+    await this.loadFilterOptions();
+    await this.getAdvertisingList();
+    await this.getInvoiceDetailsList();
+    await this.getClientDetailsList();
     this.TabelRoleBased();
     this.printdoc();
     this.updateStepStatus(this.step);
@@ -368,8 +534,8 @@ export class InvoiceComponent {
         this.resetUserId(false);
       }
     });
-    
-    
+
+
   }
   printdoc() {
     if (this.roleId === 'agency') {
@@ -390,6 +556,28 @@ export class InvoiceComponent {
     }
   }
 
+  /**
+   * Navigate to amendment request form for the selected invoice
+   */
+  requestAmendment(row: any) {
+    console.log('🔍 Requesting amendment for invoice:', row);
+
+    // Extract invoice ID from the row data
+    const invoiceId = row.bill || row.receiptNo || row.contractId || row.id;
+
+    if (!invoiceId) {
+      console.error('❌ No invoice ID found in row data');
+      return;
+    }
+
+    // Navigate to the amendment request form
+    this.router.navigate(['/dashboard/advertisement_revenue/borang-nota-kredit', invoiceId], {
+      state: {
+        invoiceData: row,
+        source: 'invoice_list'
+      }
+    });
+  }
 
   resetUserId(navigate = true) {
     this.invoiceId = '';
@@ -406,68 +594,172 @@ export class InvoiceComponent {
   }
   async getAdvertisingList() {
     try {
-      // Build query parameters
-      const params = new URLSearchParams();
+      console.log('🔍 getAdvertisingList Debug:');
+      console.log('Token:', localStorage.getItem('token'));
+      console.log('User ID:', localStorage.getItem('user_id'));
+      console.log('User Role:', localStorage.getItem('user_role'));
 
-      // Add pagination
-      if (this.filterData.pageNumber) {
-        params.append('page', this.filterData.pageNumber.toString());
+      // Check if user is admin - show approved packages, otherwise show invoices
+      const isAdmin = this.roleId === 'admin' || this.userTypeId === '1';
+
+      if (isAdmin) {
+        // Admin: Load approved packages for invoice creation
+        console.log('🔍 Loading approved packages for admin');
+        this.loadApprovedPackages();
+      } else {
+        // Client: Load invoices
+        console.log('🔍 Loading invoices for client');
+        this.loadInvoices();
       }
-      if (this.filterData.pageSize) {
-        params.append('limit', this.filterData.pageSize.toString());
-      }
+    } catch (error) {
+      console.error('Error in getAdvertisingList:', error);
+      this.listData = [];
+      this.tableProperties.total = 0;
+    }
+  }
 
-      // Add search
-      if (this.filterData.keywords) {
-        params.append('search', this.filterData.keywords);
-      }
+  loadApprovedPackages() {
+    console.log('🔍 loadApprovedPackages called - Loading proforma data for admin');
 
-      // Add status filter
-      if (this.filterData.filters?.status) {
-        params.append('status', this.filterData.filters.status[0]);
-      }
+    // Load proforma list (SAME AS PROFORMA ADMIN TABLE)
+    // Using the exact same API as proforma admin
+    this.invoiceApiService.getProformaList().subscribe({
+      next: (response: any) => {
+        console.log('🔍 Proforma List Response:', response);
+        console.log('🔍 Response success:', response?.success);
+        console.log('🔍 Response data:', response?.data);
+        console.log('🔍 Response data length:', response?.data?.length);
+        console.log('🔍 FIRST ITEM STRUCTURE:', response?.data?.[0]);
+        console.log('🔍 ALL FIELD NAMES IN FIRST ITEM:', response?.data?.[0] ? Object.keys(response.data[0]) : 'No data');
 
-      const queryString = params.toString();
-      const apiUrl = queryString ? `/invoices?${queryString}` : '/invoices';
+        if (response && response.success && response.data && response.data.length > 0) {
+          console.log('🔍 Mapping proforma data...');
+          this.listData = response.data.map((item: any, index: number) => {
+            console.log(`🔍 Mapping item ${index}:`, item);
+            console.log(`🔍 Raw item fields:`, {
+              media_type: item.media_type,
+              channel: item.channel,
+              agency_code: item.agency_code,
+              agency_name: item.agency_name,
+              receipt_date: item.receipt_date,
+              status_malay: item.status_malay
+            });
 
-      this.invoiceApiService.getInvoice(params).subscribe({
-        next: (response: any) => {
-          if (response.success) {
-            const invoices = response.data || [];
-            this.listData = invoices.map((data: any, index: number) => ({
-              id: data.id,
-              bill: index + 1,
-              receiptNo: data.invoice_no || '-',
-              contractNo: data.contract_no || '-',
-              channel: data.channel || '-',
-              bulanSiaran: data.broadcast_month || '-',
-              jumlahInvois: data.total_amount ? this.formatCurrency(data.total_amount) : 'RM 0.00',
-              status: data.status || 'pending',
-              tunggakan: data.outstanding_amount ? this.formatCurrency(data.outstanding_amount) : 'RM 0.00',
-              agencycode: data.client?.code || '-',
-              agencyName: data.client?.name || '-',
-              mediatype: data.media_type?.name || '-',
-              month: data.invoice_date ? this.formatDate(data.invoice_date) : '-',
-              tindakan: data.due_date ? this.formatDate(data.due_date) : '-'
-            }));
+            const baseData: any = {
+              no: index + 1,
+              id: item.id,
+              proformaNo: item.invoice_no || 'N/A',
+              date: item.receipt_date || 'N/A',
+              mediatype: item.media_type || 'N/A',
+              Channel: item.channel === 'N/A' ? 'N/A' : (item.channel || 'N/A'),
+              clientcode: item.agency_code || 'N/A', // Handle both number and string
+              ClientName: item.agency_name || 'N/A',
+              receiptDate: item.receipt_date || 'N/A',
+              amount: `RM ${item.total_amount || 0}`,
+              status: item.status_malay || item.status || 'Pending',
+              statusId: item.status,
+              statusDesc: item.status_malay,
+            };
 
-            this.tableProperties.total = response.pagination?.total || invoices.length;
-          } else {
-            this.listData = [];
-            this.tableProperties.total = 0;
-          }
-        },
-        error: (err) => {
-          console.error('Error fetching invoices:', err);
+            console.log(`🔍 Mapped baseData:`, baseData);
+            console.log(`🔍 Mapped item ${index}:`, baseData);
+            return baseData;
+          });
+          this.tableProperties.total = response.pagination?.total || response.total || this.listData.length;
+          console.log('✅ Final listData:', this.listData);
+          console.log('✅ Total items:', this.tableProperties.total);
+          console.log('✅ listData length:', this.listData.length);
+          console.log('✅ First item in listData:', this.listData[0]);
+          console.log('✅ tableProperties.total:', this.tableProperties.total);
+          console.log('✅ tableHeaders:', this.tableHeaders);
+          console.log('✅ tableProperties:', this.tableProperties);
+
+          // Force change detection to ensure table updates
+          setTimeout(() => {
+            console.log('🔍 After timeout - listData:', this.listData);
+            console.log('🔍 After timeout - tableHeaders:', this.tableHeaders);
+          }, 100);
+        } else {
+          console.warn('❌ No data returned from proforma API');
+          console.warn('❌ Response structure:', {
+            hasResponse: !!response,
+            hasSuccess: response?.success,
+            hasData: !!response?.data,
+            dataLength: response?.data?.length
+          });
           this.listData = [];
           this.tableProperties.total = 0;
         }
-      });
-    } catch (error) {
-      console.error('Error in getAdvertisingList:', error);
-      // this.loadDummyData();
-    }
+      },
+      error: (error) => {
+        console.error('❌ Error loading proforma list:', error);
+        console.error('❌ Error status:', error.status);
+        console.error('❌ Error message:', error.message);
+        console.error('❌ Full error:', JSON.stringify(error, null, 2));
+        this.listData = [];
+        this.tableProperties.total = 0;
+      }
+    });
   }
+
+  loadInvoices() {
+    // Build query parameters for invoices
+    const params = new URLSearchParams();
+
+    // Add pagination
+    if (this.filterData.pageNumber) {
+      params.append('page', this.filterData.pageNumber.toString());
+    }
+    if (this.filterData.pageSize) {
+      params.append('limit', this.filterData.pageSize.toString());
+    }
+
+    // Add search
+    if (this.filterData.keywords) {
+      params.append('search', this.filterData.keywords);
+    }
+
+    // Add status filter
+    if (this.filterData.filters?.status) {
+      params.append('status', this.filterData.filters.status[0]);
+    }
+
+    this.invoiceApiService.getInvoice(params).subscribe({
+      next: (response: any) => {
+        if (response.success) {
+          const invoices = response.data || [];
+          this.listData = invoices.map((data: any, index: number) => ({
+            id: data.id,
+            bill: index + 1,
+            receiptNo: data.invoice_no || '-',
+            contractNo: data.contract_no || '-',
+            channel: data.channel || '-',
+            bulanSiaran: data.broadcast_month || '-',
+            jumlahInvois: data.total_amount ? this.formatCurrency(data.total_amount) : 'RM 0.00',
+            status: data.status || 'pending',
+            tunggakan: data.outstanding_amount ? this.formatCurrency(data.outstanding_amount) : 'RM 0.00',
+            agencycode: data.client?.code || '-',
+            agencyName: data.client?.name || '-',
+            mediatype: data.media_type?.name || '-',
+            month: data.invoice_date ? this.formatDate(data.invoice_date) : '-',
+            tindakan: data.due_date ? this.formatDate(data.due_date) : '-'
+          }));
+
+          this.tableProperties.total = response.pagination?.total || invoices.length;
+        } else {
+          this.listData = [];
+          this.tableProperties.total = 0;
+        }
+      },
+      error: (err) => {
+        console.error('Error fetching invoices:', err);
+        this.listData = [];
+        this.tableProperties.total = 0;
+      }
+    });
+  }
+
+
 
 
 
@@ -511,12 +803,39 @@ export class InvoiceComponent {
   }
 
   goNextStep() {
-    if (this.step < 3) {
-      this.step++;
-      this.stepsConfig.currentStep = this.step - 1;
-      this.updateStepStatus(this.step);
+    console.log('🔍 goNextStep called');
+    console.log('🔍 Current invoiceId:', this.invoiceId);
+
+    if (this.invoiceId) {
+      // Check user role to determine next page
+      const userRole = localStorage.getItem('user_role');
+      const userType = localStorage.getItem('user_type');
+      const roleId = this.roleId;
+
+      // Check if user is admin, approver, or provider
+      const isAdminApproverProvider = userRole === 'admin' || userRole === 'rtm' || userRole === 'approver' || userRole === 'provider' ||
+        userType === 'admin' || userType === 'rtm' || userType === 'approver' || userType === 'provider' ||
+        roleId === 'admin' || roleId === 'rtm' || roleId === 'approver' || roleId === 'provider' ||
+        userRole === '1' || userRole === '8' || userRole === '9' || userRole === '10' ||
+        userType === '1' || userType === '8' || userType === '9' || userType === '10' ||
+        roleId === '1' || roleId === '8' || roleId === '9' || roleId === '10';
+
+      console.log('🔍 goNextStep - User role:', userRole, 'User type:', userType, 'Role ID:', roleId, 'Is admin/approver/provider:', isAdminApproverProvider);
+
+      if (isAdminApproverProvider) {
+        // Admin/Approver/Provider: Navigate to existing invoice generation component
+        console.log('🔍 Navigating to INVOICE GENERATION page (admin/approver/provider)');
+        this.router.navigate(['/dashboard/advertisement_revenue/invoice/next-page', this.invoiceId]);
+      } else {
+        // Client: Go to contract details page
+        console.log('🔍 Navigating to INVOICE CONTRACT DETAILS page (client/agency)');
+        this.router.navigate(['/dashboard/advertisement_revenue/invoice/contract', this.invoiceId]);
+      }
+    } else {
+      console.error('No invoice ID available for navigation');
     }
   }
+
 
   goPreviousStep() {
     if (this.step > 1) {
@@ -537,18 +856,22 @@ export class InvoiceComponent {
     try {
       this.invoiceApiService.getApprovedProformas().subscribe({
         next: (response: any) => {
+          console.log('🔍 Contract data response:', response);
           if (response.success) {
             const proformas = response.data || [];
+            console.log('🔍 Contract proformas data:', proformas);
             this.listData1 = proformas.map((data: any, index: number) => ({
               No: index + 1,
-              NamaKlien: data.client?.name || '-',
-              TarikhKontrak: data.contract_date || '-',
-              TempohKontrak: `${data.start_date || '-'} - ${data.end_date || '-'}`,
+              NamaKlien: data.agency_name || '-', // Use agency_name instead of client.name
+              contractId: data.id, // Add contractId for navigation (SAME AS PROFORMA)
+              TarikhKontrak: data.receipt_date || '-', // Use receipt_date instead of contract_date
+              TempohKontrak: '1 Month', // Default since start_date/end_date don't exist
               JumlahKontrak: data.total_amount ? this.formatCurrency(data.total_amount) : 'RM 0.00',
-              TempohProforma: data.proforma_period || '-',
-              JumlahBulan: data.duration_months || '-',
+              TempohProforma: '1 Month', // Default since proforma_period doesn't exist
+              JumlahBulan: '1', // Default since duration_months doesn't exist
               Tindakan: 'View'
             }));
+            console.log('🔍 Mapped contract listData1:', this.listData1);
           } else {
             this.listData1 = [];
           }
@@ -604,9 +927,48 @@ export class InvoiceComponent {
     this.invoiceId = '';
     this.formData = row;
   }
+  ContractInformation(id: any) {
+    console.log('🔍 ContractInformation called with id:', id);
+    if (id !== undefined && id !== null && id !== '') {
+      this.router.navigate(['/dashboard/advertisement_revenue/invoice/contract', id]);
+    } else {
+      console.error('ContractInformation: id is undefined or invalid', id);
+    }
+  }
+
   onTableLinkRowClick(event: any) {
+    console.log('🔍 onTableLinkRowClick - Link clicked:', event);
+    console.log('🔍 onTableLinkRowClick - Full event object:', JSON.stringify(event, null, 2));
     const { link, value } = event;
-    // this.router.navigate(['dashboard/advertisement_revenue/contract/', value?.No]);
+    console.log('🔍 onTableLinkRowClick - value:', value);
+    console.log('🔍 onTableLinkRowClick - value.id:', value?.id);
+    console.log('🔍 onTableLinkRowClick - value.no:', value?.no);
+    console.log('🔍 onTableLinkRowClick - value.contractId:', value?.contractId);
+    console.log('🔍 onTableLinkRowClick - Current invoiceId:', this.invoiceId);
+    console.log('🔍 onTableLinkRowClick - User role:', localStorage.getItem('user_role'));
+    console.log('🔍 onTableLinkRowClick - Role ID:', this.roleId);
+
+    // Check if we're in the intermediate screen (contract table)
+    if (this.invoiceId) {
+      // We're in the contract table, navigate to contract details
+      if (value && value.contractId) {
+        console.log('🔍 onTableLinkRowClick - Navigating to contract details with contractId:', value.contractId);
+        this.ContractInformation(value.contractId);
+      } else if (value && value.id) {
+        console.log('🔍 onTableLinkRowClick - Navigating to contract details with ID:', value.id);
+        this.ContractInformation(value.id);
+      } else {
+        console.log('❌ onTableLinkRowClick - No valid contract ID found in value:', value);
+      }
+    } else {
+      // We're in the main list - navigate to invoice detail page
+      if (value && value.id) {
+        console.log('🔍 onTableLinkRowClick - Calling invoiceIdMethod with ID:', value.id);
+        this.invoiceIdMethod(value.id, true);
+      } else {
+        console.log('❌ onTableLinkRowClick - No valid ID found in value:', value);
+      }
+    }
   }
 
 
@@ -624,5 +986,60 @@ export class InvoiceComponent {
       });
     }
   }
+
+  requestInvoice(): void {
+    console.log('🔍 Request Invoice clicked');
+    // Navigate to invoice request page (same as proforma request)
+    this.router.navigate(['/dashboard/advertisement_revenue/invoice/request']);
+  }
+
+  // Navigation method like proforma performainvoiceId
+  invoiceIdMethod(id: any, navigate: boolean = true) {
+    console.log('🔍 invoiceIdMethod called with id:', id);
+    console.log('🔍 navigate parameter:', navigate);
+    console.log('🔍 Current invoiceId before setting:', this.invoiceId);
+
+    // Set the ID first to show intermediate screen
+    this.invoiceId = id;
+    console.log('🔍 invoiceId set to:', this.invoiceId);
+
+    // Find the selected item from listData and populate formData (SAME AS PROFORMA)
+    console.log('🔍 listData length:', this.listData.length);
+    const selectedItem = this.listData.find((item: any) => item.id == id || item.no == id);
+    console.log('🔍 Selected item from list:', selectedItem);
+
+    if (selectedItem) {
+      // Use list data first (this has the correct agency_name) - SAME AS PROFORMA
+      this.formData = {
+        clientcode: selectedItem.clientcode || 'N/A',
+        ClientName: selectedItem.ClientName || '-',
+        mediatype: selectedItem.mediatype || '-',
+        Channel: selectedItem.Channel || '-'
+      };
+      console.log('✅ Using list data for formData:', this.formData);
+      console.log('✅ Agency name from list:', this.formData.ClientName);
+    } else {
+      console.log('🔍 Item not found in list, using defaults');
+      this.formData = {
+        clientcode: 'N/A',
+        ClientName: '-',
+        mediatype: '-',
+        Channel: '-'
+      };
+    }
+
+    // Force change detection
+    setTimeout(() => {
+      console.log('🔍 After timeout - invoiceId:', this.invoiceId);
+      console.log('🔍 After timeout - formData:', this.formData);
+    }, 0);
+
+    // Navigate to detail page like proforma
+    if (navigate) {
+      this.router.navigate(['/dashboard/advertisement_revenue/invoice/detail', id]);
+    }
+  }
+
+
 }
 

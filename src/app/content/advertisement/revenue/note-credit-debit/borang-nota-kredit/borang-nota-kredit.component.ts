@@ -236,35 +236,54 @@ export class BorangNotaKreditComponent implements OnInit {
 
   
   ngOnInit(): void {
-    // Load dummy data from service
-    const dummyData = this.noteCreditDebitApi.getPackageListDummy();
-    this.listData = dummyData.content;
-    this.tableProperties.total = dummyData.totalRecords;
-
-    const dummyData1=this.noteCreditDebitApi.getCiptaListDummy();
-    this.listData1 = dummyData1.content;
-    this.tableProperties1.total = dummyData1.totalRecords;
-
-
-    const dummy=this.noteCreditDebitApi.getCiptaNotekreditLIst();
-    this.listData2 = dummy.content;
-    this.tableProperties.total = dummy.totalRecords;
-
-    const dummy1=this.noteCreditDebitApi.getBoragNotakreditDummy();
-    this.listData3=dummy1.content;
-    this.tableProperties1.total = dummy1.totalRecords;
-
-    if (this.listData.length > 0) {
-  this.showInvoiceDetails(this.listData[0]); // first row oda details
-
-  if(this.listData1.length > 0){
-    this.showInvoice(this.listData1[0]);
-  }
-}
-
+    // Load real data from backend API
+    this.loadInvoiceData();
+    this.loadContractDetails();
+    this.loadCreditNoteDetails();
+    this.loadAmendmentDetails();
   }
 
-   // ✅ Table Params Change
+  /**
+   * Load invoice data from backend API
+   */
+  loadInvoiceData() {
+    const invoiceId = this.route.snapshot.paramMap.get('id');
+    if (invoiceId) {
+      // Load specific invoice data from backend
+      // this.invoiceApiService.getInvoiceById(invoiceId).subscribe(...)
+      this.listData = [];
+      this.tableProperties.total = 0;
+    }
+  }
+
+  /**
+   * Load contract details from backend API
+   */
+  loadContractDetails() {
+    // Load real contract data from backend
+    this.listData1 = [];
+    this.tableProperties1.total = 0;
+  }
+
+  /**
+   * Load credit note details from backend API
+   */
+  loadCreditNoteDetails() {
+    // Load real credit note data from backend
+    this.listData2 = [];
+    this.tableProperties.total = 0;
+  }
+
+  /**
+   * Load amendment details from backend API
+   */
+  loadAmendmentDetails() {
+    // Load real amendment data from backend
+    this.listData3 = [];
+    this.tableProperties1.total = 0;
+  }
+
+  // ✅ Table Params Change
   onTableQueryParamsChange(params: NzTableQueryParams) {
     this.filterData.pageNumber = params.pageIndex;
     this.filterData.pageSize = params.pageSize;

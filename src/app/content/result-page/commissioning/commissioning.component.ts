@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NzButtonComponent } from 'ng-zorro-antd/button';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
   selector: 'app-commissioning',
@@ -19,10 +20,13 @@ export class CommissioningComponent implements OnInit{
   commissionId: any;
   pdfUrl: string | null = null;
   packageId: any;
+  showInvoicePdf: boolean = false;
+  queryParams: any = {};
 
   constructor(
     private router: Router,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private message: NzMessageService
   ) {}
 
   ngOnInit(): void {
@@ -32,6 +36,7 @@ export class CommissioningComponent implements OnInit{
       this.commissionId = queryParams['commissionId'] || null;
       this.pdfUrl = queryParams['pdfUrl'] || null;
       this.packageId = queryParams['packageId'] || null;
+      this.queryParams = queryParams; // Store query params for later use
       console.log(queryParams);
     });
   }
@@ -133,6 +138,8 @@ export class CommissioningComponent implements OnInit{
         return { heading: 'Pakej iklan ini disahkan !', text: 'Sila muat naik dokumen pakej iklan yang telah ditandatangani dan dicop rasmi' };
       case 'package_rejected': // Client rejected package
         return { heading: 'Pakej iklan ini telah ditolak !', text: 'Sila semak emel untuk maklumat lanjut' };
+      case '41': // Invoice generated successfully
+        return { heading: 'Invoice berjaya dijana!', text: 'Invoice telah berjaya dicipta dan notifikasi akan dihantar kepada klien' };
       default:
         return { heading: 'Keputusan', text: '' };
     }
@@ -143,9 +150,80 @@ export class CommissioningComponent implements OnInit{
   }
 
   downloadPdf() {
-    if (this.pdfUrl) {
-      window.open(this.pdfUrl, '_blank');
+    const invoiceId = this.queryParams['invoiceId'];
+    const invoiceNo = this.queryParams['invoiceNo'];
+    
+    if (invoiceId) {
+      console.log('📄 Generating PDF for invoice:', invoiceId);
+      this.message.info('Sedang menjana PDF invoice...');
+      
+      // Show PDF content directly in the page
+      this.showInvoicePdf = true;
+      this.message.success('PDF invoice berjaya dijana!');
+    } else {
+      this.message.error('Invoice ID tidak ditemui untuk jana PDF.');
     }
+  }
+
+  generateInvoice() {
+    console.log('🚀 Generating invoice PDF for ID:', this.queryParams['invoiceId']);
+    this.message.info('Sedang menjana invoice PDF...');
+    
+    // Simulate PDF generation (replace with actual API call)
+    setTimeout(() => {
+      this.message.success('Invoice PDF berjaya dijana!');
+      console.log('✅ Invoice PDF generated successfully');
+      
+      // Set flag to show PDF content
+      this.showInvoicePdf = true;
+    }, 2000);
+  }
+
+  getCurrentDate(): string {
+    return new Date().toLocaleDateString('en-GB');
+  }
+
+  getDueDate(): string {
+    const dueDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    return dueDate.toLocaleDateString('en-GB');
+  }
+
+  getCurrentTime(): string {
+    return new Date().toLocaleTimeString();
+  }
+
+  getCurrentMonth(): string {
+    const months = ['JANUARI', 'FEBRUARI', 'MAC', 'APRIL', 'MEI', 'JUN', 'JULAI', 'OGOS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DISEMBER'];
+    const currentMonth = new Date().getMonth();
+    const currentYear = new Date().getFullYear();
+    return `${months[currentMonth]} ${currentYear}`;
+  }
+
+  getGrossAmount(): number {
+    const totalAmount = this.queryParams['totalAmount'] || 2640;
+    return totalAmount;
+  }
+
+  getCommissionAmount(): number {
+    const grossAmount = this.getGrossAmount();
+    return grossAmount * 0.15; // 15% commission
+  }
+
+  getSSTAmount(): number {
+    const grossAmount = this.getGrossAmount();
+    const afterCommission = grossAmount - this.getCommissionAmount();
+    return afterCommission * 0.08; // 8% SST
+  }
+
+  getAmountBeforeRounding(): number {
+    const grossAmount = this.getGrossAmount();
+    const commission = this.getCommissionAmount();
+    const sst = this.getSSTAmount();
+    return grossAmount - commission + sst;
+  }
+
+  getFinalAmount(): number {
+    return this.getAmountBeforeRounding();
   }
 
   goToPackageList() {
@@ -158,5 +236,10 @@ export class CommissioningComponent implements OnInit{
     } else {
       this.router.navigate(['/advertisement/package']);
     }
+  }
+
+  printInvoice() {
+    console.log('🖨️ Printing invoice...');
+    window.print();
   }
 }

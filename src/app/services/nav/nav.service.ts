@@ -25,7 +25,7 @@ export class NavService {
       label: 'Pentauliahan',
       icon: 'custom:commissioning',
       route: 'commissioning',
-      roles: ['admin', 'rtm','approver', 'provider', 'agency'],
+      roles: ['admin', 'rtm','approver', 'provider', 'agency'], 
       children: [
         {
           label: 'Senarai Permohonan',
@@ -35,12 +35,12 @@ export class NavService {
         {
           label: 'Baharu',
           route: 'new',
-          roles: ['admin', 'rtm', 'provider', 'approver', 'government', 'individual', 'company', 'agency'],
+          roles: ['admin', 'rtm','approver', 'provider', 'agency'],
         },
         {
           label: 'Pembaharuan',
           route: 'renew',
-          roles: ['admin', 'rtm', 'provider', 'approver', 'government', 'individual', 'company', 'agency'],
+          roles: ['admin', 'rtm','approver', 'provider', 'agency'],
         },
       ],
     },
@@ -100,12 +100,12 @@ export class NavService {
           roles: ['admin', 'rtm', 'provider', 'approver', 'government', 'individual', 'company', 'agency'],
         },
         {
-          label: 'Penalti',
+          label: 'Penalti & Surat Peringatan',
           route: 'penalty',
           roles: ['admin', 'rtm', 'provider', 'approver', 'government', 'individual', 'company', 'agency'],
         },
         {
-          label: 'Surat Peringatan',
+          label: 'Resit & Pembayaran',
           route: 'reminder',
           roles: ['admin', 'rtm', 'provider', 'approver', 'government', 'individual', 'company', 'agency'],
         }

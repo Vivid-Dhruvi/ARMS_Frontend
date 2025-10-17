@@ -67,6 +67,11 @@ import { RefundViewComponent } from './content/credit-adjustment/refund/refund-v
 import {
   PackageCancellationComponent
 } from './content/credit-adjustment/cancel-package/package-cancellation/package-cancellation.component';
+import { ResitManualComponent } from './content/advertisement/revenue/reminder/resit-manual/resit-manual.component';
+import { InvoiceContractComponent } from './content/advertisement/revenue/invoice/invoice-contract/invoice-contract.component';
+import { NoteDetailViewComponent } from './content/advertisement/revenue/note-credit-debit/note-detail-view/note-detail-view.component';
+import { AdvancePaymentComponent } from './content/advertisement/revenue/reminder/advance-payment/advance-payment.component';
+import { EditReceiptComponent } from './content/advertisement/revenue/reminder/edit-receipt/edit-receipt.component';
 
 
 // Guard: Only allow access if logged in and has allowed role, else redirect
@@ -406,6 +411,27 @@ export const routes: Routes = [
               component: CiptaNotaKreditComponent,
               data:{ breadcrumb:'Maklumat Invois'},
             },
+            {
+              path: 'note-detail-view',
+              component: NoteDetailViewComponent,
+              data: { breadcrumb: 'Lihat Nota' },
+            },
+            {
+              path: 'note-edit-form',
+              component: NoteCreditDebitComponent,
+              data: { breadcrumb: 'Edit Nota' },
+            },
+            {
+              path:'advance-payment',
+              component: AdvancePaymentComponent,
+              data: { breadcrumb: 'Pembayaran Pendahuluan' },
+            },
+            {
+              path: 'edit-receipt',
+              component: EditReceiptComponent,
+              data: { breadcrumb: 'Edit Resit' },
+            },
+
           {
             path: 'penalty',
             component: PenaltyComponent,
@@ -422,6 +448,26 @@ export const routes: Routes = [
               component: PaymentInformationClientComponent,
               data: { breadcrumb: 'Maklumat Bayaran' },
             },
+          {
+            path: 'penalty/:id',
+            component: PenaltyComponent,
+            data: { breadcrumb: 'Maklumat Penalti' },
+          },
+          {
+            path: 'reminder',
+            component: ReminderComponent,
+            data: { breadcrumb: 'Surat Peringatan' },
+          },
+          {
+            path: 'resitmanual/:id',
+            component: ResitManualComponent,
+            data: { breadcrumb: 'Resit Manual' },
+          },
+          {
+            path: 'maklumat-bayaran',
+            component: PaymentInformationClientComponent,
+            data: { breadcrumb: 'Maklumat Bayaran' },
+          },
            {
             path: 'proforma',
             component: ProformaInvoiceComponent,
@@ -453,14 +499,25 @@ export const routes: Routes = [
             data: { breadcrumb: 'Senarai Maklumat Tempahan / Maklumat Kontrak' },
           },
           {
+            path: 'invoice/contract/:id',
+            component: InvoiceContractComponent,
+            data: { breadcrumb: 'Maklumat Kontrak Invoice' },
+          },
+          {
+            path: 'invoice/next-page/:id',
+            component: InvoiceGenerationComponent,
+            data: { breadcrumb: 'Pengiraan Invoice' },
+            canActivate: [roleGuard(['admin', 'approver', 'provider','rtm'])], // Only admin, approver, and provider can access
+          },
+          {
             path: 'invoice-generation/:id',
             component: InvoiceGenerationComponent,
             data: { breadcrumb: 'Jana Invois' },
+            canActivate: [roleGuard(['admin', 'approver', 'provider','rtm'])], // Only admin, approver, and provider can access
           },
         ],
       },
       {
-
         path: 'receipt',
         data: { breadcrumb: 'Resit' },
         children: [
@@ -613,5 +670,11 @@ export const routes: Routes = [
       },
     ]
   },
+  // {
+  //   path: 'approver-success',
+  //   canActivate: [authGuard],
+  //   component: ApproverSuccessComponent,
+  //   data: { breadcrumb: 'Keputusan Pelulus' },
+  // },
 
 ];

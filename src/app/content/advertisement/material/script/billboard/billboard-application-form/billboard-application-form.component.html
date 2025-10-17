@@ -109,7 +109,7 @@
                 <div nz-form-control>
                     <div style="position: relative; display: inline-block; width: 50%;">
 
-                        <input type="file" #fileInput (change)="onScriptFileSelected($event)" accept=".pdf,.doc,.docx"
+                        <input type="file" #fileInput (change)="onFileSelected($event)" accept=".pdf,.doc,.docx"
                             style="display: none;" />
 
                         <input nz-input [value]="selectedFileName" placeholder="Sila muat naik fail anda (pdf / doc)"
@@ -128,7 +128,7 @@
         <!-- Action buttons for form -->
         <div style="margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
            <button nz-button nzType="default" (click)="previous.emit()">Kembali</button>
-            <button nz-button nzType="primary" (click)="onNextStep()">Seterusnya</button>
+            <button nz-button nzType="primary" (click)="onNextClick()">Seterusnya</button>
         </div>
     </form>
 
@@ -138,34 +138,34 @@
         <h3 class="section-title">Maklumat Pendaftar</h3>
         <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">
             <nz-descriptions-item nzTitle="Nama Pendaftar">
-                {{ formData?.register_name || "Zahirah" }}
+                {{ formData?.register_name  }}
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Nombor untuk Dihubungi">
-                {{ formData?.applicantPhone || "0123234532" }}
+                {{ formData?.applicantPhone }}
             </nz-descriptions-item>
             <nz-descriptions-item nzTitle="Emel">
-                {{ formData?.applicantEmail || "Zahirah@emel.com" }}
+                {{ formData?.applicantEmail }}
             </nz-descriptions-item>
         </nz-descriptions>
 
         <!-- Section: Maklumat Pemegang Syer -->
         <h3 class="section-title">Maklumat Pemegang Syer</h3>
         <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">
-            <nz-descriptions-item nzTitle="Nama Klien">{{ formData?.clientName || "Halimah" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Tarikh Permohonan">{{ formData?.applicationDate || "23/01/2025"
+            <nz-descriptions-item nzTitle="Nama Klien">{{ formData?.clientName }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Tarikh Permohonan">{{ formData?.applicationDate
                 }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Kategori Iklan">{{ formData?.adsCategoryDesc || "Tempatan"
+            <nz-descriptions-item nzTitle="Kategori Iklan">{{ formData?.adsCategoryDesc
                 }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Tajuk">{{ formData?.adsTitle || "Masak Sedap" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Sub-Tajuk">{{ formData?.adsSubTitle || "Makan" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Jenis Iklan">{{ formData?.adsTypeDesc || "Lain-lain"
+            <nz-descriptions-item nzTitle="Tajuk">{{ formData?.adsTitle  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Sub-Tajuk">{{ formData?.adsSubTitle }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Jenis Iklan">{{ formData?.adsTypeDesc
                 }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Bahasa">{{ formData?.languageDesc || "Bahasa Melayu"
+            <nz-descriptions-item nzTitle="Bahasa">{{ formData?.languageDesc
                 }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Durasi">{{ formData?.duration || "30 minit" }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Tarikh Siaran">{{ formData?.broadcastDate || "12/02/2025"
+            <nz-descriptions-item nzTitle="Durasi">{{ formData?.duration  }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Tarikh Siaran">{{ formData?.broadcastDate
                 }}</nz-descriptions-item>
-            <nz-descriptions-item nzTitle="Stesen">{{ formData?.stationDesc || "TV Okay" }}</nz-descriptions-item>
+            <nz-descriptions-item nzTitle="Stesen">{{ formData?.stationDesc }}</nz-descriptions-item>
         </nz-descriptions>
 
         <!-- Section: Muat Naik Dokumen -->
@@ -173,7 +173,7 @@
         <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">
             <nz-descriptions-item nzTitle="Skrip / Rangka Cerita">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                    <span>{{ formData?.scriptDocument?.name || formData?.adsDocument?.name || selectedFileName || "-" }}</span>
+                    <span>{{ formData?.scriptDocument?.name || formData?.adsDocument?.name || selectedFileName  }}</span>
                     <button nz-button nzType="primary" (click)="handleAttachment('preview', 'form1')"
                         style="background-color: #326EB3; color: white; border: none; padding: 0 15px; height: 32px; border-radius: 4px;">
                         Lihat
@@ -184,7 +184,7 @@
 
         <!-- Action buttons for description view -->
         <div style="margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
-            <button nz-button nzType="primary" (click)="onNextStep()">Seterusnya</button>
+            <button nz-button nzType="primary" (click)="onNextClick()">Seterusnya</button>
         </div>
     </div>
 </div>

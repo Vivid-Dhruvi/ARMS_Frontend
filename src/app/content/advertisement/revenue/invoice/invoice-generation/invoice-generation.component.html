@@ -4,198 +4,96 @@
     <a (click)="goBack()" class="back-link">
       <i nz-icon nzType="left"></i> Kembali
     </a>
-    
+
     <div class="breadcrumb">
-      <span>Papan Pemuka</span> / 
-      <span>Invois</span> / 
-      <span>Senarai Maklumat Tempahan</span> / 
-      <span>Maklumat Pakej</span> / 
+      <span>Papan Pemuka</span> /
+      <span>Invois</span> /
+      <span>Senarai Maklumat Tempahan</span> /
+      <span>Maklumat Pakej</span> /
       <span>Jana Invois</span>
     </div>
-    
+
     <h1 class="page-title">Invois</h1>
   </div>
 
-  <!-- Calculation Adjustment Section -->
-  <div class="calculation-adjustment-section">
-    <h4 class="section-title">Pengiraan Invois</h4>
-    
-    <div class="calculation-controls">
-      <div class="control-group">
-        <label class="control-label">Jumlah Asas (Subtotal)</label>
-        <input type="number" 
-               [(ngModel)]="subtotal" 
-               (ngModelChange)="calculateFinalAmount()"
-               class="amount-input"
-               step="0.01">
-      </div>
-      
-      <div class="control-group">
-        <label class="control-label">
-          <input type="checkbox" 
-                 [(ngModel)]="commissionEnabled" 
-                 (ngModelChange)="onCommissionChange()">
-          Komisen 15% (-)
-        </label>
-        <span class="amount-display">{{ formatCurrency(commissionAmount) }}</span>
-      </div>
-      
-      <div class="control-group">
-        <label class="control-label">
-          <input type="checkbox" 
-                 [(ngModel)]="sstRate8" 
-                 (ngModelChange)="onSSTChange()">
-          Cukai Barangan 8% (+)
-        </label>
-        <span class="amount-display">{{ formatCurrency(sstAmount) }}</span>
-      </div>
-      
-      <div class="control-group">
-        <label class="control-label">Jumlah Penyelarasan (+/-)</label>
-        <input type="number" 
-               [(ngModel)]="adjustmentAmount" 
-               (ngModelChange)="calculateFinalAmount()"
-               class="amount-input"
-               step="0.01">
-      </div>
-      
-      <div class="control-group final-amount-control">
-        <label class="control-label">JUMLAH PATUT DIBAYAR</label>
-        <span class="final-amount-display">{{ formatCurrency(finalAmount) }}</span>
-      </div>
-    </div>
-  </div>
+  <h4 style="margin-top: 14px; font-size: 16px; color: #326EB3;">Jana Invoice</h4>
 
-  <!-- Invoice Document -->
-  <div class="invoice-document" id="invoice-document">
-    <!-- Government Header -->
-    <div class="government-header">
-      <div class="logo-section">
-        <div class="malaysia-logo">🇲🇾</div>
-      </div>
-      <div class="header-info">
-        <h2>KEMENTERIAN KOMUNIKASI</h2>
-        <h3>CAWANGAN PERDAGANGAN, BAHAGIAN KEWANGAN,</h3>
-        <p>ARAS 3, LOT 4G9, PERSIARAN PERDANA, PRESINT 4</p>
-        <p>PUSAT PENTADBIRAN KERAJAAN PERSEKUTUAN</p>
-        <p>62100 PUTRAJAYA</p>
-        <p>Tel: 03-89115131 Faks: 03-89115166 https://www.komunikasi.gov.my</p>
-      </div>
-    </div>
+  <!-- Invoice Information -->
+  <nz-card nzTitle="Maklumat Invoice" style="margin-bottom: 16px;">
+    <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="2">
+      <nz-descriptions-item nzTitle="Kod Agensi">
+        {{ invoiceData.kodAgensi || '-' }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Nama Agensi">
+        {{ invoiceData.namaAgensi || '-' }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Jenis Media">
+        {{ invoiceData.jenisMedia || '-' }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Rangkalan">
+        {{ invoiceData.rangkalan || '-' }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="No. Invoice">
+        {{ invoiceData.noInvoice || '-' }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Tarikh Resit">
+        {{ invoiceData.tarikhResit || '-' }}
+      </nz-descriptions-item>
+    </nz-descriptions>
+  </nz-card>
 
-    <hr class="header-divider">
+  <!-- Calculation Section -->
+  <nz-card nzTitle="Pengiraan Invoice" style="margin-bottom: 16px;">
+    <nz-descriptions nzBordered [nzLayout]="'horizontal'" [nzColumn]="1">
+      <nz-descriptions-item nzTitle="Jumlah Asas">
+        RM {{ baseAmount | number:'1.2-2' }}
+      </nz-descriptions-item>
 
-    <!-- Invoice Identification -->
-    <div class="invoice-identification">
-      <div class="invoice-title">
-        <h1>INBOIS BERCUKAI</h1>
-        <p>NO. PENDAFTARAN GST JABATAN PENYIARAN MALAYSIA 000998236160</p>
-        <hr>
-        <h2>BIL BERCUKAI BULANAN KLIEN UNTUK BULAN {{ invoiceData.bulanSiaran || 'OKTOBER 2024' }}</h2>
-        <h3>{{ invoiceData.saluran || 'RADIO M\'SIA AI FM' }}</h3>
-      </div>
-    </div>
-
-    <!-- Client Details -->
-    <div class="client-details">
-      <div class="client-name">
-        <strong>{{ invoiceData.namaKlien || 'JASMINE FOOD CORPORATION SDN BHD**' }}</strong>
-      </div>
-      
-      <div class="client-info-grid">
-        <div class="left-column">
-          <p><strong>TARIKH BIL :</strong> {{ invoiceData.tarikhBil || '11/11/2024' }}</p>
-          <p><strong>NO AKAUN KLIEN :</strong> {{ invoiceData.noAkaunKlien || 'K0017' }}</p>
-          <p><strong>BARANGAN :</strong> {{ invoiceData.barang || 'MAKANAN [B01001]' }}</p>
+      <nz-descriptions-item nzTitle="Komisen (-)">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <label nz-checkbox [(ngModel)]="commissionEnabled" (ngModelChange)="onCommissionChange()">
+            15%
+          </label>
+          <span *ngIf="commissionEnabled">RM {{ commissionAmount | number:'1.2-2' }}</span>
         </div>
-        <div class="right-column">
-          <p><strong>NO BIL :</strong> {{ invoiceData.noBil || 'BLK-076867' }}</p>
-          <p><strong>NO RUJUKAN :</strong> {{ invoiceData.noRujukan || 'BLA-63286' }}</p>
-          <p><strong>{{ invoiceData.kodAgensi || 'A0224' }} - {{ invoiceData.namaAgensi || 'MOTION MEDIA SERVICES SDN BHD' }}</strong></p>
+      </nz-descriptions-item>
+
+      <nz-descriptions-item nzTitle="SST (+)">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <label nz-checkbox [(ngModel)]="sstRate6" (ngModelChange)="onSST6Change()">6%</label>
+          <label nz-checkbox [(ngModel)]="sstRate8" (ngModelChange)="onSST8Change()">8%</label>
+          <span *ngIf="(sst6Amount + sst8Amount) > 0">RM {{ (sst6Amount + sst8Amount) | number:'1.2-2' }}</span>
         </div>
-      </div>
-    </div>
+      </nz-descriptions-item>
 
-    <!-- Line Items Table -->
-    <div class="line-items-section">
-      <table class="line-items-table">
-        <thead>
-          <tr>
-            <th>TARIKH/MASA SIARAN</th>
-            <th>BUTIR-BUTIR</th>
-            <th>ZON</th>
-            <th>SAAT</th>
-            <th>AMAUN (RM)</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let item of lineItems; let i = index">
-            <td>{{ item.tarikhMasa || '28/10/2024 08:30:00' }}</td>
-            <td>{{ item.butirButir || '00050015424-R JASMINE FOOD CORPORATION SDN BHD-JASMINE PUSACREAM' }}</td>
-            <td>{{ item.zon || 'A' }}</td>
-            <td>{{ item.saat || '30' }}</td>
-            <td class="amount">{{ formatCurrency(item.amaun || 330.00) }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      <nz-descriptions-item nzTitle="Pelarasan">
+        <nz-input-group nzPrefix="RM">
+          <input nz-input type="number" [(ngModel)]="adjustmentAmount" (ngModelChange)="calculateFinalAmount()"
+                 placeholder="0.00" step="0.01" />
+        </nz-input-group>
+      </nz-descriptions-item>
 
-    <!-- Calculation Summary -->
-    <div class="calculation-summary">
-      <div class="calculation-row">
-        <span class="label">JUMLAH</span>
-        <span class="amount">{{ formatCurrency(subtotal) }}</span>
-      </div>
-      <div class="calculation-row">
-        <span class="label">+ CUKAI BARANGAN 8%</span>
-        <span class="amount">{{ formatCurrency(sstAmount) }}</span>
-      </div>
-      <div class="calculation-row">
-        <span class="label">JUMLAH SEBELUM PENGGENAPAN</span>
-        <span class="amount">{{ formatCurrency(amountBeforeRounding) }}</span>
-      </div>
-      <div class="calculation-row">
-        <span class="label">+/- JUMLAH PENYELARASAN</span>
-        <span class="amount">{{ formatCurrency(adjustmentAmount) }}</span>
-      </div>
-      <div class="calculation-row final-total">
-        <span class="label">JUMLAH PATUT DIBAYAR</span>
-        <span class="amount">{{ formatCurrency(finalAmount) }}</span>
-      </div>
-    </div>
+      <nz-descriptions-item nzTitle="Jumlah Sebelum Pembundaran">
+        RM {{ amountBeforeRounding | number:'1.2-2' }}
+      </nz-descriptions-item>
 
-    <!-- Terms and Conditions -->
-    <div class="terms-section">
-      <p class="computer-generated">BIL INI ADALAH JANAAN KOMPUTER DAN TIDAK MEMERLUKAN TANDATANGAN</p>
-      
-      <h4>CATATAN</h4>
-      <ol>
-        <li>Bayaran lewat akan dikenakan caj sebanyak 1% daripada jumlah agregat bagi setiap tempoh tiga puluh hari sehingga tempoh maksimum dua belas bulan.</li>
-        <li>Pembayaran dengan cek/pos pesanan/draf bank hendaklah dicoret "Akaun Penerima Sahaja" dan dibayar kepada "AKAUNTAN NEGARA MALAYSIA-KOMM-T".</li>
-        <li>Cek bertarikh hadapan tidak akan diterima.</li>
-        <li>Semua aduan mengenai Bil Agensi Klien Langsung, Bil Tambahan untuk Caj Pembatalan/Bayaran Lewat atau Nota Debit hendaklah diserahkan kepada Cawangan Perdagangan, Kementerian Komunikasi tidak lewat daripada 2 minggu dari tarikh bil. Aduan yang diterima selepas tarikh ini tidak akan dilayan.</li>
-        <li>Resit rasmi dari Cawangan Perdagangan, Kementerian Komunikasi adalah satu-satunya bukti pembayaran yang sah.</li>
-      </ol>
-    </div>
-  </div>
+      <nz-descriptions-item nzTitle="Pembundaran">
+        RM {{ roundingAmount | number:'1.2-2' }}
+      </nz-descriptions-item>
 
-  <!-- Action Buttons -->
-  <div class="action-section">
-    <button nz-button 
-            nzType="default" 
-            (click)="printInvoice()"
-            class="print-button">
-      <i nz-icon nzType="printer"></i>
-      Cetak Invois
-    </button>
-    
-    <button nz-button 
-            nzType="primary" 
-            nzSize="large"
-            [nzLoading]="loading"
-            (click)="generateInvoice()"
-            class="generate-button">
-      Jana Invois
+      <nz-descriptions-item nzTitle="JUMLAH PATUT DIBAYAR" nzSpan="1">
+        <strong style="font-size: 16px; color: #326EB3;">RM {{ finalAmount | number:'1.2-2' }}</strong>
+      </nz-descriptions-item>
+    </nz-descriptions>
+  </nz-card>
+
+
+  <div style="margin-top: 24px; gap: 12px; display: flex; justify-content: center;">
+    <button nz-button nzType="default" (click)="goBack()" style="margin-right: 8px;">Kembali</button>
+
+    <!-- Generate Button -->
+    <button nz-button nzType="primary" (click)="generateInvoice()" [nzLoading]="loading">
+      Jana Invoice
     </button>
   </div>
 </div>

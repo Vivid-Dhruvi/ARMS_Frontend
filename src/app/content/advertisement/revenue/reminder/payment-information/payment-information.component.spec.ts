@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PaymentInformationClientComponent } from './payment-information-client.component';
+import { PaymentInformationClientComponent } from './payment-information.component';
 
 describe('PaymentInformationClientComponent', () => {
   let component: PaymentInformationClientComponent;

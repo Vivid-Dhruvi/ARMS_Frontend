@@ -63,26 +63,15 @@ export class BillboardComponent {
     private cdr: ChangeDetectorRef
   ) { }
 
-  // Simple method to convert English status to Malay
-  getMalayStatus(status: string): string {
-    const statusMap: { [key: string]: string } = {
-      'draft': 'Draf',
-      'submitted': 'Hantar',
-      'under_review': 'Semak',
-      'needs_update': 'Kuiri',
-      'approved': 'Lulus',
-      'rejected': 'Tidak Diluluskan'
-    };
-    return statusMap[status] || status;
-  }
-
-@Input() roleId: any = localStorage.getItem('user_role');
+  @Input() roleId: any = localStorage.getItem('user_role');
+  @Output() applicationDataChange = new EventEmitter<any>();
 
   advertisingId: string = '';
   step: number = 1;
   formData: any = {};
   applicationFormData: any = {};
   documentFormData: any = {};
+  uploadedFiles: any[] = [];
   verificationForm!: FormGroup;
   showSebabModal: boolean = false;
   platformId: any = '';
@@ -181,7 +170,7 @@ updateStepStatus(current: number) {
     {
       label: 'Lihat',
       icon: 'eye',
-      callback: (row: any) => this.viewApplication(row.id, row.platformId),
+      callback: (row: any) => this.setadvertisingId(row.id, row.platformId),
     },
   ];
 
@@ -192,12 +181,11 @@ updateStepStatus(current: number) {
     bordered: true,
     chipsColor: {
       status: {
-        'Draf': 'blue',
-        'Hantar': 'pink',
-        'Semak': 'orange',
-        'Kuiri': 'yellow',
-        'Lulus': 'green',
-        'Tidak Diluluskan': 'red',
+        Draf: 'blue',
+        'Dalam Semakan': 'gold',
+        Lulus: 'green',
+        Dibatalkan: 'red',
+        'Tidak Lulus': 'red',
       },
     },
     total: 0,
@@ -218,56 +206,42 @@ updateStepStatus(current: number) {
   service = undefined;
 
 ngOnInit() {
-  this.getAdvertisingList(); 
+    this.getAdvertisingList();
+    this.updateStepStatus(this.step);
 
-  this.updateStepStatus(this.step); 
-  
-  // Load saved form data from localStorage
-  this.loadFormDataFromStorage();
-  
-  this.route.paramMap.subscribe((params) => {
-    const advertisingId = params.get('advertisingId');
-    if (advertisingId) {
-      // When viewing existing application, start from step 1
-      this.advertisingId = advertisingId;
-      this.platformId = null;
-      this.step = 1; // Start from step 1
-      this.stepsConfig.currentStep = 0; // Step 1 is index 0
-      this.updateStepStatus(this.step);
-      
-      // Load application data if viewing existing application
-      this.loadApplicationData();
-    } else {
-      this.resetadvertisingId(false);
-    }
-  });
-}
+    this.route.paramMap.subscribe((params) => {
+      const advertisingId = params.get('advertisingId');
+      if (advertisingId) {
+        this.setadvertisingId(advertisingId, null, false); 
+      } else {
+        this.resetadvertisingId(false);
+      }
+    });
+  }
 
   setadvertisingId(id: any, platform: any, navigate: boolean = true) {
     this.step = 1;
     this.advertisingId = id;
     this.platformId = platform;
+    this.updateStepStatus(this.step);
+    this.getAdvertisingById(id);
     if (navigate) {
       this.router.navigate(['/dashboard/advertisement_material/billboard', id]);
     }
   }
 
-  // Method to view existing application - navigates to the application view
-  viewApplication(id: any, platform: any) {
-    // Navigate to the application view - the route handler will set step to 3
-    this.router.navigate(['/dashboard/advertisement_material/billboard', id]);
-  }
-
   resetadvertisingId(navigate: boolean = true) {
     this.advertisingId = '';
     this.platformId = '';
+    this.resetFormData();
+    this.step = 1;
+    this.updateStepStatus(this.step);
     if (navigate) {
-      this.router.navigate(['/dashboard/advertisement_material/billboards']);
+      this.router.navigate(['/dashboard/advertisement_material/billboard']);
     }
   }
 
 getAdvertisingList() {
-  // Use the correct API endpoint for billboard materials
   this.advertising.getBillboardMaterials().subscribe({
     next: (adsData: any) => {
       const list = adsData?.data?.data || []; 
@@ -277,16 +251,45 @@ getAdvertisingList() {
         agencyName: data.client_name || data.client?.name,
         applicationType: data.application_type,
         applicationDate: data.application_date || '-',
-        status: this.getMalayStatus(data.status)
+        status: data.status
       }));
 
-      // Total records
       this.tableProperties.total = adsData?.data?.total || this.listData.length;
 
       console.log('Mapped billboard list:', this.listData);
     },
     error: (err: any) => {
       console.error('Error fetching billboard advertising list', err);
+    }
+  });
+}
+
+getAdvertisingById(id: string) {
+  this.advertising.getMaterialApplication(id).subscribe({
+    next: (response: any) => {
+      console.log('API Response:', response);
+      if (response.success && response.data) {
+        this.applicationFormData = {
+          clientName: response.data.client_name,
+          applicantName: response.data.register_name,
+          applicantPhone: response.data.register_contact,
+          applicantEmail: response.data.register_email,
+          applicationDate: response.data.application_date,
+          adsTitle: response.data.title,
+          adsSubTitle: response.data.subtitle,
+          adsCategoryDesc: response.data.ad_category,
+          adsTypeDesc: response.data.ad_type,
+          languageDesc: response.data.language,
+          duration: response.data.duration,
+          broadcastDate: response.data.release_date,
+          stationDesc: response.data.station
+        };
+        console.log('Updated applicationFormData:', this.applicationFormData);
+        this.applicationDataChange.emit(this.applicationFormData);
+      }
+    },
+    error: (err: any) => {
+      console.error('Error fetching advertising by ID', err);
     }
   });
 }
@@ -322,32 +325,21 @@ getAdvertisingList() {
     this.getAdvertisingList(); // Call your API with the updated filterData
   }
 
-goNextStep() {
-  console.log('🔍 goNextStep called, current step:', this.step);
-  console.log('🔍 applicationFormData:', this.applicationFormData);
-  console.log('🔍 documentFormData:', this.documentFormData);
-  
-  if (this.step < 3) {
-    this.step++;
-    this.stepsConfig.currentStep = this.step - 1;
-    this.updateStepStatus(this.step);
-    console.log('✅ Moved to step:', this.step);
-  } else {
-    console.log('⚠️ Already at last step, cannot go next');
+  goNextStep() {
+    if (this.step < 3) {
+      this.step++;
+      this.stepsConfig.currentStep = this.step - 1;
+      this.updateStepStatus(this.step);
+    }
   }
-}
 
-goPreviousStep() {
-  console.log('🔍 goPreviousStep called, current step:', this.step);
-  if (this.step > 1) {
-    this.step--;
-    this.stepsConfig.currentStep = this.step - 1;
-    this.updateStepStatus(this.step);
-    console.log('✅ Moved to step:', this.step);
-  } else {
-    console.log('⚠️ Already at first step, cannot go previous');
+  goPreviousStep() {
+    if (this.step > 1) {
+      this.step--;
+      this.stepsConfig.currentStep = this.step - 1;
+      this.updateStepStatus(this.step);
+    }
   }
-}
 
 onStepChange(newStep: number): void {
   this.step = newStep;
@@ -356,7 +348,47 @@ onStepChange(newStep: number): void {
 }
 
   goToApplyPage() {
-    this.router.navigate(['/dashboard/advertisement_material/billboard/1']);
+    this.router.navigate(['/dashboard/advertisement_material/billboard/0']);
+  }
+
+  onApplicationFormData(data: any) {
+    this.applicationFormData = { ...this.applicationFormData, ...data };
+    this.formData = { ...this.formData, ...data };
+  }
+
+  onDocumentFormData(data: any) {
+    this.documentFormData = data;
+    this.uploadedFiles = data.files || [];
+    this.formData.files = this.uploadedFiles;
+  }
+
+  onFinalSubmit(data: any) {
+    const finalData = {
+      ...this.applicationFormData,
+      ...this.documentFormData,
+      ...data,
+      files: this.uploadedFiles
+    };
+    console.log('Final submission data:', finalData);
+  }
+
+  get combinedFormData() {
+    return { ...this.applicationFormData, ...this.documentFormData };
+  }
+
+  get allFormData() {
+    return { ...this.applicationFormData, ...this.documentFormData, files: this.uploadedFiles };
+  }
+
+  resetFormData() {
+    this.formData = {};
+    this.applicationFormData = {};
+    this.documentFormData = {};
+    this.uploadedFiles = [];
+  }
+
+  onApplicationDataChange(data: any) {
+    this.applicationFormData = { ...this.applicationFormData, ...data };
   }
 
   // Handle form data from application form

@@ -31,9 +31,26 @@
         (previous)="goPreviousStep()"></app-steps>
 
 
-    <media-application-form *ngIf="step === 1" (next)="goNextStep()"
-        (previous)="goPreviousStep()"></media-application-form>
-    <media-document-form *ngIf="step === 2" (next)="goNextStep()" (previous)="goPreviousStep()"></media-document-form>
-    <media-verification-form *ngIf="step === 3" (next)="goNextStep()"
-        (previous)="goPreviousStep()"></media-verification-form>
+    <media-application-form *ngIf="step === 1" 
+        [advertisingId]="advertisingId"
+        [roleId]="roleId"
+        [applicationFormData]="applicationFormData"
+        (next)="goNextStep()" 
+        (previous)="goPreviousStep()"
+        (formDataChange)="onApplicationFormData($event)"></media-application-form>
+    
+    <media-document-form *ngIf="step === 2" 
+        [formData]="combinedFormData"
+        [uploadedFiles]="uploadedFiles"
+        (next)="goNextStep()" 
+        (previous)="goPreviousStep()"
+        (formDataChange)="onDocumentFormData($event)"></media-document-form>
+    
+    <media-verification-form *ngIf="step === 3" 
+        [advertisingId]="advertisingId"
+        [roleId]="roleId"
+        [formData]="allFormData"
+        (next)="goNextStep()"
+        (previous)="goPreviousStep()"
+        (finalSubmit)="onFinalSubmit($event)"></media-verification-form>
 </ng-container>

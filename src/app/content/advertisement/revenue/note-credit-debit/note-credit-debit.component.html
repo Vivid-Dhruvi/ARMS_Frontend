@@ -1,4 +1,4 @@
-<ng-container *ngIf="!userId && !showForm">
+<ng-container *ngIf="!userId && !showForm && !showDetailView">
   <h2>Maklumat Invois</h2>
   <app-list-table [tableHeaders]="tableHeaders" [tableData]="listData" [filterData]="filterData"
     [tableProperties]="tableProperties" [loadingState]="loadingState" [defaultSort]="defaultSort"
@@ -64,8 +64,7 @@
     </div>
   </div>
 </div>
-
-<ng-container *ngIf="userId">
+<ng-container *ngIf="userId && !showDetailView">
   <div class="card-buttons">
     <button nz-button nzType="primary" (click)="resetUserId()">
       <span nz-icon nzType="left"></span>
@@ -170,8 +169,6 @@
       </select>
     </ng-template>
   </app-list-table>
-
-
   <div class="card-buttons" style="margin-left: 89%">
     <button nz-button nzType="primary" (click)="goToBorangNotaKredit()">
       Seterusnya
@@ -179,11 +176,78 @@
   </div>
 </ng-container>
 
+<!-- Approver's Read-Only Detailed View -->
+<ng-container *ngIf="showDetailView && !successScreen">
+  <div class="card-buttons">
+    <button nz-button nzType="primary" (click)="returnToTable()">
+      <span nz-icon nzType="left"></span> Kembali
+    </button>
+  </div>
 
+  <div class="card shadow rounded p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h3 class="mb-0">{{ currentNoteType === 'debit' ? 'Nota Debit' : 'Nota Kredit' }}</h3>
+    </div>
 
+    <h4 class="mb-3">Maklumat {{ currentNoteType === 'debit' ? 'Nota Debit' : 'Nota Kredit' }}</h4>
 
+    <nz-descriptions nzBordered [nzColumn]="2">
+      <nz-descriptions-item nzTitle="No. {{ currentNoteType === 'debit' ? 'Nota Debit' : 'Nota Kredit' }}">
+        {{ formData.code }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="No. Agensi">
+        {{ formData.agencycode }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Nama Agensi">
+        {{ formData.agencyName }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Nama Saluran">
+        {{ formData.saluran }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Bulan Siaran">
+        {{ formData.bulansiaran }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="No. Klien">
+        {{ formData.noKlien }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="No. Kontrak">
+        {{ formData.noKontrak }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Barangan">
+        {{ formData.barangan }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Jumlah">
+        RM {{ FormData.jumlah.toLocaleString() || '0.00' }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Komisen (-) (15%)">
+        RM {{ FormData.komisenAmount.toLocaleString() || '0.00' }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="SST (+) (8%)">
+        RM {{ FormData.sstAmount.toLocaleString() || '0.00' }}
+      </nz-descriptions-item>
+      <nz-descriptions-item nzTitle="Jumlah Keseluruhan">
+        RM {{ FormData.totalAmount.toLocaleString() || '0.00' }}
+      </nz-descriptions-item>
+    </nz-descriptions>
 
+    <div class="mt-4">
+      <label class="form-label fw-bold">Catatan</label>
+      <div class="form-control-plaintext bg-light p-3 rounded">
+        {{ formData.catatan }}
+      </div>
+    </div>
 
+    <!-- Action Buttons for Approver -->
+    <div class="d-flex justify-content-end gap-3 mt-4">
+      <button nz-button nzType="default" (click)="queryNote()">
+        Kuiri
+      </button>
+      <button nz-button nzType="primary" (click)="approveNote()">
+        Lulus
+      </button>
+    </div>
+  </div>
+</ng-container>
 
 <ng-container *ngIf="showForm && !successScreen">
   <div class="card-buttons">
@@ -200,54 +264,54 @@
     </nz-descriptions-item>
 
     <nz-descriptions-item nzTitle="No. Agensi">
-      {{ formData.agencycode || "-" }}
+      <input type="text" nz-input [(ngModel)]="formData.agencycode" placeholder="Masukkan no. agensi" />
     </nz-descriptions-item>
 
     <nz-descriptions-item nzTitle="Nama Agensi">
-      {{ formData.agencyName || "-" }}
+      <input type="text" nz-input [(ngModel)]="formData.agencyName" placeholder="Masukkan nama agensi" />
     </nz-descriptions-item>
 
     <nz-descriptions-item nzTitle="Jenis Media">
       <div class="checkbox-row">
-        <label><input type="checkbox" name="tv" /> TV</label>
-        <label><input type="checkbox" name="radio" /> Radio</label>
-        <label><input type="checkbox" name="billboard" /> Billboard</label>
-        <label><input type="checkbox" name="digital" /> Media Digital</label>
+        <label><input type="checkbox" name="tv" [(ngModel)]="formData.mediaTv" (change)="updateMediaType()" /> TV</label>
+        <label><input type="checkbox" name="radio" [(ngModel)]="formData.mediaRadio" (change)="updateMediaType()" /> Radio</label>
+        <label><input type="checkbox" name="billboard" [(ngModel)]="formData.mediaBillboard" (change)="updateMediaType()" /> Billboard</label>
+        <label><input type="checkbox" name="digital" [(ngModel)]="formData.mediaDigital" (change)="updateMediaType()" /> Media Digital</label>
       </div>
     </nz-descriptions-item>
 
     <nz-descriptions-item nzTitle="Saluran">
-      <select name="salran" class="form-select">
+      <select name="salran" class="form-select" [(ngModel)]="formData.saluran">
         <option value="">Sila pilih saluran</option>
         <option *ngFor="let s of saluranOptions" [value]="s">{{ s }}</option>
       </select>
     </nz-descriptions-item>
 
     <nz-descriptions-item nzTitle="Bulan Siaran">
-      <input type="date" nz-input placeholder="Sila pilih bulan siaran" />
+      <input type="date" nz-input [(ngModel)]="formData.bulansiaran" placeholder="Sila pilih bulan siaran" />
     </nz-descriptions-item>
 
     <nz-descriptions-item nzTitle="No. Klien">
-      <input type="text" nz-input placeholder="Sila masukkan no. klien" />
+      <input type="text" nz-input [(ngModel)]="formData.noKlien" placeholder="Sila masukkan no. klien" />
     </nz-descriptions-item>
 
     <nz-descriptions-item nzTitle="No. Kontrak">
-      <input type="text" nz-input placeholder="Sila masukkan no. kontrak" />
+      <input type="text" nz-input [(ngModel)]="formData.noKontrak" placeholder="Sila masukkan no. kontrak" />
     </nz-descriptions-item>
 
     <nz-descriptions-item nzTitle="Barangan">
-      <input type="text" nz-input placeholder="Sila masukkan barangan" />
+      <input type="text" nz-input [(ngModel)]="formData.barangan" placeholder="Sila masukkan barangan" />
     </nz-descriptions-item>
 
     <nz-descriptions-item nzTitle="Jumlah">
-      <input type="text" nz-input [ngModel]="formData.jumlah" placeholder="RM 0.00" class="right-input" disabled />
-    </nz-descriptions-item>     
+      <input type="number" nz-input [(ngModel)]="FormData.jumlah" (ngModelChange)="onAmountChange()" placeholder="0.00" class="right-input" step="0.01" />
+    </nz-descriptions-item>
 
     <nz-descriptions-item nzTitle="Komisen (-)">
       <label for="">
-        <input type="checkbox" name="komisen" />15%
+        <input type="checkbox" name="komisen" [(ngModel)]="FormData.komisen15" (change)="onCommissionChange()" />15%
       </label>
-      <input type="text" nz-input [ngModel]="formData.komisenAmount" placeholder="RM 0.00" class="right-input"
+      <input type="text" nz-input [ngModel]="FormData.komisenAmount" placeholder="RM 0.00" class="right-input"
         disabled />
     </nz-descriptions-item>
 
@@ -266,13 +330,13 @@
           </label>
 
         </div>
-        <input type="text" nz-input [ngModel]="formData.sstAmount" placeholder="RM 0.00" class="right-input" disabled />
+        <input type="text" nz-input [ngModel]="FormData.sstAmount" placeholder="RM 0.00" class="right-input" disabled />
       </div>
     </nz-descriptions-item>
 
     <!-- 🔹 Jumlah Keseluruhan -->
     <nz-descriptions-item nzTitle="Jumlah Keseluruhan">
-      <input type="text" nz-input [ngModel]="formData.totalAmount" placeholder="RM 0.00" class="right-input total-field"
+      <input type="text" nz-input [ngModel]="FormData.totalAmount" placeholder="RM 0.00" class="right-input total-field"
         disabled />
     </nz-descriptions-item>
   </nz-descriptions>
@@ -280,7 +344,7 @@
   <div class="nota-debit-footer">
     <div class="catatan-box">
       <label>Catatan</label>
-      <textarea placeholder="Catatan"></textarea>
+      <textarea [(ngModel)]="formData.catatan" placeholder="Catatan"></textarea>
     </div>
 
     <div class="button-row">

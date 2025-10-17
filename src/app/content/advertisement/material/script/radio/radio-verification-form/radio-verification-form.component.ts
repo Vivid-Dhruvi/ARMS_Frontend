@@ -26,6 +26,7 @@ import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { FormsModule } from '@angular/forms';
 import { NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzDescriptionsModule, NzDescriptionsItemComponent } from 'ng-zorro-antd/descriptions';
+import { DocumentService } from '../../../../../../services/DocumentApi/document-api-service';
 
 @Component({
   selector: 'radio-verification-form',
@@ -62,13 +63,16 @@ export class RadioVerificationFormComponent {
     private modal: NzModalService,
     private image: NzImageService,
     private activatedRoute: ActivatedRoute,
-    private downloadReport: DownloadReportService
+    private downloadReport: DownloadReportService,
+    private documentService: DocumentService
   ) { }
 
   @Input() advertisingId!: string;
   @Input() roleId: any = localStorage.getItem('user_role');
   @Input() config!: StepsProperties;
   @Input() currentStep!: number;
+  @Input() formData: any = {};
+
   @Output() stepChange = new EventEmitter<number>();
   @Output() next = new EventEmitter<void>();
   @Output() previous = new EventEmitter<void>();
@@ -76,12 +80,15 @@ export class RadioVerificationFormComponent {
   @Output() attachment = new EventEmitter<{ action: string; field: string }>();
   @Output() sebabCancel = new EventEmitter<void>();
   @Output() sebabSubmit = new EventEmitter<void>();
+  @Output() formSubmit = new EventEmitter<any>();
+  @Output() finalSubmit = new EventEmitter<any>();
 
-  formData: any = {};
   verificationForm!: FormGroup;
   showSebabModal: boolean = false;
   platformId: any = '';
   usersList: any = [];
+  fileNames: any = {};
+  documents: any[] = [];
 
   jenisIklanOptions = [
     { value: 'tv', label: 'Temubual' },
@@ -105,62 +112,42 @@ export class RadioVerificationFormComponent {
 
   ngOnInit(): void {
     this.verificationForm = this.fb.group({
-      id: [false],
-      clientName: [false],
-      applicantName: [false],
-      applicantPhone: [false],
-      applicantEmail: [false],
-      applicationDate: [false],
-      adsPlatformId: [false],
-      adsPlatformDesc: [false],
-      adsTitle: [false],
-      adsSubTitle: [false],
-      adsCategoryId: [false],
-      adsCategoryDesc: [false],
-      adsTypeId: [false],
-      adsTypeDesc: [false],
-      languageId: [false],
-      languageDesc: [false],
-      duration: [false],
-      broadcastDate: [false],
-      stationId: [false],
-      stationDesc: [false],
-      statusId: [false],
-      statusDesc: [false],
-      adsDocument: this.fb.group({
-        name: [false],
-        size: [false],
-        type: [false],
-        url: [false],
-      }),
-      adsMaterial: this.fb.group({
-        name: [false],
-        size: [false],
-        type: [false],
-        url: [false],
-      }),
-      supportingDocument: this.fb.group({
-        finas: [false],
-        lpf: [false],
-        kkliu: [false],
-        jakim: [false],
-        notmal: [false],
-        mqa: [false],
-        foodQC: [false],
-        laborAct: [false],
-        cpr: [false],
-        dbp: [false],
-        lrmp: [false],
-        others: [false],
-      }),
+      applicantName: [this.formData.applicantName || ''],
+      applicantPhone: [this.formData.applicantPhone || ''],
+      applicantEmail: [this.formData.applicantEmail || ''],
+      clientName: [this.formData.clientName || ''],
+      applicationDate: [this.formData.applicationDate || ''],
+      adsCategoryDesc: [this.formData.adsCategoryDesc || ''],
+      adsTitle: [this.formData.adsTitle || ''],
+      adsSubTitle: [this.formData.adsSubTitle || ''],
+      adsTypeDesc: [this.formData.adsTypeDesc || ''],
+      languageDesc: [this.formData.languageDesc || ''],
+      duration: [this.formData.duration || ''],
+      broadcastDate: [this.formData.broadcastDate || ''],
+      stationDesc: [this.formData.stationDesc || ''],
+      remarks: [''],
+      finalConfirmation: [false]
     });
-    
-    this.getAdvertisingVerification();
+
+    // Initialize with existing files from previous steps
+    if (this.formData.files) {
+      this.documents = [...this.formData.files];
+      this.formData.files.forEach((file: any) => {
+        this.fileNames[file.document_type] = file.file_name;
+      });
+    }
+
+    if (this.roleId !== 'agency') {
+      this.getAdvertisingVerification();
+    }
   }
 
   getAdvertisingVerification() {
-    this.formData = this.advertising.getRadioMaterials();
-    this.verificationForm.patchValue(this.formData.content[0]);
+    this.advertising.getRadioMaterials().subscribe({
+      next: (response: any) => {
+        const data = response.data.data[0] ?? {};
+      }
+    });
   }
 
   onFileChange(event: any): void {
@@ -171,32 +158,84 @@ export class RadioVerificationFormComponent {
   }
 
 
-    onFormSubmit() {
-    if (this.verificationForm.invalid) {
-      this.modal.error({
-        nzTitle: 'Ralat',
-        nzContent: 'Sila isi semua medan yang diperlukan sebelum menghantar.',
-      });
-      return;
-    }
-
+  onFormSubmit() {
     this.modal.confirm({
       nzTitle: '<i>Adakah anda pasti?</i>',
       nzContent: '<b>Adakah anda pasti ingin menghantar permohonan semakan skrip/rangka cerita Radio ini untuk kelulusan?</b>',
       nzOnOk: () => {
-        console.log('Form submission confirmed, form data:', this.verificationForm.value);
-        const resultType = '1'; // Permohonan dihantar untuk semakan
-        console.log('Navigating with resultType:', resultType, 'advertisementId:', this.advertisingId || null);
-        this.router.navigate(['/result/advertisement_material'], {
-          queryParams: { resultType, advertisementId: this.advertisingId || null },
-        }).then(success => {
-          console.log('Navigation success:', success);
-          // Optionally, save form data to the server
-          // this.advertising.saveAdvertisingDetails(this.verificationForm.value);
-        }).catch(err => {
-          console.error('Navigation error:', err);
-        });
+        const finalData = {
+          ...this.formData,
+          ...this.verificationForm.value
+        };
+        this.finalSubmit.emit(finalData);
+        this.submitApplication(finalData);
       },
+    });
+  }
+
+  submitApplication(data: any) {
+    const apiData = {
+      client_name: data.clientName || '',
+      register_name: data.applicantName || '',
+      register_contact: data.applicantPhone || '',
+      register_email: data.applicantEmail || '',
+      application_date: data.applicationDate || new Date().toISOString().split('T')[0],
+      ad_category: data.adsCategoryDesc || 'local',
+      title: data.adsTitle || '',
+      subtitle: data.adsSubTitle || '',
+      language: data.languageDesc || 'Bahasa Melayu',
+      duration: data.duration || 30,
+      release_date: data.broadcastDate || new Date().toISOString().split('T')[0],
+      station: data.stationDesc || '',
+      ad_type: data.adsTypeDesc || 'other',
+      media_type: 'radio',
+      application_type: 'script_review',
+      status: 'draft'
+    };
+
+    this.advertising.createMaterialApplication(apiData).subscribe({
+      next: (response: any) => {
+        const allFiles = [...this.documents, ...(data.files || [])];
+        if (allFiles.length > 0 && response?.data?.id !=undefined ) {
+          this.submitDocuments(response.data.id, allFiles);
+        } else {
+          this.showSuccessAndNavigate();
+        }
+      },
+      error: (error: any) => {
+        this.modal.error({
+          nzTitle: 'Ralat',
+          nzContent: 'Gagal menghantar permohonan. Sila cuba lagi.'
+        });
+      }
+    });
+  }
+
+async submitDocuments(applicationId: number, files: any[]) {
+  const uploadPromises = files.map((doc) => {
+    const formData = new FormData();
+    formData.append('file', doc.file);
+    formData.append('document_type', 'story_outline');
+    formData.append('category', 'script');
+    formData.append('id', applicationId.toString());
+    formData.append('description',' doc.mime_type');
+
+    return this.documentService.uploadDocument(formData).toPromise();
+  });
+
+  try {
+    const result = await Promise.all(uploadPromises);
+    console.log('✅ Documents uploaded successfully', result);
+  } catch (err) {
+    console.error('❌ Upload failed', err);
+  }
+}
+
+
+
+  showSuccessAndNavigate() {
+    this.router.navigate(['/result/advertisement_material'], {
+      queryParams: { resultType: '1', advertisementId: this.advertisingId || null },
     });
   }
   onSubmit(type: any) {
@@ -208,13 +247,7 @@ export class RadioVerificationFormComponent {
           console.log('Approval modal OK clicked, type:', type);
           const resultType = '6'; // Permohonan diluluskan
           console.log('Navigating with resultType:', resultType, 'advertisementId:', this.advertisingId || null);
-          this.router.navigate(['/result/advertisement_material'], {
-            queryParams: { resultType, advertisementId: this.advertisingId || null },
-          }).then(success => {
-            console.log('Navigation success:', success);
-          }).catch(err => {
-            console.error('Navigation error:', err);
-          });
+          this.submitApplication(this.formData)
         },
       });
     } else if (type === 0) {
@@ -246,17 +279,33 @@ export class RadioVerificationFormComponent {
       });
     }
   }
+filedata=null
 
+  onFileSelected(event: any, key: string): void {
+    const file = event.target.files[0];
+    this.filedata=event.target.files[0]
+    if (file) {
+      this.fileNames[key] = file.name;
 
-  fileNames: any = {};
+      // Store document info for later submission
+      const existingIndex = this.documents.findIndex(doc => doc.document_type === key);
+      const docData = {
+        document_type: key,
+        file_name: file.name,
+        file_path: '',
+        file_size: file.size.toString(),
+        mime_type: file.type,
+        description: null,
+        file: file
+      };
 
-onFileSelected(event: any, key: string): void {
-  const file = event.target.files[0];
-  if (file) {
-    this.fileNames[key] = file.name; // show filename in input
-    // TODO: upload or store file here
+      if (existingIndex >= 0) {
+        this.documents[existingIndex] = docData;
+      } else {
+        this.documents.push(docData);
+      }
+    }
   }
-}
 
   handleAttachment(action: 'preview' | 'download', field: string) {
     const file = this.formData?.documents?.[field];

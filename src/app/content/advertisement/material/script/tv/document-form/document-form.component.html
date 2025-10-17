@@ -258,8 +258,8 @@
 
         <!-- Action buttons for form -->
         <div style="margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
-            <button nz-button nzType="default" (click)="previous.emit()">Kembali</button>
-            <button nz-button nzType="primary" (click)="next.emit()">Seterusnya</button>
+            <button nz-button nzType="default" (click)="onPreviousClick()">Kembali</button>
+            <button nz-button nzType="primary" (click)="onNextClick()">Seterusnya</button>
         </div>
     </form>
 
@@ -381,8 +381,8 @@
 
         <!-- Action buttons for description view -->
         <div style="margin-top: 24px; gap: 12px; display: flex; justify-content: flex-end;">
-            <button nz-button nzType="primary" (click)="previous.emit()">Kembali</button>
-            <button nz-button nzType="primary" (click)="next.emit()">Seterusnya</button>
+            <button nz-button nzType="primary" (click)="onPreviousClick()">Kembali</button>
+            <button nz-button nzType="primary" (click)="onNextClick()">Seterusnya</button>
         </div>
     </div>
 </div>

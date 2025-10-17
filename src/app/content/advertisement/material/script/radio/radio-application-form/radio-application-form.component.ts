@@ -4,6 +4,7 @@ import {
   EventEmitter,
   Input,
   Output,
+  SimpleChanges,
 } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, FormGroup } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
@@ -64,28 +65,29 @@ export class RadioApplicationFormComponent {
   @Input() roleId: any = localStorage.getItem('user_role');
   @Input() config!: StepsProperties;
   @Input() currentStep!: number;
+  @Input() formData: any = {};
   @Output() stepChange = new EventEmitter<number>();
   @Output() next = new EventEmitter<void>();
   @Output() previous = new EventEmitter<void>();
-
+  @Output() formDataChange = new EventEmitter<any>();
   @Output() submit = new EventEmitter<any>();
   @Output() attachment = new EventEmitter<{ action: string; field: string }>();
   @Output() sebabCancel = new EventEmitter<void>();
   @Output() sebabSubmit = new EventEmitter<void>();
-
+  @Input() applicationFormData: any;
   verificationForm!: FormGroup;
-  formData: any = {};
   showSebabModal = false;
+  documents: any[] = [];
+  fileNames: any = {};
 
   jenisIklanOptions = [
-    { value: 'tv', label: 'Temubual' },
+    { value: 'interview', label: 'Interview' },
     { value: 'rerayap', label: 'Rerayap' },
-    { value: 'videoKlip', label: 'Video Klip' },
-    { value: 'liveRead', label: 'Live Read Promo' },
-    { value: 'jingles', label: 'Jingles' },
-    { value: 'others', label: 'Lain-lain (Nyatakan)' }
+    { value: 'video_clip', label: 'Video Klip' },
+    { value: 'live_read_promo', label: 'Live Read Promo' },
+    { value: 'jingle', label: 'Jingles' },
+    { value: 'other', label: 'Lain-lain (Nyatakan)' }
   ];
-
   jenisBahasaOptions = [
     { value: 'bahasa', label: 'Bahasa Melayu' },
     { value: 'english', label: 'Bahasa Inggeris' },
@@ -95,72 +97,111 @@ export class RadioApplicationFormComponent {
   ];
 
   kategoriIklanOptions = [
-    { value: 'tempatan', label: 'Tempatan' },
-    { value: 'kakianAsing', label: 'Kakian Asing' }
+    { value: 'local', label: 'Tempatan' },
+    { value: 'foreign', label: 'Kakian Asing' }
   ];
 
   ngOnInit(): void {
-    console.log(this.roleId);
     this.verificationForm = this.fb.group({
-      id: [false],
-      clientName: [false],
-      applicantName: [false],
-      applicantPhone: [false],
-      applicantEmail: [false],
-      applicationDate: [false],
-      adsPlatformId: [false],
-      adsPlatformDesc: [false],
-      adsTitle: [false],
-      adsSubTitle: [false],
-      adsCategoryId: [false],
-      adsCategoryDesc: [false],
-      adsTypeId: [false],
-      adsTypeDesc: [false],
-      languageId: [false],
-      languageDesc: [false],
-      duration: [false],
-      broadcastDate: [false],
-      stationId: [false],
-      stationDesc: [false],
-      statusId: [false],
-      statusDesc: [false],
-      adsDocument: this.fb.group({
-        name: [false],
-        size: [false],
-        type: [false],
-        url: [false],
-      }),
-      adsMaterial: this.fb.group({
-        name: [false],
-        size: [false],
-        type: [false],
-        url: [false],
-      }),
-      supportingDocument: this.fb.group({
-        finas: [false],
-        lpf: [false],
-        kkliu: [false],
-        jakim: [false],
-        notmal: [false],
-        mqa: [false],
-        foodQC: [false],
-        laborAct: [false],
-        cpr: [false],
-        dbp: [false],
-        lrmp: [false],
-        others: [false],
-      }),
+      applicantName: [this.applicationFormData?.applicantName || ''],
+      applicantPhone: [this.applicationFormData?.applicantPhone || ''],
+      applicantEmail: [this.applicationFormData?.applicantEmail || ''],
+      clientName: [this.applicationFormData?.clientName || ''],
+      applicationDate: [this.applicationFormData?.applicationDate || ''],
+      adsCategoryDesc: [this.applicationFormData?.adsCategoryDesc || ''],
+      adsTitle: [this.applicationFormData?.adsTitle || ''],
+      adsSubTitle: [this.applicationFormData?.adsSubTitle || ''],
+      adsTypeDesc: [this.applicationFormData?.adsTypeDesc || ''],
+      languageDesc: [this.applicationFormData?.languageDesc || ''],
+      duration: [this.applicationFormData?.duration || ''],
+      broadcastDate: [this.applicationFormData?.broadcastDate || ''],
+      stationDesc: [this.applicationFormData?.stationDesc || ''],
+      remarks: [''],
+      finalConfirmation: [false]
     });
+    // Initialize with existing files from previous steps
+    if (this.formData.files) {
+      this.documents = [...this.formData.files];
+      this.formData.files.forEach((file: any) => {
+        this.fileNames[file.document_type] = file.file_name;
+      });
+    }
 
-    this.getAdvertisingVerification();
+
   }
+
+
+ngOnChanges(changes: SimpleChanges) {
+  if (changes['applicationFormData'] && changes['applicationFormData'].currentValue) {
+    const data = changes['applicationFormData'].currentValue;
+    if (this.verificationForm) {
+      this.verificationForm.patchValue({
+        applicantName: data.applicantName || '',
+        applicantPhone: data.applicantPhone || '',
+        applicantEmail: data.applicantEmail || '',
+        clientName: data.clientName || '',
+        applicationDate: data.applicationDate || '',
+        adsCategoryDesc: data.adsCategoryDesc || '',
+        adsTitle: data.adsTitle || '',
+        adsSubTitle: data.adsSubTitle || '',
+        adsTypeDesc: data.adsTypeDesc || '',
+        languageDesc: data.languageDesc || '',
+        duration: data.duration || '',
+        broadcastDate: data.broadcastDate || '',
+        stationDesc: data.stationDesc || ''
+      });
+    }
+  }
+
+  // Load data when advertisingId changes
+  if (changes['advertisingId'] && changes['advertisingId'].currentValue) {
+    this.getAdvertisingById(changes['advertisingId'].currentValue);
+  }
+}
 
   getAdvertisingVerification() {
     this.advertising.getRadioMaterials().subscribe({
       next: (response: any) => {
-        this.formData = response.data.data[0]??{};
+        const data = response.data.data[0] ?? {};
+        this.verificationForm.patchValue(data);
       }
     });
+  }
+
+  getAdvertisingById(id: string) {
+    this.advertising.getMaterialApplication(id).subscribe({
+      next: (response: any) => {
+        if (response.success && response.data && this.verificationForm) {
+          this.verificationForm.patchValue({
+            clientName: response.data.client_name,
+            applicantName: response.data.register_name,
+            applicantPhone: response.data.register_contact,
+            applicantEmail: response.data.register_email,
+            applicationDate: response.data.application_date,
+            adsTitle: response.data.title,
+            adsSubTitle: response.data.subtitle,
+            adsCategoryDesc: response.data.ad_category,
+            adsTypeDesc: response.data.ad_type,
+            languageDesc: response.data.language,
+            duration: response.data.duration,
+            broadcastDate: response.data.release_date,
+            stationDesc: response.data.station
+          });
+        }
+      },
+      error: (err: any) => {
+        console.error('Error fetching advertising by ID', err);
+      }
+    });
+  }
+
+  onNextClick() {
+    const formData = {
+      ...this.verificationForm.value,
+      scriptFile: this.scriptFile
+    };
+    this.formDataChange.emit(formData);
+    this.next.emit();
   }
 
   onFileChange(event: any): void {
@@ -171,15 +212,15 @@ export class RadioApplicationFormComponent {
   }
 
       selectedFileName: string = '';
+  scriptFile: File | null = null;
 
-onFileSelected(event: Event): void {
-  const input = event.target as HTMLInputElement;
-  if (input.files && input.files.length > 0) {
-    this.selectedFileName = input.files[0].name;
-    // if you need the file later:
-    // const file = input.files[0];
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.selectedFileName = input.files[0].name;
+      this.scriptFile = input.files[0];
+    }
   }
-}
 
   onSubmit(type: any) {
     if (type || type === 0) {

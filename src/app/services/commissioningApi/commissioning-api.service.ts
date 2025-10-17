@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 interface filterData {
@@ -19,7 +19,7 @@ export class CommissioningApiService {
   }
 
   getCommissionings(params?: any): Observable<any> {
-    return this.http.get<any>('/commision', params);
+    return this.http.get<any>('/commision', {params});
   }
 
   getUserById(userId: number): Observable<any> {
